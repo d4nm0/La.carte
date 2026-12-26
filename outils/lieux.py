@@ -15,7 +15,7 @@ for k in('amenity','tourism','leisure','natural','railway'):
     for m in re.finditer(r"def\('"+k+r"','\w+',`(.*?)`\)",SRC,re.S):
         for l in m[1].split('\n'):VAL[k].add(l.split('|')[0].strip())
 assert len(VAL['amenity'])>40 and 'fuel' in VAL['amenity'] and 'station' in VAL['railway'],VAL
-CLES=('amenity','tourism','leisure','natural','railway','shop','historic','healthcare','highway','emergency')
+CLES=('amenity','tourism','leisure','natural','railway','shop','historic','healthcare','highway','emergency','traffic_calming','hazard')
 # étiquettes utiles aux fiches ; le reste est laissé de côté
 GARDE=re.compile(r'^(name|brand|operator|network|ref|ref:FR:prix-carburants|access|opening_hours|phone|contact:(phone|mobile|website|housenumber|street|postcode|city)|website|url|cuisine|wheelchair|fee|capacity|description|addr:(housenumber|street|postcode|city)|socket:.*|charging_station:output|amenity|tourism|leisure|natural|railway|shop|historic|healthcare|highway|emergency)$')
 def voulu(t):
@@ -23,6 +23,15 @@ def voulu(t):
     for k in('amenity','tourism','leisure','natural','railway'):
         if (t.get(k) or '').split(';')[0] in VAL[k]:return True
     return bool(t.get('shop') or t.get('healthcare') or (t.get('historic') and t.get('name')) or t.get('highway')=='bus_stop' or t.get('emergency')=='defibrillator')
+# ce qui compte au volant : r ralentisseur, c rétrécissement, p passage à niveau, d autre danger signalé
+DANGERS={'animal_crossing':'Passage d\'animaux','children':'Enfants','school_zone':'École','curve':'Virage dangereux','curves':'Virages dangereux','dangerous_curve':'Virage dangereux','falling_rocks':'Chutes de pierres','landslide':'Chutes de pierres','slippery':'Chaussée glissante','slippery_road':'Chaussée glissante','ice':'Verglas fréquent','flooding':'Route inondable','side_winds':'Vent latéral','dangerous_junction':'Carrefour dangereux','low_flying_aircraft':'Avions à basse altitude'}
+def danger(t):
+    c=t.get('traffic_calming')
+    if c in('bump','hump','table','cushion','mini_bumps','dip','raised_crosswalk','yes'):return ['r']
+    if c in('choker','chicane'):return ['c']
+    if t.get('railway')=='level_crossing':return ['p']
+    h=DANGERS.get((t.get('hazard') or '').split(';')[0])
+    return ['d',h] if h else None
 def loin(t):return t.get('amenity') in('fuel','charging_station','bus_station') or t.get('railway') in('station','halt')
 def tuile(lo,la,z):
     r=math.radians(la);return int((lo+180)/360*2**z),int((1-math.asinh(math.tan(r))/math.pi)/2*2**z)
@@ -52,6 +61,10 @@ def traite(f,T,vus):
                 for i,t in attente[w.id]:pose('r',i,p,t)
     for o in fp.with_filter(FILTRE()):
         t=dict((x.k,x.v) for x in o.tags)
+        k=danger(t)
+        if k and (o.is_node() or k[0]=='r') and ('n' if o.is_node() else 'w',-o.id) not in vus:
+            p=(o.lon,o.lat) if o.is_node() and o.location.valid() else None if o.is_node() else milieu(o)
+            if p:vus.add(('n' if o.is_node() else 'w',-o.id));T['s'][tuile(*p,10)].append([k[0],round(p[0],5),round(p[1],5),*k[1:]])
         if not voulu(t):continue
         if o.is_node():
             if o.location.valid():pose('n',o.id,(o.lon,o.lat),t)
@@ -60,7 +73,7 @@ def traite(f,T,vus):
             if p:pose('w',o.id,p,t)
     return n
 def principal(sortie,regions):
-    T={12:collections.defaultdict(list),9:collections.defaultdict(list)};vus=set();echec=[]
+    T={12:collections.defaultdict(list),9:collections.defaultdict(list),'s':collections.defaultdict(list)};vus=set();echec=[]
     for r in regions:
         t0=time.time();loc=r if os.path.exists(r) else None
         try:
@@ -84,6 +97,6 @@ def principal(sortie,regions):
         os.makedirs(f'{sortie}/{z}',exist_ok=True)
         for (x,y),l in T[z].items():
             with open(f'{sortie}/{z}/{x}-{y}.json.gz','wb') as f:f.write(gzip.compress(json.dumps(l,ensure_ascii=False,separators=(',',':')).encode(),9,mtime=0))
-    json.dump({'fait':dt.date.today().isoformat(),'lieux':len(vus),'12':sorted(f'{x}-{y}' for x,y in T[12]),'9':sorted(f'{x}-{y}' for x,y in T[9])},open(f'{sortie}/index.json','w'),separators=(',',':'))
-    print(len(vus),'lieux au total')
+    json.dump({'fait':dt.date.today().isoformat(),'lieux':sum(i>0 for _,i in vus),'12':sorted(f'{x}-{y}' for x,y in T[12]),'9':sorted(f'{x}-{y}' for x,y in T[9]),'s':sorted(f'{x}-{y}' for x,y in T['s'])},open(f'{sortie}/index.json','w'),separators=(',',':'))
+    n=collections.Counter(e[0] for l in T['s'].values() for e in l);print(len(vus),'éléments au total, au volant :',dict(n))
 if __name__=='__main__':principal(sys.argv[1],sys.argv[2:] or REGIONS)

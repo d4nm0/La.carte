@@ -19,12 +19,14 @@ jobs:
           python-version: '3.12'
       - run: pip install osmium
       - run: python outils/lieux.py "$RUNNER_TEMP/donnees"
+      - name: Zones de danger (la liste précédente est gardée si le ministère ne répond pas)
+        run: python outils/radars.py "$RUNNER_TEMP/donnees/zones.json" || curl -sSf -o "$RUNNER_TEMP/donnees/zones.json" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/donnees/zones.json" || echo "zones absentes"
       - name: Publier
         env:
           JETON: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP/donnees"
-          echo "Données © contributeurs OpenStreetMap, licence ODbL : https://www.openstreetmap.org/copyright" > LICENCE.txt
+          echo "Données © contributeurs OpenStreetMap, licence ODbL : https://www.openstreetmap.org/copyright. zones.json : ministère de l'Intérieur, Licence Ouverte 2.0." > LICENCE.txt
           git init -q -b donnees
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
