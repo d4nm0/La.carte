@@ -1,7 +1,7 @@
 """Prépare voitures.json à partir d'Open EV Data (https://github.com/KilowattApp/open-ev-data, MIT avec mention).
 Écarte les fiches dont la puissance rapide n'est qu'une supposition, corrige les erreurs repérées et ajoute des modèles vendus en France.
 Usage : python3 outils/voitures.py ev-data.json voitures.json
-Une voiture : [marque, modèle, année, kWh utiles, kWh/100 km, kW en alternatif, kW en continu, prise rapide (c = CCS, h = CHAdeMO), courbe [[%, kW], …]]"""
+Une voiture : [marque, modèle, année, kWh utiles, kWh/100 km, kW en alternatif, kW en continu, prise rapide (c = CCS, h = CHAdeMO), courbe [[%, kW], …], masse en kg avec conducteur (facultatif)]"""
 import json,re,sys
 D=json.load(open(sys.argv[1]))['data']
 TYPE=[[0,.8],[8,1],[35,1],[60,.68],[80,.4],[90,.2],[100,.08]]  # allure habituelle d'une recharge rapide
@@ -9,9 +9,9 @@ def courbe(kw):return [[p,round(kw*f,1)] for p,f in TYPE]
 SANS_DC=re.compile(r'(zoe.*(q ?210|r ?240|q ?90|r ?90|(?<!ze50 )r110(?! ?ze50)|ze40)|zoe.*r110 ?ze40|twingo|kangoo (maxi )?ze|fluence|^(fortwo|forfour|eq for)|focus|b-klasse|b 250|evito.*tourer 41)',re.I)
 FIXE={('Nissan','leaf 24'):(50,'h'),('Nissan','e-nv200'):(46,'h'),('Citroën','c-zero'):(40,'h'),('Peugeot','ion'):(40,'h'),('Peugeot','i-on'):(40,'h'),('Mitsubishi','i-miev'):(40,'h'),('Volkswagen','e-up'):(37,'c')}
 L={}
-def pose(b,n,an,kwh,c,ac,dc,pr,cu):
+def pose(b,n,an,kwh,c,ac,dc,pr,cu,masse=None):
     n=re.sub(r'\s+',' ',n).strip();k=(b.lower(),n.lower(),an)
-    L[k]=[b,n,an,kwh,c,ac,dc,pr if dc else '',cu if dc else []]
+    L[k]=[b,n,an,kwh,c,ac,dc,pr if dc else '',cu if dc else []]+([masse] if masse else [])
 for x in D:
     if x.get('vehicle_type')!='car':continue
     b=x['brand'].replace('Opel / Vauxhall','Opel').replace('smart','Smart');m=x['model'];v=x.get('variant') or ''
@@ -41,6 +41,9 @@ for b,n,an,kwh,c,ac,dc in [
  ('Hyundai','Inster 42 kWh',2025,39,15,11,73),('Hyundai','Inster 49 kWh',2025,46,15.1,11,85),('Kia','EV3 58 kWh',2024,55,16.5,11,102),
  ('Renault','Zoe ZE50 sans charge rapide',2019,52,16.5,22,0),('Renault','Zoe ZE40 (R90, R110)',2017,41,16.1,22,0)]:
     pose(b,n,an,kwh,c,ac,dc,'c',courbe(dc))
+# Nouvelle Twingo : batterie et puissances de Renault, consommation calée sur les mesures de la presse (13,5 mixte, 16,3 à 110, 20,6 à 130 km/h)
+pose('Renault','Twingo E-Tech électrique, pack recharge rapide',2026,27.5,14.6,11,50,'c',[[0,42],[8,48],[45,46],[60,42],[80,31],[90,18],[100,6]],1350)
+pose('Renault','Twingo E-Tech électrique, sans recharge rapide',2026,27.5,14.6,6.6,0,'',[],1350)
 O=sorted(L.values(),key=lambda x:(x[0].lower(),x[1].lower(),x[2]))
 json.dump(O,open(sys.argv[2],'w'),ensure_ascii=False,separators=(',',':'))
 print(len(O),'voitures,',len(open(sys.argv[2]).read())//1000,'ko')
