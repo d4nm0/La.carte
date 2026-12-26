@@ -1435,7 +1435,7 @@ function voitRecu(m){switch(m.f){
  case'zoom':if(nav)nav.suit=false;map.easeTo({zoom:map.getZoom()+m.z,duration:200});return;case'pan':if(nav)nav.suit=false;map.panBy([m.x,m.y],{duration:0});return;
  case'echelle':if(nav)nav.suit=false;map.easeTo({zoom:map.getZoom()+Math.log2(m.s),around:map.unproject([m.x,m.y]),duration:0});return;
  case'recentre':if(nav){nav.suit=true;suivre()}else{geoStop();geoOuvre()}return;
- case'marges':Object.assign(VM,{l:m.l,t:m.t,r:m.r,b:m.b});{const S=document.documentElement.style;S.setProperty('--vl',VM.l+'px');S.setProperty('--vb',VM.b+'px');S.setProperty('--vr',VM.r+'px')}if(rt.R[rt.i]&&view==='route')cadre(rt.R[rt.i].co);return;
+ case'marges':Object.assign(VM,{l:m.l,t:m.t,r:m.r,b:m.b});{const S=document.documentElement.style;S.setProperty('--vl',VM.l+'px');S.setProperty('--vb',VM.b+'px');S.setProperty('--vr',VM.r+'px')}if(nav)suivre();else if(rt.R[rt.i]&&view==='route')cadre(rt.R[rt.i].co);return;
  case'nuit':return vNuit(!!m.v)}}
 /* jour et nuit sans recharger : mêmes couleurs que sur le téléphone, le guidage continue */
 let vN=!!NUIT;function vNuit(n){if(n===vN)return;vN=n;const D=document.documentElement.dataset;n?D.nuit='':delete D.nuit;for(const l of BASE[n?'nuit':'jour'])if(map.getLayer(l.id))for(const p in l.paint||{})if(/color$|^raster-/.test(p))map.setPaintProperty(l.id,p,l.paint[p]);else if(p==='fill-pattern')map.setPaintProperty(l.id,'fill-opacity',l.paint['fill-opacity']??1);

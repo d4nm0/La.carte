@@ -10,7 +10,7 @@ cap(){ sleep 1; adb exec-out screencap -d $D -p > captures/s-$1.png; python3 -c 
 b=open('captures/s-$1.png','rb').read();i=b.find(b'\x89PNG');open('captures/s-$1.png','wb').write(b[max(i,0):])"; }
 D=$(adb shell dumpsys SurfaceFlinger --display-id | grep -o 'Display [0-9]*' | head -1 | cut -d' ' -f2); G='adb emu geo fix'
 va(){ adb shell am start --user $U -a androidx.car.app.action.NAVIGATE -d "'geo:$1?q=$1($2)'" -n $P/androidx.car.app.activity.CarAppActivity; }
-adb shell am start --user $U -n $P/androidx.car.app.activity.CarAppActivity; sleep 45; $G 2.7327 47.9977; sleep 3; cap 1-accueil; adb shell input tap 590 130; sleep 6; cap 1b-recherche; adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell input tap 860 130; sleep 20; cap 1c-carburant; adb shell input keyevent KEYCODE_BACK; sleep 2
+adb shell am start --user $U -n $P/androidx.car.app.activity.CarAppActivity; sleep 45; $G 2.7327 47.9977; sleep 3; cap 1-accueil; adb shell input tap 590 130; sleep 6; cap 1b-recherche; adb shell input tap 56 123; sleep 5; adb shell input tap 860 130; sleep 20; cap 1c-carburant; adb shell input tap 56 123; sleep 4
 va 48.0067,2.7430 Gare; sleep 25; cap 2-trajet; adb shell input tap 250 235; sleep 4; for i in 1 2 3; do $G 2.7327 47.9977; sleep 2; done; cap 3-guidage
 # avance vers le nord par la rue Dorée puis le boulevard
 for y in 47.9980 47.9984 47.9988 47.9992 47.9996 48.0000; do $G 2.7329 $y; sleep 2; done; cap 4-guidage
