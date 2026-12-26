@@ -54,11 +54,13 @@ def place(q): adb('emu', 'geo', 'fix', f'{q[0]:.6f}', f'{q[1]:.6f}')
 def eveille(): return 'mWakefulness=Awake' in sh('dumpsys power')
 
 def main():
-    adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
+    # laisse le téléphone simulé finir son premier démarrage : ses services Google redémarrent et emportent les applis ouvertes
+    for x in ('com.google.android.googlequicksearchbox', 'com.google.android.apps.maps', 'com.google.android.gm', 'com.google.android.youtube', 'com.google.android.as'): sh(f'pm disable-user --user 0 {x}')
+    time.sleep(75); adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
     print('Android', sh('getprop ro.build.version.release').strip(), '| WebView', sh('dumpsys webviewupdate | grep -m1 "Current WebView package"').strip())
 
     # 1. sans réseau dès la première ouverture : message clair
-    sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance(); time.sleep(6); capture('1-sans-reseau')
+    sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance(); time.sleep(12); capture('1-sans-reseau')
     sh('uiautomator dump /sdcard/u.xml'); note('message sans réseau', 'Vérifiez la connexion' in sh('cat /sdcard/u.xml'))
     sh('cmd connectivity airplane-mode disable'); time.sleep(12); sh(f'am force-stop {PAQ}'); place((2.7327, 47.9977)); lance()
 
