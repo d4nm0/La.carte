@@ -1,0 +1,32 @@
+# Copie hebdomadaire des lieux d'OpenStreetMap, publiée sur la branche « donnees » (un seul commit, remplacé à chaque fois)
+name: Copie des lieux de France
+on:
+  schedule:
+    - cron: '23 2 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lieux
+jobs:
+  lieux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium
+      - run: python outils/lieux.py "$RUNNER_TEMP/donnees"
+      - name: Publier
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/donnees"
+          echo "Données © contributeurs OpenStreetMap, licence ODbL : https://www.openstreetmap.org/copyright" > LICENCE.txt
+          git init -q -b donnees
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Lieux du $(date -I)"
+          git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" donnees

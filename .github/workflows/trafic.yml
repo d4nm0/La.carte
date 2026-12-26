@@ -1,0 +1,30 @@
+# Travaux, coupures et incidents, publiés sur la branche « trafic » (un seul commit, remplacé à chaque fois)
+name: Travaux et routes coupées
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: trafic
+jobs:
+  trafic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: outils
+      - name: Rassembler et publier
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/trafic"
+          python3 outils/trafic.py "$RUNNER_TEMP/trafic/trafic.json"
+          cd "$RUNNER_TEMP/trafic"
+          git init -q -b trafic
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Trafic du $(date -u +%FT%H:%MZ)"
+          git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" trafic

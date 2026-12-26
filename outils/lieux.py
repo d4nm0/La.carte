@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Copie des lieux d'OpenStreetMap pour La.carte, découpée en tuiles web compressées.
+lieux.py SORTIE region [region...]   télécharge chaque extrait régional d'OpenStreetMap France et le traite.
+Sortie : 12/x-y.json.gz (tous les lieux), 9/x-y.json.gz (carburant, bornes, gares), index.json."""
+import collections,datetime as dt,gzip,json,math,os,re,sys,tempfile,time,urllib.request
+import osmium
+BASE='https://download.openstreetmap.fr/extracts/europe/france/{}-latest.osm.pbf'
+REGIONS='alsace aquitaine auvergne basse_normandie bourgogne bretagne centre champagne_ardenne corse franche_comte haute_normandie ile_de_france languedoc_roussillon limousin lorraine midi_pyrenees nord_pas_de_calais pays_de_la_loire picardie poitou_charentes provence_alpes_cote_d_azur rhone_alpes'.split()
+# catégories connues de l'application (extraites de index.html)
+SRC=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'),encoding='utf-8').read()
+VAL=collections.defaultdict(set)
+for k,liste in re.findall(r"def\('(amenity|tourism|leisure|natural|railway)','\w+',[`']([^`']*(?:'[^`'|\n]*\|[^`']*)*)[`']\)",SRC):
+    for l in liste.split('\n'):VAL[k].add(l.split('|')[0].strip())
+for k in('amenity','tourism','leisure','natural','railway'):
+    for m in re.finditer(r"def\('"+k+r"','\w+',`(.*?)`\)",SRC,re.S):
+        for l in m[1].split('\n'):VAL[k].add(l.split('|')[0].strip())
+assert len(VAL['amenity'])>40 and 'fuel' in VAL['amenity'] and 'station' in VAL['railway'],VAL
+CLES=('amenity','tourism','leisure','natural','railway','shop','historic','healthcare','highway','emergency')
+# étiquettes utiles aux fiches ; le reste est laissé de côté
+GARDE=re.compile(r'^(name|brand|operator|network|ref|ref:FR:prix-carburants|access|opening_hours|phone|contact:(phone|mobile|website|housenumber|street|postcode|city)|website|url|cuisine|wheelchair|fee|capacity|description|addr:(housenumber|street|postcode|city)|socket:.*|charging_station:output|amenity|tourism|leisure|natural|railway|shop|historic|healthcare|highway|emergency)$')
+def voulu(t):
+    if t.get('access') in('private','no') and 'shop' not in t and t.get('amenity')!='school':return False
+    for k in('amenity','tourism','leisure','natural','railway'):
+        if (t.get(k) or '').split(';')[0] in VAL[k]:return True
+    return bool(t.get('shop') or t.get('healthcare') or (t.get('historic') and t.get('name')) or t.get('highway')=='bus_stop' or t.get('emergency')=='defibrillator')
+def loin(t):return t.get('amenity') in('fuel','charging_station','bus_station') or t.get('railway') in('station','halt')
+def tuile(lo,la,z):
+    r=math.radians(la);return int((lo+180)/360*2**z),int((1-math.asinh(math.tan(r))/math.pi)/2*2**z)
+FILTRE=lambda:osmium.filter.KeyFilter(*CLES)
+def milieu(w):
+    X=[n.lon for n in w.nodes if n.location.valid()];Y=[n.lat for n in w.nodes if n.location.valid()]
+    return ((min(X)+max(X))/2,(min(Y)+max(Y))/2) if X else None
+def traite(f,T,vus):
+    n=0;attente={}
+    def pose(ty,i,p,t):
+        nonlocal n
+        if (ty,i) in vus:return
+        vus.add((ty,i));n+=1;e=[ty,i,round(p[0],5),round(p[1],5),{k:v for k,v in t.items() if GARDE.match(k)}]
+        T[12][tuile(*p,12)].append(e)
+        if loin(t):T[9][tuile(*p,9)].append(e)
+    for r in osmium.FileProcessor(f,osmium.osm.RELATION).with_filter(FILTRE()):
+        t=dict((x.k,x.v) for x in r.tags)
+        if voulu(t):
+            m=[x.ref for x in r.members if x.type=='w' and x.role in('outer','outline','')]
+            if m:attente.setdefault(m[0],[]).append((r.id,t))
+    fp=osmium.FileProcessor(f,osmium.osm.NODE|osmium.osm.WAY).with_locations('flex_mem')
+    if attente:
+        g=osmium.FileProcessor(f,osmium.osm.NODE|osmium.osm.WAY).with_locations('flex_mem').with_filter(osmium.filter.EntityFilter(osmium.osm.WAY)).with_filter(osmium.filter.IdFilter(attente.keys()))
+        for w in g:
+            p=milieu(w)
+            if p:
+                for i,t in attente[w.id]:pose('r',i,p,t)
+    for o in fp.with_filter(FILTRE()):
+        t=dict((x.k,x.v) for x in o.tags)
+        if not voulu(t):continue
+        if o.is_node():
+            if o.location.valid():pose('n',o.id,(o.lon,o.lat),t)
+        else:
+            p=milieu(o)
+            if p:pose('w',o.id,p,t)
+    return n
+def principal(sortie,regions):
+    T={12:collections.defaultdict(list),9:collections.defaultdict(list)};vus=set();echec=[]
+    for r in regions:
+        t0=time.time();loc=r if os.path.exists(r) else None
+        try:
+            if not loc:
+                fd,loc=tempfile.mkstemp(suffix='.osm.pbf');os.close(fd)
+                for essai in range(4):
+                    try:
+                        q=urllib.request.Request(BASE.format(r),headers={'User-Agent':'La.carte/1.0 (https://github.com/d4nm0/La.carte)'})
+                        with urllib.request.urlopen(q,timeout=120) as a,open(loc,'wb') as b:
+                            while c:=a.read(1<<20):b.write(c)
+                        break
+                    except OSError:
+                        if essai==3:raise
+                        time.sleep(20)
+            t1=time.time();n=traite(loc,T,vus);print(f'{r} : {n} lieux, {t1-t0:.0f} s + {time.time()-t1:.0f} s',flush=True)
+        except Exception as e:print(r,': ÉCHEC',type(e).__name__,e,flush=True);echec.append(r)
+        finally:
+            if loc!=r and loc and os.path.exists(loc):os.unlink(loc)
+    if echec:sys.exit(f'Régions manquantes : {echec}. Copie précédente conservée.')
+    for z in T:
+        os.makedirs(f'{sortie}/{z}',exist_ok=True)
+        for (x,y),l in T[z].items():
+            with open(f'{sortie}/{z}/{x}-{y}.json.gz','wb') as f:f.write(gzip.compress(json.dumps(l,ensure_ascii=False,separators=(',',':')).encode(),9,mtime=0))
+    json.dump({'fait':dt.date.today().isoformat(),'lieux':len(vus),'12':sorted(f'{x}-{y}' for x,y in T[12]),'9':sorted(f'{x}-{y}' for x,y in T[9])},open(f'{sortie}/index.json','w'),separators=(',',':'))
+    print(len(vus),'lieux au total')
+if __name__=='__main__':principal(sys.argv[1],sys.argv[2:] or REGIONS)
