@@ -49,6 +49,8 @@ Si le dépôt est copié sous un autre nom, adapter l'adresse `DON` dans `index.
 
 ## Avis
 
+« Importer depuis Google Maps » (<https://carte.tousco.org/#import-google>) lit l'export Google Takeout sur l'appareil, retrouve les lieux dans OpenStreetMap et publie sur Mangrove les avis cochés, avec leur date d'origine.
+
 Les avis viennent de [Mangrove](https://mangrove.reviews) (licence CC BY 4.0). Pour en retirer un de cette carte, ajouter son identifiant (fourni dans la demande de retrait) dans `avis-masques.json` :
 
 ```json
