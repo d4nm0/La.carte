@@ -377,10 +377,9 @@ const line=(id,filter,color,dash)=>map.addLayer({id,type:'line',source:'openmapt
 line('chemin',['all',['in',['get','class'],['literal',['path','track']]],['!',cyc],['!',['in',['coalesce',['get','subclass'],''],['literal',['pedestrian','corridor','platform']]]]],GROUPS.chemin[1],[2.2,1.3]);
 line('douce',['all',['in',['get','class'],['literal',['path','track','pedestrian']]],['any',cyc,['==',['get','subclass'],'pedestrian']]],GROUPS.douce[1]);
 
-map.addSource('pano',{type:'vector',tiles:['https://api.panoramax.xyz/api/map/{z}/{x}/{y}.mvt'],maxzoom:15,attribution:'<a href="https://panoramax.fr">Panoramax</a>'});
+map.addSource('pano',{type:'vector',tiles:['https://api.panoramax.xyz/api/map/{z}/{x}/{y}.mvt'],minzoom:9,maxzoom:15,attribution:'<a href="https://panoramax.fr">Panoramax</a>'});
 const pc=GROUPS.pano[1];
-map.addLayer({id:'pano-grid',type:'circle',source:'pano','source-layer':'grid',maxzoom:7,paint:{'circle-color':pc,'circle-opacity':.55,'circle-radius':['interpolate',['linear'],['zoom'],4,1.5,7,4]}},labels);
-map.addLayer({id:'pano-seq',type:'line',source:'pano','source-layer':'sequences',minzoom:7,layout:{'line-cap':'round'},paint:{'line-color':pc,'line-opacity':.6,'line-width':['interpolate',['linear'],['zoom'],7,1,14,2,18,3]}},labels);
+map.addLayer({id:'pano-seq',type:'line',source:'pano','source-layer':'sequences',minzoom:10,layout:{'line-cap':'round'},paint:{'line-color':pc,'line-opacity':['interpolate',['linear'],['zoom'],10,.12,12,.45,13.5,.6],'line-width':['interpolate',['linear'],['zoom'],10,.6,14,2,18,3]}},labels);
 map.addLayer({id:'pano-pic',type:'circle',source:'pano','source-layer':'pictures',minzoom:16,paint:{'circle-color':pc,'circle-stroke-color':'#fff','circle-stroke-width':1,'circle-radius':['interpolate',['linear'],['zoom'],16,2.5,17.5,5,20,9]}},labels);
 const empty={type:'FeatureCollection',features:[]};
 for(const s of['route','poi','sel'])map.addSource(s,{type:'geojson',data:empty});
@@ -399,7 +398,7 @@ function apply(){
  for(const[l,b]of[['dotN',NEAR],['poiN',NEAR],['dotF',FAR],['poiF',FAR]])map.setFilter(l,['all',b,f]);
  const v=(l,b)=>map.setLayoutProperty(l,'visibility',b?'visible':'none');
  v('douce',on.has('douce'));v('lanes',on.has('douce'));v('chemin',on.has('chemin'));
- for(const l of['pano-grid','pano-seq','pano-pic'])v(l,on.has('pano'));
+ for(const l of['pano-seq','pano-pic'])v(l,on.has('pano'));
  if(map.getLayer('sans'))v('sans',opt.sans);if(map.getLayer('prix'))v('prix',on.has('fuel'));if(map.getLayer('trafic')){v('trafic',opt.trafic);v('traficL',opt.trafic);if(opt.trafic)chargeTrafic()}v('sat',opt.sat);v('velo',opt.velo);v('rando',opt.rando);
  store.set('on',[...on]);store.set('opt',opt);
 }
