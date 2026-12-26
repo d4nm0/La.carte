@@ -27,6 +27,7 @@ import androidx.car.app.model.SectionedItemList
 import androidx.car.app.model.Template
 import androidx.car.app.navigation.model.MessageInfo
 import androidx.car.app.navigation.model.NavigationTemplate
+import androidx.car.app.navigation.model.PlaceListNavigationTemplate
 import androidx.car.app.navigation.model.RoutePreviewNavigationTemplate
 import androidx.car.app.navigation.model.RoutingInfo
 import androidx.core.graphics.drawable.IconCompat
@@ -49,28 +50,35 @@ abstract class EcranCarte(c: CarContext, protected val s: VoitureSession) : Scre
         t.setSpan(DistanceSpan.create(Etape.distance(l.metres)), 0, 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
         return Row.Builder().setTitle(l.nom.ifBlank { "Lieu" }).addText(t).setImage(icone(l.icone)).setOnClickListener { s.va(l.lat, l.lon, l.nom.ifBlank { "Lieu" }) }.build()
     }
-    protected fun message(t: String) = MessageInfo.Builder(t).build()
 }
 
 /** La carte, avec le guidage quand il est en cours. */
 class AccueilScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
     override fun onGetTemplate(): Template {
         val e = s.etape
+        if (e == null) return accueil()
         val b = NavigationTemplate.Builder().setBackgroundColor(CarColor.createCustom(0xFF1C5F50.toInt(), 0xFF123F38.toInt())).setMapActionStrip(reglesCarte())
-        if (e == null) {
-            if (s.panne) b.setNavigationInfo(message("Pas de connexion. La carte va réessayer."))
-            return b.setActionStrip(ActionStrip.Builder()
-                .addAction(bouton("Rechercher", R.drawable.v_cherche) { screenManager.push(RechercheScreen(carContext, s)) })
-                .addAction(bouton(null, R.drawable.v_etoile) { s.demandeLieux(); screenManager.push(LieuxScreen(carContext, s)) })
-                .addAction(bouton(null, R.drawable.v_essence) { screenManager.push(ResultatsScreen(carContext, s, "Carburant", "station essence")) })
-                .addAction(bouton(null, R.drawable.v_borne) { screenManager.push(ResultatsScreen(carContext, s, "Bornes de recharge", "borne de recharge")) })
-                .build()).build()
-        }
         b.setActionStrip(ActionStrip.Builder()
             .addAction(bouton(null, if (s.voix) R.drawable.v_voix else R.drawable.v_muet) { s.changeVoix() })
             .addAction(bouton("Arrêter", null) { s.arrete() }).build())
         if (e.fin) return b.setNavigationInfo(MessageInfo.Builder("Vous êtes arrivé").setText(e.nom.ifEmpty { "Destination" }).build()).build()
         return b.setNavigationInfo(RoutingInfo.Builder().setCurrentStep(e.pas(), e.distance()).build()).setDestinationTravelEstimate(e.estimation()).build()
+    }
+
+    /** Sans guidage : les adresses de tous les jours restent sous la main, à côté de la carte. */
+    private fun accueil(): Template {
+        val l = s.lieux.take(limite())
+        return PlaceListNavigationTemplate.Builder().setTitle("La Carte").setHeaderAction(Action.APP_ICON).setMapActionStrip(reglesCarte())
+            .setActionStrip(ActionStrip.Builder()
+                .addAction(bouton("Rechercher", R.drawable.v_cherche) { screenManager.push(RechercheScreen(carContext, s)) })
+                .addAction(bouton(null, R.drawable.v_etoile) { s.demandeLieux(); screenManager.push(LieuxScreen(carContext, s)) })
+                .addAction(bouton(null, R.drawable.v_essence) { screenManager.push(ResultatsScreen(carContext, s, "Carburant", "station essence")) })
+                .addAction(bouton(null, R.drawable.v_borne) { screenManager.push(ResultatsScreen(carContext, s, "Bornes de recharge", "borne de recharge")) })
+                .build())
+            .setItemList(ItemList.Builder().apply {
+                if (l.isEmpty()) setNoItemsMessage(if (s.panne) "Pas de connexion. La carte va réessayer." else "Touchez Rechercher, ou ajoutez la maison et le travail sur votre téléphone.")
+                else l.forEach { addItem(ligne(it)) }
+            }.build()).build()
     }
 }
 

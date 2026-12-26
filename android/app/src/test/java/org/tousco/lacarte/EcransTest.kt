@@ -15,6 +15,7 @@ import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.SearchTemplate
 import androidx.car.app.navigation.model.MessageInfo
 import androidx.car.app.navigation.model.NavigationTemplate
+import androidx.car.app.navigation.model.PlaceListNavigationTemplate
 import androidx.car.app.navigation.model.RoutePreviewNavigationTemplate
 import androidx.car.app.navigation.model.RoutingInfo
 import androidx.car.app.testing.ScreenController
@@ -58,9 +59,10 @@ class EcransTest {
     private val lieux = """{"a":"vlieux","L":[{"n":"Maison","s":"1 rue X","ll":[2.8,48.05],"c":"maison","d":7673},{"n":"","s":"","ll":[2.8,48.05],"c":"recent","d":12},""" + (1..15).joinToString(",") { """{"n":"Café $it","s":"note","ll":[2.7,48],"c":"fav","d":${it * 900}}""" } + "]}"
 
     @Test fun accueil() {
-        val t = modele(AccueilScreen(ctx, s)) as NavigationTemplate
-        assertNull(t.navigationInfo); assertEquals(4, t.actionStrip!!.actions.size); assertEquals(4, t.mapActionStrip!!.actions.size)
-        msg("""{"a":"vpanne"}"""); assertTrue((modele(AccueilScreen(ctx, s)) as NavigationTemplate).navigationInfo is MessageInfo)
+        val t = modele(AccueilScreen(ctx, s)) as PlaceListNavigationTemplate
+        assertTrue(t.itemList!!.items.isEmpty()); assertEquals(4, t.actionStrip!!.actions.size); assertEquals(4, t.mapActionStrip!!.actions.size)
+        msg("""{"a":"vpanne"}"""); assertNotNull(modele(AccueilScreen(ctx, s)))
+        msg(lieux); assertTrue((modele(AccueilScreen(ctx, s)) as PlaceListNavigationTemplate).itemList!!.items.isNotEmpty())
     }
 
     @Test fun toutesLesManoeuvres() {

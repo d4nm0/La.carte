@@ -6,11 +6,16 @@ $ANDROID_HOME/emulator/emulator -avd voiture -no-window -gpu swiftshader_indirec
 for i in $(seq 90); do kill -0 $! 2>/dev/null || { echo 'simulateur arrêté'; cat emu.txt | tail -40; exit 1; }; [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 4; done; sleep 60; tail -15 emu.txt
 adb shell pm list packages | grep -iE "template|vending|lacarte"; adb install -g "$APK"; adb shell settings put secure location_mode 3; adb emu geo fix 2.7327 47.9977
 U=$(adb shell am get-current-user | tr -d '\r'); P=org.tousco.lacarte; adb logcat -c
-cap(){ adb exec-out screencap -p > captures/s-$1.png; }
-vu(){ adb shell uiautomator dump /sdcard/u.xml > /dev/null; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]\+"\|content-desc="[^"]\+"' | sort -u | tr '\n' ' ' | cut -c1-1500; echo; }
-adb shell am start --user $U -n $P/androidx.car.app.activity.CarAppActivity; sleep 45; adb emu geo fix 2.7327 47.9977; cap 1-accueil; vu
-adb shell am start --user $U -a androidx.car.app.action.NAVIGATE -d "'geo:48.0067,2.7430?q=48.0067,2.7430(Gare)'" -n $P/androidx.car.app.activity.CarAppActivity; sleep 25; cap 2-trajet; vu
-adb shell dumpsys activity service $P/.voiture.VoitureService AUTO_DRIVE | tail -5
-B=$(adb shell cat /sdcard/u.xml | grep -o 'text="Y aller"[^>]*bounds="[^"]*"' | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '][,' '   '); set -- $B; [ -n "$4" ] && adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 20; cap 3-guidage; vu; sleep 25; cap 4-guidage; vu
-adb logcat -d -v time | grep -E "Carte|FATAL|AndroidRuntime|HostException|templates" | cut -c1-300 | tail -80
+cap(){ sleep 1; adb exec-out screencap -d $D -p > captures/s-$1.png; python3 -c "
+b=open('captures/s-$1.png','rb').read();i=b.find(b'\x89PNG');open('captures/s-$1.png','wb').write(b[max(i,0):])"; }
+D=$(adb shell dumpsys SurfaceFlinger --display-id | grep -o 'Display [0-9]*' | head -1 | cut -d' ' -f2); G='adb emu geo fix'
+va(){ adb shell am start --user $U -a androidx.car.app.action.NAVIGATE -d "'geo:$1?q=$1($2)'" -n $P/androidx.car.app.activity.CarAppActivity; }
+adb shell am start --user $U -n $P/androidx.car.app.activity.CarAppActivity; sleep 45; $G 2.7327 47.9977; sleep 3; cap 1-accueil
+va 48.0067,2.7430 Gare; sleep 25; cap 2-trajet; adb shell input tap 250 235; sleep 4; for i in 1 2 3; do $G 2.7327 47.9977; sleep 2; done; cap 3-guidage
+# avance vers le nord par la rue Dorée puis le boulevard
+for y in 47.9980 47.9984 47.9988 47.9992 47.9996 48.0000; do $G 2.7329 $y; sleep 2; done; cap 4-guidage
+adb shell input tap 500 400; sleep 2; cap 5-boutons; adb shell cmd uimode night yes; sleep 8; cap 6-nuit; adb shell cmd uimode night no
+adb shell input keyevent KEYCODE_HOME; sleep 8; cap 7-ailleurs; adb shell am start --user $U -n $P/androidx.car.app.activity.CarAppActivity; sleep 8; cap 8-retour
+adb shell am force-stop --user $U $P; sleep 3; adb shell am start --user $U -n $P/androidx.car.app.activity.CarAppActivity; sleep 25; $G 2.7329 48.0000; sleep 5; cap 9-relance
+adb logcat -d -v time | grep -E " [IWE]/Carte|FATAL|AndroidRuntime.*lacarte|HostException|IllegalArg|IllegalState" | cut -c1-300 | tail -70
 adb logcat -d > captures/s-journal.txt; adb emu kill; exit 0
