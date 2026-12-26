@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script>/* position et installation exigent HTTPS */if(location.protocol==='http:'&&/(^|\.)(danmonceau\.fr|github\.io)$/.test(location.hostname)&&!location.port)location.replace(location.href.replace('http:','https:'))</script>
+<script>/* position et installation exigent HTTPS */if(location.protocol==='http:'&&/(^|\.)danmonceau\.fr$|(^|\.)github\.io$|(^|\.)tousco\.org$/.test(location.hostname)&&!location.port)location.replace(location.href.replace('http:','https:'))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Carte</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#1f4fbf"><meta name="apple-mobile-web-app-title" content="La Carte">
-<meta property="og:title" content="La Carte"><meta property="og:description" content="Lieux, transports, chemins et photos de rue, en données ouvertes."><meta property="og:image" content="https://www.danmonceau.fr/La.carte/icone-512.png"><meta property="og:type" content="website">
+<meta property="og:title" content="La Carte"><meta property="og:description" content="Lieux, transports, chemins et photos de rue, en données ouvertes."><meta property="og:image" content="https://carte.tousco.org/icone-512.png"><meta property="og:type" content="website">
 <meta name="description" content="Carte de France en données ouvertes : commerces, transports, voies douces, chemins, carburant, recharge et photos Panoramax.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
 <style>
@@ -754,7 +754,7 @@ function relance(k,f){const n=essais[k]=(essais[k]||0)+1;if(n>4)return false;set
 const reussi=k=>{essais[k]=0};
 
 /* ---------- Partage ---------- */
-const SITE='https://www.danmonceau.fr/La.carte/';
+const NEUF='https://carte.tousco.org/',SITE=location.hostname==='www.danmonceau.fr'?'https://www.danmonceau.fr/La.carte/':NEUF,INTENT='intent://'+SITE.slice(8);
 function lien(ll,n,id){const u=new URL(/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE);if(id&&/^[nwr]\d+$/.test(id))u.searchParams.set('lieu',id);else u.searchParams.set('point',ll[1].toFixed(5)+','+ll[0].toFixed(5));if(n&&n!=='Point choisi')u.searchParams.set('nom',n.slice(0,80));u.hash=`17/${ll[1].toFixed(5)}/${ll[0].toFixed(5)}`;return u.href}
 function partageB(ll,n,id){const b=el('button',{className:'btn',type:'button'},'Partager');b.onclick=async()=>{const url=lien(ll,n,id);if(APPLI)return dire('partage',{n,u:url});if(navigator.share)try{return await navigator.share({title:n,url})}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);b.textContent='Lien copié';setTimeout(()=>{b.textContent='Partager'},2500)}catch{const i=el('input',{type:'text',readOnly:true,value:url,className:'lien'});i.setAttribute('aria-label','Lien à copier');b.replaceWith(i);i.select()}};return b}
@@ -1206,7 +1206,7 @@ async function recevoir(s){let r;try{if(s.length>60000)throw Error('trop long');
  if(nf.length||nn.length)li('f','Favoris',[nf.length?plur(nf.length,'nouveau').replace('nouveaus','nouveaux'):'',nn.length?plur(nn.length,'note')+' à compléter':''].filter(Boolean).join(', '),true);if(ns.length)li('s','Carnet de sorties',plur(ns.length,'nouvelle sortie').replace('nouvelle sorties','nouvelles sorties'),true);
  if(r.e&&JSON.stringify(r.e.v)!==JSON.stringify(ve.v))li('e','Voiture : '+r.e.v.n,ve.v?'Remplacerait '+(ve.v.n===r.e.v.n?'vos réglages actuels':ve.v.n):'Aucune voiture enregistrée ici',!ve.v);
  for(const k in r.x)if(!memeLieu(fixe[k],r.x[k]))li(k,FIXE[k]+' : '+r.x[k].n,fixe[k]?'Remplacerait '+fixe[k].n:'Non défini ici',!fixe[k]);
- cur=null;const vers=!APPLI&&/Android/.test(navigator.userAgent)?el('a',{className:'btn',href:`intent://www.danmonceau.fr/La.carte/#transfert=${s}#Intent;scheme=https;package=org.tousco.lacarte;S.browser_fallback_url=${encodeURIComponent(SITE+'#transfert='+s)};end`},'Ouvrir dans l\'application'):null;
+ cur=null;const vers=!APPLI&&/Android/.test(navigator.userAgent)?el('a',{className:'btn',href:`${INTENT}#transfert=${s}#Intent;scheme=https;package=org.tousco.lacarte;S.browser_fallback_url=${encodeURIComponent(SITE+'#transfert='+s)};end`},'Ouvrir dans l\'application'):null;
  if(!X.length)return open('recu','Transfert','',el('p',{},'Tout est déjà sur cet appareil.'),vers?el('div',{className:'acts'},vers):null);
  open('recu','Recevoir ces données ?','',el('p',{},'Elles seront ajoutées à celles de cet appareil. Rien n\'est remplacé sans que vous le cochiez.'),...X,el('div',{className:'acts'},bou('Ajouter',()=>{let ok=true;
    if(ch.f){for(const f of r.f){const y=favs.find(y=>y.k===f.k);if(!y)favs.push(f);else if(!y.note&&f.note)y.note=f.note}ok=garde('fav',favs)&&ok}if(ch.s){sorties.push(...ns);ok=garde('sorties',sorties)&&ok}if(ch.e){Object.assign(ve,r.e);veG()}for(const k in FIXE)if(ch[k])fixe[k]=r.x[k];if(ch.maison||ch.travail){ok=garde('fixe',fixe)&&ok;majFixe()}
@@ -1227,6 +1227,13 @@ function showVie(){const lk=(t,h)=>el('a',{href:h,target:'_blank',rel:'noopener'
 /* adresses spéciales : #transfert=… et #vie-privee */
 function surHash(h){const t=/^#transfert=([\w-]+)$/.exec(h);if(!t&&h!=='#vie-privee')return false;if(nav){say('Terminez le guidage, puis rouvrez le lien',4000);return true}t?recevoir(t[1]):showVie();return true}
 addEventListener('hashchange',()=>{const h=location.hash;if(/^#(transfert=|vie-privee)/.test(h)){const c=map.getCenter();history.replaceState(null,'',`${location.pathname}#${map.getZoom().toFixed(2)}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`);surHash(h)}});
+
+/* ---------- Changement d'adresse : l'ancienne page, gardée dans l'appareil, propose d'emporter les données ---------- */
+async function demenage(){if(SITE===NEUF)return;try{if(!(await fetch(NEUF+'manifest.webmanifest',{cache:'no-store',signal:AbortSignal.timeout(8000)})).ok)return}catch{return}if(view||nav||!street.hidden||/[?&](code|error|lieu|point|cherche)=|#transfert/.test(S0+H0))return;
+ const p=paquet({fav:1,sor:1,ve:1,fix:1}),a=!!(p.f||p.s||p.e||Object.keys(p.x||{}).length);geoStop();cur=null;
+ if(APPLI)return open('demenage','La Carte change d\'adresse','',el('p',{},'Installez la nouvelle version de l\'application par-dessus celle-ci, sans la désinstaller : vos données suivront.'),el('div',{className:'acts'},bou('Plus tard',()=>close())));
+ let u=NEUF;if(a)try{u+='#transfert='+await serre(p)}catch(e){console.warn(e);u=''}if(u.length>60000)u='';
+ open('demenage','La Carte change d\'adresse','',el('p',{},'La nouvelle adresse est carte.tousco.org. '+(!u?'Il y a trop de données pour les transférer d\'un coup : utilisez « Exporter » dans vos favoris, puis « Importer » à la nouvelle adresse.':a?'Vos favoris, votre carnet, votre voiture, votre maison et votre travail vous suivent.':'')),el('div',{className:'acts'},el('a',{className:'btn go',href:u||NEUF},'Continuer sur la nouvelle adresse'),bou('Plus tard',()=>close())))}
 
 /* ---------- Se placer sur sa position à l'ouverture ---------- */
 let geoAuto=false,geoT=0,geoLoin=false;
@@ -1256,7 +1263,7 @@ function osmSort(){osmJ=null;oublie('osmJ')}
 const erreur=(t,m,...b)=>{cur=null;open('info',t,'',el('p',{},m),b.length?el('div',{className:'acts'},...b):null)};
 /* retour de la page d'autorisation, dans le navigateur ou dans l'application */
 function osmRetour(s){const P=new URLSearchParams(s),code=P.get('code'),er=P.get('error'),st=P.get('state');if(!st||!code&&!er)return false;history.replaceState(null,'',location.pathname+location.hash);const p=store.get('osmP',null);
- if(!p||p.state!==st){if(!APPLI&&st[0]==='a'){const b=el('a',{className:'btn go',href:`intent://www.danmonceau.fr/La.carte/?${new URLSearchParams(code?{code,state:st}:{error:er,state:st})}#Intent;scheme=https;package=org.tousco.lacarte;end`},'Revenir dans l\'application');erreur('Connexion presque terminée','Touchez ce bouton pour finir dans l\'application La Carte.',b)}else erreur('Connexion interrompue','Cette demande de connexion a expiré. Recommencez.',bou('Se connecter',()=>osmConnecte(),'btn go'));return true}
+ if(!p||p.state!==st){if(!APPLI&&st[0]==='a'){const b=el('a',{className:'btn go',href:`${INTENT}?${new URLSearchParams(code?{code,state:st}:{error:er,state:st})}#Intent;scheme=https;package=org.tousco.lacarte;end`},'Revenir dans l\'application');erreur('Connexion presque terminée','Touchez ce bouton pour finir dans l\'application La Carte.',b)}else erreur('Connexion interrompue','Cette demande de connexion a expiré. Recommencez.',bou('Se connecter',()=>osmConnecte(),'btn go'));return true}
  oublie('osmP');if(er){erreur('Connexion annulée','La Carte n\'a pas été autorisée. Rien n\'a été modifié.',bou('Réessayer',()=>osmConnecte(p.ctx)));return true}
  cur=null;open('osm','Connexion à OpenStreetMap','Un instant…');(async()=>{try{const r=await fetch(OSM+'/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',code,client_id:OID,redirect_uri:SITE,code_verifier:p.v}),signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('jeton '+r.status);const j=await r.json();if(!j.access_token)throw Error('jeton');osmJ={tk:j.access_token,nom:''};const u=await(await osmF('user/details.json')).json();osmJ.nom=String(u.user?.display_name||'');osmJ.id=u.user?.id;garde('osmJ',osmJ);
    if(p.ctx)return reprend(p.ctx);open('info','Connecté à OpenStreetMap',osmJ.nom,el('p',{},'Touchez un lieu pour le corriger, ou restez appuyé sur la carte pour en ajouter un.'))}catch(e){console.warn(e);if(!osmJ?.nom)osmSort();erreur('Connexion impossible','OpenStreetMap n\'a pas confirmé la connexion.',bou('Réessayer',()=>osmConnecte(p.ctx),'btn go'))}})();return true}
@@ -1701,7 +1708,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!street.hidden)$('sX').cl
 if(opt.open)ohLib().then(()=>refresh()).catch(()=>{opt.open=false;syncOuv();refresh()});if(!navigator.onLine)horsLigne();
 window.__carte={geo,evTrajet,retardT,dirT:()=>({DI,TR0,VI,ST}),vifMaj,ohEcrit,ohLit,litJour,ecritJour,telInt,siteInt,nav:()=>nav,TR:()=>TR,comprendre,ressemble,envoyer,alimQ,rapprocher,estAlim,fuels:()=>fuels,irve:()=>irve,rt,favs:()=>favs,sorties:()=>sorties,showPoint,routeVers,depart,sKm:()=>sKm,map,pois,showPoi,get champi(){return champi}};
 majFixe();sync();ranger();if(cp.on)cpToggle(true);else cpVis();add(Object.entries(MM).filter(([,m])=>m.n).map(([k,m])=>({type:{n:'node',w:'way',r:'relation'}[k[0]],id:+k.slice(1),lon:m.ll[0],lat:m.ll[1],tags:m.t})));copieIndex().then(I=>{let n=0;for(const k in MM)if(Date.parse(I.fait)>MM[k].d+864e5){delete MM[k];n++}if(n)garde('osmM',MM)}).catch(()=>{});
-osmRetour(S0)||surHash(H0)||ouvrirLien();if(!H0&&!/[?&](lieu|point|cherche|code|error)=/.test(S0))geoOuvre();
+osmRetour(S0)||surHash(H0)||ouvrirLien();if(!H0&&!/[?&](lieu|point|cherche|code|error)=/.test(S0))geoOuvre();demenage();
 })();
 </script>
 <!-- Terrain des champignons du Loiret : placé en fin de page, la carte s'affiche pendant son chargement -->
