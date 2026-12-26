@@ -1,0 +1,128 @@
+"""Essai de l'application sur un téléphone simulé : trajet GPS joué, écran éteint, retour, liens, hors réseau."""
+import json, math, os, subprocess, sys, time, urllib.request, base64
+import websocket  # pip install websocket-client
+
+PAQ = 'fr.danmonceau.carte'; OUT = 'captures'; os.makedirs(OUT, exist_ok=True); BILAN = []
+
+def adb(*a, ok=False):
+    r = subprocess.run(['adb', *a], capture_output=True, text=True, timeout=90)
+    if r.returncode and not ok: print('adb', a, r.stderr[:200])
+    return r.stdout
+
+sh = lambda c: adb('shell', c)
+
+def capture(n):
+    with open(f'{OUT}/{n}.png', 'wb') as f: f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+
+def note(n, bon, detail=''):
+    BILAN.append((n, bool(bon))); print('OK' if bon else 'KO', '|', n, '|', str(detail)[:900], flush=True)
+
+class Page:
+    def __init__(s):
+        for _ in range(60):
+            try:
+                pid = sh(f'pidof {PAQ}').strip()
+                adb('forward', 'tcp:9333', f'localabstract:webview_devtools_remote_{pid}')
+                L = json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5))
+                u = next(x for x in L if x['type'] == 'page' and 'La.carte' in x['url'])['webSocketDebuggerUrl']
+                s.ws = websocket.create_connection(u, timeout=60, suppress_origin=True); s.n = 0; return
+            except Exception as e: err = e; time.sleep(2)
+        raise RuntimeError(f'page introuvable : {err}')
+
+    def __call__(s, js):
+        s.n += 1
+        s.ws.send(json.dumps({'id': s.n, 'method': 'Runtime.evaluate', 'params': {'expression': js, 'returnByValue': True, 'awaitPromise': True}}))
+        while True:
+            r = json.loads(s.ws.recv())
+            if r.get('id') == s.n:
+                r = r['result']
+                if 'exceptionDetails' in r: raise RuntimeError(r['exceptionDetails'].get('exception', {}).get('description', r))
+                return r['result'].get('value')
+
+    def attend(s, js, t=60):
+        f = time.time() + t
+        while time.time() < f:
+            try:
+                if s(js): return True
+            except RuntimeError: pass
+            time.sleep(1)
+        return False
+
+def lance(): sh(f'am start -W -n {PAQ}/.MainActivity')
+def place(q): adb('emu', 'geo', 'fix', f'{q[0]:.6f}', f'{q[1]:.6f}')
+def eveille(): return 'mWakefulness=Awake' in sh('dumpsys power')
+
+def main():
+    adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
+    print('Android', sh('getprop ro.build.version.release').strip(), '| WebView', sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
+
+    # 1. sans réseau dès la première ouverture : message clair
+    sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance(); time.sleep(6); capture('1-sans-reseau')
+    sh('uiautomator dump /sdcard/u.xml'); note('message sans réseau', 'Vérifiez la connexion' in sh('cat /sdcard/u.xml'))
+    sh('cmd connectivity airplane-mode disable'); time.sleep(12); sh(f'am force-stop {PAQ}'); place((2.7327, 47.9977)); lance()
+
+    p = Page(); note('carte chargée', p.attend('!!window.__carte', 120)); note('relais présent', p('!!window.CarteAppli'))
+    p("window.__temoin=1;location.hash='#14.6/47.9977/2.7327'"); time.sleep(3)
+    p('__carte.map.jumpTo({center:[2.7327,47.9977],zoom:14.6})'); p.attend('__carte.pois.size>300', 60); time.sleep(8); capture('2-carte')
+    note('lieux', p('__carte.pois.size') > 300, p('__carte.pois.size'))
+    note('position de la page', p("new Promise(r=>navigator.geolocation.getCurrentPosition(g=>r(g.coords.latitude.toFixed(3)),e=>r('erreur '+e.message),{enableHighAccuracy:true,timeout:25000}))"), '')
+
+    # 2. guidage complet, écran éteint au milieu
+    p("window.__dit=[];__carte.routeVers([2.7430,48.0067],'Gare de Montargis')")
+    for _ in range(25): place((2.7327, 47.9977)); time.sleep(1)
+    note('trajet', p.attend('__carte.rt.R.length>0', 40)); capture('3-trajet')
+    co = p('__carte.rt.R[0].co')
+    p("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Démarrer le guidage')).click()"); time.sleep(3)
+    d = lambda a, b: math.hypot((a[0]-b[0])*74500, (a[1]-b[1])*111320); Q = [co[0]]
+    for a, z in zip(co, co[1:]):
+        n = max(1, int(d(a, z)//22)); Q += [[a[0]+(z[0]-a[0])*k/n, a[1]+(z[1]-a[1])*k/n] for k in range(1, n+1)]
+    print('positions à jouer', len(Q)); tiers = len(Q)//3; avant = 0
+    for i, q in enumerate(Q):
+        place(q); time.sleep(1.1)
+        if i == tiers//2:
+            capture('4-guidage'); sh('cmd uimode night yes'); time.sleep(2); capture('5-guidage-nuit')
+            sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); time.sleep(3); capture('6-guidage-paysage')
+            sh('settings put system user_rotation 0; cmd uimode night no'); time.sleep(2)
+            note('pas de rechargement (nuit, rotation)', p('window.__temoin===1&&!!__carte.nav()'))
+        if i == tiers:
+            sh('input keyevent KEYCODE_POWER'); time.sleep(2); avant = p('__dit.length'); note('écran éteint', not eveille())
+            note('service actif', 'isForeground=true' in sh(f'dumpsys activity services {PAQ}'))
+        if i == 2*tiers: note('position suivie écran éteint', p('__carte.nav().at') or 0, f"{p('Math.round(__carte.nav().at)')} m sur {p('Math.round(__carte.nav().L)')}, page {p('document.visibilityState')}")
+    for _ in range(3): place(Q[-1]); time.sleep(1.2)
+    dit = p('__dit'); note('écran resté éteint', not eveille()); note('annonces écran éteint', len(dit) > avant, dit[avant:])
+    note('arrivée annoncée', any('arrivé' in x for x in dit)); print('toutes', dit)
+    time.sleep(12); note('service arrêté après arrivée', 'GuidageService' not in sh(f'dumpsys activity services {PAQ} | grep ServiceRecord'))
+    sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard'); time.sleep(3); capture('7-arrivee')
+    p("[...document.querySelectorAll('button')].find(b=>b.textContent==='Quitter').click()"); time.sleep(1)
+
+    # 3. notification et arrêt depuis la notification
+    place(Q[0]); p("__carte.routeVers([2.7430,48.0067],'Gare de Montargis')"); p.attend('__carte.rt.R.length>0', 40)
+    p("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Démarrer le guidage')).click()")
+    for q in Q[:6]: place(q); time.sleep(1.2)
+    sh('input keyevent KEYCODE_HOME'); time.sleep(1); sh('cmd statusbar expand-notifications'); time.sleep(3); capture('8-notification')
+    note('notification', 'carte' in sh('dumpsys notification --noredact | grep -A40 "pkg=fr.danmonceau"').lower(), sh('dumpsys notification --noredact | grep -E "android.title=.*(m|km) :"').strip()[:200])
+    sh('cmd statusbar collapse'); time.sleep(1); lance(); time.sleep(2)
+    sh('input keyevent KEYCODE_BACK'); time.sleep(2); note('retour garde le guidage', p('!!__carte.nav()'))
+    lance(); time.sleep(1); p("[...document.querySelectorAll('button')].find(b=>b.textContent==='Quitter').click()"); time.sleep(3)
+    note('service arrêté en quittant', 'GuidageService' not in sh(f'dumpsys activity services {PAQ} | grep ServiceRecord'))
+
+    # 4. liens geo:, bouton retour, partage, export
+    sh(f'am start -a android.intent.action.VIEW -d "geo:0,0?q=48.0021,2.7402(Essai)" -p {PAQ}'); time.sleep(5)
+    t = p("document.querySelector('.sheet').innerText"); note('lien geo', 'Essai' in t, t[:80]); capture('9-lien')
+    sh('input keyevent KEYCODE_BACK'); time.sleep(2); note('retour ferme la fiche', p("document.querySelector('.sheet').hidden"))
+    p("__carte.showPoint([2.74,48],'Essai')"); time.sleep(1); p("[...document.querySelectorAll('button')].find(b=>b.textContent==='Partager').click()"); time.sleep(4); capture('10-partage')
+    f = sh('dumpsys activity activities | grep -E "ResumedActivity"'); note('partage', 'hooser' in f or 'Resolver' in f, f.strip()[:200]); sh('input keyevent KEYCODE_BACK'); time.sleep(2); lance()
+    p("CarteAppli.postMessage(JSON.stringify({a:'fichier',n:'ma-carte.geojson',t:'{}'}))"); time.sleep(5); capture('11-export')
+    f = sh('dumpsys activity activities | grep -E "ResumedActivity"'); note('export', 'ocumentsui' in f, f.strip()[:200]); sh('input keyevent KEYCODE_BACK'); time.sleep(2)
+
+    # 5. hors réseau après une première visite
+    sh(f'am force-stop {PAQ}'); sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance()
+    try: q = Page(); note('ouverture hors réseau', q.attend('!!window.__carte', 60))
+    except RuntimeError as e: note('ouverture hors réseau', False, e)
+    time.sleep(6); capture('12-hors-reseau'); sh('cmd connectivity airplane-mode disable')
+
+try: main()
+except Exception as e: import traceback; traceback.print_exc(); note('essai interrompu', False, e); capture('erreur')
+L = adb('logcat', '-d', '-v', 'time'); open(f'{OUT}/journal.txt', 'w').write(L)
+print('\n'.join(x[:220] for x in L.splitlines() if ' I/Carte' in x or ' W/Carte' in x or 'FATAL' in x or 'AndroidRuntime: ' in x and PAQ in x)[:7000])
+R = [n for n, b in BILAN if not b]; print('BILAN', len(BILAN)-len(R), '/', len(BILAN), R); sys.exit(bool(R))
