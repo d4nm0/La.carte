@@ -18,6 +18,10 @@ Le dossier `android/` contient l'application (Android 8 ou plus). Elle affiche c
 1. Créer un dépôt **public** et y déposer tous les fichiers de ce dossier, à la racine.
 2. **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 
+## Contribuer à OpenStreetMap
+
+Depuis une fiche (« Corriger ce lieu ») ou un appui long (« Ajouter un lieu ici ») : modifier, déclarer fermé, ajouter, signaler. Connexion OAuth 2 avec PKCE, sans serveur ni secret ; l'identifiant client dans `index.html` est public. Chaque envoi part de la dernière version du lieu, cherche les doublons à 60 m pour un ajout, montre un résumé et demande confirmation.
+
 ## Données personnelles
 
 Ni compte ni serveur : favoris, carnet, voiture, maison et travail restent dans l'appareil. « Transférer vers un autre appareil » les met dans un lien (après le `#`, jamais envoyé au site) affiché en QR code ; tout est contrôlé et confirmé à la réception. Page « Vie privée » : <https://www.danmonceau.fr/La.carte/#vie-privee>. QR code : `qr.js`, qrcode-generator de Kazuhiko Arase (MIT).

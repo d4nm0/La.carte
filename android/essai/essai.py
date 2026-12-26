@@ -136,6 +136,14 @@ def main():
     for _ in range(12): place((-1.6778, 48.1173)); time.sleep(1)
     note('recentrée au retour', p("Math.abs(__carte.map.getCenter().lng+1.6778)<.02"), p("__carte.map.getCenter().toString()"))
 
+    # connexion OpenStreetMap : page d'autorisation dans le navigateur, puis retour dans l'appli avec un code sans valeur
+    lance(); p = Page(); p("[...document.querySelectorAll('button')].find(b=>b.textContent==='Réglages').click()"); time.sleep(1)
+    p("[...document.querySelectorAll('.sheet button')].find(b=>b.textContent==='Se connecter').click()"); time.sleep(8); capture('15-osm')
+    f = sh('dumpsys activity activities | grep -E "ResumedActivity"'); note('autorisation dans le navigateur', PAQ not in f, f.strip()[:200])
+    st = p("JSON.parse(localStorage['carte.osmP']).state"); note('demande gardée', st and st[0] == 'a')
+    sh(f"am start 'intent://www.danmonceau.fr/La.carte/?code=essai-sans-valeur&state={st}#Intent;scheme=https;package={PAQ};end'"); time.sleep(8); t = p("document.querySelector('.sheet').innerText"); note('retour dans l\'appli', 'Connexion impossible' in t, t[:200]); capture('16-osm-retour')
+    sh('input keyevent KEYCODE_BACK'); time.sleep(1)
+
     # 5. hors réseau après une première visite
     sh(f'am force-stop {PAQ}'); sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance()
     try: q = Page(); note('ouverture hors réseau', q.attend('!!window.__carte', 60))
