@@ -1,6 +1,6 @@
 #!/bin/bash
 # Les vrais écrans, affichés par le système voiture de Google (Android Automotive) dans un simulateur
-set -x; IMG="$1"; APK="$2"; mkdir -p captures; S=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $S/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+set -x; export PATH="$ANDROID_HOME/platform-tools:$PATH"; IMG="$1"; APK="$2"; mkdir -p captures; S=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $S/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
 $S/avdmanager list device -c | grep -i auto; echo no | $S/avdmanager create avd -n voiture -k "$IMG" -d automotive_1024p_landscape --force || echo no | $S/avdmanager create avd -n voiture -k "$IMG" --force
 $ANDROID_HOME/emulator/emulator -avd voiture -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > emu.txt 2>&1 &
 timeout 300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 4; done; sleep 60
