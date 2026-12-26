@@ -18,6 +18,14 @@ Le dossier `android/` contient l'application (Android 8 ou plus). Elle affiche c
 1. Créer un dépôt **public** et y déposer tous les fichiers de ce dossier, à la racine.
 2. **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 
+## Trajet en voiture électrique
+
+Le calcul se fait dans le téléphone : consommation selon la vitesse, le relief (IGN) et la température (Open-Meteo), courbe de recharge de la voiture, puis choix des arrêts qui donnent le trajet le plus court. Le tracé réel par les bornes est ensuite vérifié, pour écarter celles de l'autre côté de l'autoroute.
+
+- `voitures.json` : fiches issues d'[Open EV Data](https://github.com/KilowattApp/open-ev-data) (MIT avec mention), triées et complétées par `outils/voitures.py`.
+- Branche `bornes` : base nationale IRVE de transport.data.gouv.fr (Licence Ouverte 2.0), refaite par `outils/bornes.py` (`.github/workflows/bornes.yml`, une fois par jour).
+- État des prises (libre, occupée, en panne) : lu en direct dans la base nationale dynamique.
+
 ## Tâches automatiques
 
 | Tâche | Rythme | Résultat |

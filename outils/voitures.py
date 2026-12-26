@@ -6,7 +6,7 @@ import json,re,sys
 D=json.load(open(sys.argv[1]))['data']
 TYPE=[[0,.8],[8,1],[35,1],[60,.68],[80,.4],[90,.2],[100,.08]]  # allure habituelle d'une recharge rapide
 def courbe(kw):return [[p,round(kw*f,1)] for p,f in TYPE]
-SANS_DC=re.compile(r'(zoe.*(q ?210|r ?240|q ?90|r ?90|r110(?! ?ze50)|ze40)|zoe.*r110 ?ze40|twingo|kangoo (maxi )?ze|fluence|^(fortwo|forfour|eq for)|focus|b-klasse|b 250|evito.*tourer 41)',re.I)
+SANS_DC=re.compile(r'(zoe.*(q ?210|r ?240|q ?90|r ?90|(?<!ze50 )r110(?! ?ze50)|ze40)|zoe.*r110 ?ze40|twingo|kangoo (maxi )?ze|fluence|^(fortwo|forfour|eq for)|focus|b-klasse|b 250|evito.*tourer 41)',re.I)
 FIXE={('Nissan','leaf 24'):(50,'h'),('Nissan','e-nv200'):(46,'h'),('Citroën','c-zero'):(40,'h'),('Peugeot','ion'):(40,'h'),('Peugeot','i-on'):(40,'h'),('Mitsubishi','i-miev'):(40,'h'),('Volkswagen','e-up'):(37,'c')}
 L={}
 def pose(b,n,an,kwh,c,ac,dc,pr,cu):
