@@ -26,6 +26,8 @@ Depuis une fiche (« Corriger ce lieu ») ou un appui long (« Ajouter un lieu i
 
 Circulation en direct, uniquement avec des données publiques : vitesses des routes nationales (Bison Futé, relayées par OpenEventDatabase), Île-de-France (Sytadin), autoroutes à péage (relevé Bison Futé), rues de Rennes, Nantes, Bordeaux, Strasbourg et Grenoble. Le temps perdu est une estimation. Un incident relevé il y a plus de 90 minutes n'est plus affiché.
 
+Aides à la conduite sur les trajets en voiture : limitations (étiquette `maxspeed` d'OpenStreetMap, lue par Valhalla), ralentisseurs, passages à niveau et dangers (OpenStreetMap, copie hebdomadaire). Les radars fixes publiés par le ministère de l'Intérieur ne servent qu'à dessiner des « zones de danger » étendues, sans jamais montrer leur emplacement (code de la route, article R413-15). Les panneaux passent toujours avant.
+
 Ni compte ni serveur : favoris, carnet, voiture, maison et travail restent dans l'appareil. « Transférer vers un autre appareil » les met dans un lien (après le `#`, jamais envoyé au site) affiché en QR code ; tout est contrôlé et confirmé à la réception. Page « Vie privée » : <https://carte.tousco.org/#vie-privee>. QR code : `qr.js`, qrcode-generator de Kazuhiko Arase (MIT).
 
 ## Trajet en voiture électrique
