@@ -27,8 +27,8 @@ jobs:
       - name: Compilation
         run: |
           (cd android && ./gradlew assembleEssai lintRelease --console=plain)
-          # ancienne version, ouverte sur l'accueil du même domaine : l'ancienne adresse de la carte est redirigée
-          sed -i 's#"$ORIGINE/La.carte/"#"$ORIGINE/"#' ancien/android/app/src/main/java/org/tousco/lacarte/MainActivity.kt
+          # ancienne version, ouverte sur une page vide du même domaine : l'ancienne adresse de la carte est redirigée
+          sed -i 's#"$ORIGINE/La.carte/"#"$ORIGINE/essai-vide"#' ancien/android/app/src/main/java/org/tousco/lacarte/MainActivity.kt
           (cd ancien/android && ./gradlew assembleEssai --console=plain)
       - name: Accélération du téléphone simulé
         run: |

@@ -58,7 +58,7 @@ def main():
     for x in ('com.google.android.googlequicksearchbox', 'com.google.android.apps.maps', 'com.google.android.gm', 'com.google.android.youtube', 'com.google.android.as'): sh(f'pm disable-user --user 0 {x}')
     time.sleep(75)
     # 0. données gardées à l'ancienne adresse par la version 0.1, puis mise à jour par-dessus
-    adb('install', '-r', '-g', sys.argv[2]); lance(); a = Page('danmonceau.fr'); time.sleep(5)
+    adb('install', '-r', '-g', sys.argv[2]); lance(); time.sleep(20); a = Page('danmonceau.fr')
     a("localStorage.setItem('carte.fav',JSON.stringify([{k:'2.70000,48.00000',ll:[2.7,48],n:'Coin </script> « secret »',sub:'',note:'à l\\'ancienne \\\\ adresse',t:''}]));localStorage.setItem('carte.opt',JSON.stringify({theme:'auto'}))")
     note('ancienne version', '0.1' in sh(f'dumpsys package {PAQ} | grep versionName'), a('location.href')); time.sleep(8); sh('input keyevent KEYCODE_HOME'); time.sleep(5); sh(f'am force-stop {PAQ}')
     adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
