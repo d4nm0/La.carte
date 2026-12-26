@@ -30,4 +30,4 @@ La licence MIT couvre le code. Les données gardent leurs propres licences.
 
 ## Sources
 
-OpenStreetMap (ODbL), OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme (BD Forêt, BD TOPO, photographies, itinéraires, adresses), INPN, SoilGrids (ISRIC, CC BY 4.0), prix-carburants.gouv.fr, IRVE via ODRÉ, Transitous, FOSSGIS, Open-Meteo (CC BY 4.0), GBIF, Météo-France, INRAE, Global Forest Change, icônes Maki (CC0).
+OpenStreetMap (ODbL), OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme (BD Forêt, BD TOPO, photographies, itinéraires, adresses), INPN, SoilGrids (ISRIC, CC BY 4.0), prix-carburants.gouv.fr, IRVE via ODRÉ, Transitous, FOSSGIS, Open-Meteo (CC BY 4.0), GBIF, Météo-France, INRAE, Global Forest Change, avis Mangrove (CC BY 4.0), contrôles d'hygiène Alim'confiance (Licence Ouverte), icônes Maki (CC0).
