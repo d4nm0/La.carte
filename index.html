@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>/* position et installation exigent HTTPS */if(location.protocol==='http:'&&/(^|\.)(danmonceau\.fr|github\.io)$/.test(location.hostname)&&!location.port)location.replace(location.href.replace('http:','https:'))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Carte libre</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#1f4fbf"><meta name="apple-mobile-web-app-title" content="Carte libre">
@@ -529,7 +530,7 @@ function showLayers(){
  el('h3',{},'Application'),ins,web?el('p',{className:'note'},'Hors réseau, la carte montre les zones déjà ouvertes avec du réseau. Avant une sortie, parcourez le secteur en zoomant.'):null,
  el('h3',{},'Couleurs des tracés'),el('dl',{},...[['douce','Pistes cyclables, voies vertes, rues piétonnes. En transparence, les bandes et rues cyclables'],['chemin','Sentiers, chemins agricoles et forestiers'],['pano','Rues photographiées sur Panoramax']].flatMap(([g,x])=>{const d=el('dt',{},GROUPS[g][0]);d.style.cssText=`color:${GROUPS[g][1]};font-weight:700`;return[d,el('dd',{},x)]})),
  el('p',{className:'note'},'Restez appuyé sur la carte pour choisir un point. Sources : OpenStreetMap, OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme, prix-carburants.gouv.fr, IRVE (data.gouv.fr, ODRÉ), BD Forêt, INPN, SoilGrids, FOSSGIS. Icônes Maki.'),el('p',{className:'note'},'Horaires fournis par les bénévoles de ',el('a',{href:'https://transitous.org/sources/',target:'_blank',rel:'noopener'},'Transitous'),'. ',...depot()))}
-const depot=()=>{const m=location.hostname.match(/^([\w-]+)\.github\.io$/),d=location.pathname.split('/')[1];if(!m)return[];const u=`https://github.com/${m[1]}/${d&&!/\.html?$/.test(d)?d:m[0]}`;return[el('a',{href:u,target:'_blank',rel:'noopener'},'Code source'),' et ',el('a',{href:u+'/issues',target:'_blank',rel:'noopener'},'contact'),'.']};
+const DEPOT='https://github.com/d4nm0/La.carte',depot=()=>[el('a',{href:DEPOT,target:'_blank',rel:'noopener'},'Code source'),' et ',el('a',{href:DEPOT+'/issues',target:'_blank',rel:'noopener'},'contact'),'.'];
 $('bList').onclick=()=>view==='list'?close():showList();$('bLay').onclick=()=>view==='lay'?close():showLayers();
 
 /* ---------- Panoramax ---------- */
