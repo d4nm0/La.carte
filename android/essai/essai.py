@@ -126,6 +126,15 @@ def main():
     p("[...document.querySelectorAll('.sheet button')].find(b=>b.textContent==='Ajouter').click()"); time.sleep(2)
     note('transfert enregistré', p("JSON.parse(localStorage['carte.fav']).some(f=>f.n==='Café du Port'&&f.note==='terrasse été')&&JSON.parse(localStorage['carte.fixe']).maison.n.includes('Pannes')")); sh('input keyevent KEYCODE_BACK'); time.sleep(1)
 
+    # position à l'ouverture
+    sh(f'am force-stop {PAQ}'); place((4.8357, 45.764)); lance(); p = Page(); p.attend('!!window.__carte', 90)
+    for _ in range(12): place((4.8357, 45.764)); time.sleep(1)
+    note('carte centrée sur la position', p("(c=>Math.abs(c.lng-4.8357)<.02&&Math.abs(c.lat-45.764)<.02)(__carte.map.getCenter())"), p("__carte.map.getCenter().toString()+' '+__carte.geo._watchState")); capture('14-position')
+    sh('input keyevent KEYCODE_HOME'); time.sleep(80); note('GPS coupé en arrière-plan', p("__carte.geo._watchState") == 'OFF', p("document.visibilityState"))
+    place((-1.6778, 48.1173)); lance()
+    for _ in range(12): place((-1.6778, 48.1173)); time.sleep(1)
+    note('recentrée au retour', p("Math.abs(__carte.map.getCenter().lng+1.6778)<.02"), p("__carte.map.getCenter().toString()"))
+
     # 5. hors réseau après une première visite
     sh(f'am force-stop {PAQ}'); sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance()
     try: q = Page(); note('ouverture hors réseau', q.attend('!!window.__carte', 60))

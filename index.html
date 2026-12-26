@@ -348,7 +348,7 @@ const NUIT='nuit'in document.documentElement.dataset,HALO=NUIT?'#141925':'#fff',
 if(NUIT){/* fond de carte assombri : on inverse la clarté de chaque couleur */
  const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),som=(c,k)=>{const h=/^hsla?\(/.test(c);cv.fillStyle='#010203';cv.fillStyle=c;if(cv.fillStyle==='#010203')return c;const s=cv.fillStyle;let r,g,b,a=1;if(s[0]==='#')[r,g,b]=[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));else[r,g,b,a]=s.match(/[\d.]+/g).map(Number);r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let H=0,S=0;if(d){S=l>.5?d/(2-M-m):d/(M+m);H=60*(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)}if(k==='fond'&&(S<.12||H>15&&H<72)){H=222;S=.32}const L=k==='text'?.62+.3*(1-l):k==='halo'?.1:.11+.34*Math.pow(1-l,.8)+(k==='line'?.07:0);return`hsla(${H.toFixed(0)},${(S*(k==='text'?40:45)).toFixed(0)}%,${(L*100).toFixed(1)}%,${a})`},rec=(v,k)=>typeof v==='string'?som(v,k):Array.isArray(v)?v.map((x,i)=>i===0&&typeof x==='string'&&!/^(#|rgb|hsl)/.test(x)?x:typeof x==='string'&&!/^(#|rgb|hsl)/.test(x)&&!/^(white|black|gr[ae]y)$/.test(x)?x:rec(x,k)):v&&typeof v==='object'?{...v,...(v.stops?{stops:v.stops.map(([z,x])=>[z,rec(x,k)])}:{})}:v;
  for(const l of style.layers){for(const p in l.paint||{})if(/color$/.test(p))l.paint[p]=rec(l.paint[p],/halo/.test(p)?'halo':/^(text|icon)/.test(p)?'text':/^line/.test(p)?'line':'fond');if(l.type==='raster')l.paint={...l.paint,'raster-brightness-max':.25,'raster-saturation':-.6}}}
-const H0=location.hash;if(/^#(transfert=|vie-privee)/.test(H0))history.replaceState(null,'',location.pathname+location.search);
+const H0=location.hash,S0=location.search;if(/^#(transfert=|vie-privee)/.test(H0))history.replaceState(null,'',location.pathname+location.search);
 const map=new maplibregl.Map({container:'map',style,center:[2.7327,47.9977],zoom:14.6,maxZoom:20,hash:true,attributionControl:false,...(location.hash?{}:store.get('view',{}))});
 map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Données © contributeurs OpenStreetMap (ODbL)'}),'bottom-right');
 const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true});
@@ -1165,7 +1165,7 @@ async function recevoir(s){let r;try{if(s.length>60000)throw Error('trop long');
 function showVie(){const lk=(t,h)=>el('a',{href:h,target:'_blank',rel:'noopener'},t),li=(a,b)=>el('li',{},el('b',{},a),' : '+b),ef=bou('Effacer mes données de cet appareil',async()=>{if(ef.dataset.c!=='1'){ef.dataset.c='1';ef.textContent='Confirmer : tout effacer';return}for(const k of Object.keys(localStorage))if(k.startsWith('carte.'))localStorage.removeItem(k);try{for(const k of await caches.keys())if(k.startsWith('carte-'))await caches.delete(k)}catch{}try{indexedDB.deleteDatabase('carte-libre')}catch{}history.replaceState(null,'',location.pathname);location.reload()});
  cur=null;open('vie','Vie privée','La Carte, fait par Tousco.org',el('p',{},el('b',{},'Pas de compte, pas de publicité, pas de mesure d\'audience.'),' La Carte n\'a pas de serveur à elle : nous ne recevons ni vos recherches, ni vos trajets, ni votre position.'),
  el('h3',{},'Ce qui reste sur votre appareil'),el('p',{},'Favoris et notes, carnet de sorties, maison et travail, voiture, recherches récentes, réglages, dernière zone affichée, zones gardées pour l\'usage hors réseau et, si vous publiez des avis, la clé qui les signe.'),el('p',{},'Avec l\'application Android, la sauvegarde du téléphone peut en garder une copie dans votre compte Google, si vous l\'avez activée.'),
- el('h3',{},'Votre position'),el('p',{},'Elle n\'est lue que si vous l\'autorisez. L\'affichage et le guidage se font sur l\'appareil. Votre point de départ est envoyé au service d\'itinéraires quand vous demandez un trajet, et votre position quand il faut le recalculer.'),
+ el('h3',{},'Votre position'),el('p',{},'Elle n\'est lue que si vous l\'autorisez, alors dès l\'ouverture pour centrer la carte. L\'affichage et le guidage se font sur l\'appareil. Votre point de départ est envoyé au service d\'itinéraires quand vous demandez un trajet, et votre position quand il faut le recalculer.'),
  el('h3',{},'Les services que la carte interroge'),el('p',{},'Pour fonctionner, votre appareil contacte directement ces services. Comme tout site, ils voient votre adresse IP et ce qui leur est demandé. Chacun applique ses propres règles.'),
  el('ul',{className:'vie'},li('GitHub','hébergement du site, copie des lieux, bornes et travaux de la zone affichée'),li('jsDelivr','programme d\'affichage de la carte'),li('OpenFreeMap, CyclOSM, Waymarked Trails','fond de carte de la zone affichée'),li('IGN Géoplateforme','texte de vos recherches d\'adresses, vue aérienne, adresse d\'un point choisi, relief et forêts'),li('Serveurs Overpass d\'OpenStreetMap','zone affichée ou recherchée, quand la copie des lieux ne suffit pas'),li('FOSSGIS (Valhalla)','départ, arrivée et étapes des trajets'),li('Transitous','départ et arrivée des trajets en transports, arrêts consultés'),li('Panoramax','photos de rue autour du lieu consulté'),li('Open-Meteo','météo à l\'endroit d\'un trajet électrique ou d\'un bois'),li('Services publics (économie, transports, agriculture)','prix des carburants, état des bornes, contrôles d\'hygiène du secteur consulté'),li('Mangrove','avis du commerce consulté')),
  el('p',{},'Un lien vers Google n\'est suivi que si vous le touchez.'),
@@ -1176,6 +1176,23 @@ function showVie(){const lk=(t,h)=>el('a',{href:h,target:'_blank',rel:'noopener'
 /* adresses spéciales : #transfert=… et #vie-privee */
 function surHash(h){const t=/^#transfert=([\w-]+)$/.exec(h);if(!t&&h!=='#vie-privee')return false;if(nav){say('Terminez le guidage, puis rouvrez le lien',4000);return true}t?recevoir(t[1]):showVie();return true}
 addEventListener('hashchange',()=>{const h=location.hash;if(/^#(transfert=|vie-privee)/.test(h)){const c=map.getCenter();history.replaceState(null,'',`${location.pathname}#${map.getZoom().toFixed(2)}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`);surHash(h)}});
+
+/* ---------- Se placer sur sa position à l'ouverture ---------- */
+let geoAuto=false,geoT=0,geoLoin=false;
+const geoOn=()=>geo._watchState&&geo._watchState!=='OFF';
+function geoStop(){geoNormal();if(!geoOn())return;const c={center:map.getCenter(),zoom:map.getZoom()};for(let i=0;i<3&&geoOn();i++)geo.trigger();map.stop();map.jumpTo(c)}
+/* dans l'application : à chaque ouverture. Dans un navigateur : seulement si la position est déjà autorisée, pour ne pas ouvrir de demande sans raison */
+async function geoOuvre(){if(nav||geoOn()||view||!street.hidden)return;if(!APPLI)try{if((await navigator.permissions.query({name:'geolocation'})).state!=='granted')return}catch{return}
+ for(let i=0;i<30&&!geo._setup;i++)await new Promise(r=>setTimeout(r,100));if(nav||geoOn()||view||!street.hidden||document.activeElement===$('q'))return;geoAuto=true;geo.options.fitBoundsOptions={maxZoom:15,animate:false};geo.trigger()}
+const geoNormal=()=>{geoAuto=false;geo.options.fitBoundsOptions={maxZoom:15}};
+geo.on('geolocate',geoNormal);
+geo.on('error',e=>{if(!geoAuto)return;geoNormal();if(e.code!==1)say('Position introuvable : vérifiez que la localisation est activée',4000)});
+/* la personne a commencé à se servir de la carte avant que la position arrive : on ne la déplace plus */
+map.on('movestart',e=>{if(geoAuto&&(e.originalEvent||view))geoStop()});$('q').addEventListener('focus',()=>{if(geoAuto)geoStop()});
+/* en arrière-plan : GPS coupé au bout d'une minute, puis relancé au retour */
+document.addEventListener('visibilitychange',()=>{clearTimeout(geoT);if(document.hidden){if(!nav)geoT=setTimeout(()=>{if(document.hidden&&!nav){geoLoin=true;geoStop()}},60000)}else if(geoLoin){geoLoin=false;geoOuvre()}});
+/* une fiche ou un trajet affiché ne doit pas être chassé de l'écran par la mise à jour de la position, sauf si on appuie sur le bouton */
+{const suit=geo._updateCamera;let veut=false;if(suit){geo._updateCamera=p=>{if((view||!street.hidden)&&!veut)return;veut=false;suit(p)};document.addEventListener('click',e=>{if(e.target.closest?.('.maplibregl-ctrl-geolocate'))veut=true},true)}}
 
 /* ---------- Guidage ---------- */
 let nav=null;const gui=$('gui');
@@ -1192,7 +1209,7 @@ const dGuide=d=>d<30?'maintenant':d<1000?Math.round(d/(d<200?10:50))*(d<200?10:5
 const minus=t=>t.charAt(0).toLowerCase()+t.slice(1);
 async function veille(){try{if(nav&&'wakeLock'in navigator&&document.visibilityState==='visible')nav.wl=await navigator.wakeLock.request('screen')}catch{}}document.addEventListener('visibilitychange',veille);
 function prepare(r){const D=[0];for(let i=1;i<r.co.length;i++)D[i]=D[i-1]+dist(r.co[i-1],r.co[i]);const M=r.man.map(m=>({...m,at:D[Math.min(m.i,D.length-1)]}));return{r,D,M,L:D.at(-1)}}
-function demarrer(){if(!navigator.geolocation&&!APPLI)return say('La position n\'est pas disponible ici',4000);const r=rt.R[rt.i];
+function demarrer(){if(!navigator.geolocation&&!APPLI)return say('La position n\'est pas disponible ici',4000);geoStop();const r=rt.R[rt.i];
  nav={...prepare(r),k:0,dit:{},hors:0,suit:true,cap:null,via:(r.ve?.via||rt.via).map(v=>({...v})),but:rt.to,n:rt.n,mode:rt.mode,der:0,calc:0,vit:0};rt.R=[r];rt.i=0;dessineRoute();document.body.classList.add('guide');sheet.hidden=true;gui.hidden=false;map.getSource('sel').setData(empty);map.resize();
  parle('C\'est parti. '+nav.M[0].v);veille();dessineGuide({d:nav.M[1]?.at??0,m:nav.M[1]||nav.M[0],reste:r.ve?.t??r.du,rd:r.di},'Recherche de votre position…');
  if(APPLI)return dire('guide',{n:nav.n,mode:nav.mode});nav.w=navigator.geolocation.watchPosition(position,e=>{if(nav)$('gE').textContent=e.code===1?'Position refusée : autorisez-la dans le navigateur.':'Signal GPS perdu…'},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
@@ -1534,8 +1551,8 @@ q.oninput=()=>{clearTimeout(sT);sT=setTimeout(suggest,300)};
 $('f').onsubmit=async e=>{e.preventDefault();clearTimeout(sT);await suggest();if(hits[0])pick(hits[0])};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!street.hidden)$('sX').click();else{sug.hidden=true;close()}}});
 if(opt.open)ohLib().then(()=>refresh()).catch(()=>{opt.open=false;syncOuv();refresh()});if(!navigator.onLine)horsLigne();
-window.__carte={nav:()=>nav,TR:()=>TR,comprendre,ressemble,envoyer,alimQ,rapprocher,estAlim,fuels:()=>fuels,irve:()=>irve,rt,favs:()=>favs,sorties:()=>sorties,showPoint,routeVers,depart,sKm:()=>sKm,map,pois,showPoi,get champi(){return champi}};
-majFixe();sync();ranger();if(cp.on)cpToggle(true);else cpVis();surHash(H0)||ouvrirLien();
+window.__carte={geo,nav:()=>nav,TR:()=>TR,comprendre,ressemble,envoyer,alimQ,rapprocher,estAlim,fuels:()=>fuels,irve:()=>irve,rt,favs:()=>favs,sorties:()=>sorties,showPoint,routeVers,depart,sKm:()=>sKm,map,pois,showPoi,get champi(){return champi}};
+majFixe();sync();ranger();if(cp.on)cpToggle(true);else cpVis();surHash(H0)||ouvrirLien();if(!H0&&!/[?&](lieu|point|cherche)=/.test(S0))geoOuvre();
 })();
 </script>
 <!-- Terrain des champignons du Loiret : placé en fin de page, la carte s'affiche pendant son chargement -->
