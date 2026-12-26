@@ -33,13 +33,18 @@ import androidx.car.app.navigation.model.RoutingInfo
 import androidx.core.graphics.drawable.IconCompat
 import org.tousco.lacarte.R
 
+/* les couleurs de l'application sur le téléphone */
+private val BANDEAU = CarColor.createCustom(0xFF123A8C.toInt(), 0xFF123A8C.toInt())
+private val BLEU = CarColor.createCustom(0xFF1F4FBF.toInt(), 0xFF2C62D8.toInt())
+private val ROUGE = CarColor.createCustom(0xFFB3261E.toInt(), 0xFFB3261E.toInt())
+
 /** Écran redessiné quand la page envoie du nouveau. */
 abstract class EcranCarte(c: CarContext, protected val s: VoitureSession) : Screen(c) {
     open fun change() = invalidate()
 
     protected fun icone(@DrawableRes i: Int) = CarIcon.Builder(IconCompat.createWithResource(carContext, i)).setTint(CarColor.DEFAULT).build()
-    protected fun bouton(titre: String?, @DrawableRes i: Int?, f: () -> Unit): Action =
-        Action.Builder().apply { titre?.let { setTitle(it) }; i?.let { setIcon(icone(it)) } }.setOnClickListener { f() }.build()
+    protected fun bouton(titre: String?, @DrawableRes i: Int?, fond: CarColor? = null, f: () -> Unit): Action =
+        Action.Builder().apply { titre?.let { setTitle(it) }; i?.let { setIcon(icone(it)) }; if (fond != null && runCatching { carContext.carAppApiLevel }.getOrDefault(1) >= 5) { setBackgroundColor(fond); setFlags(Action.FLAG_PRIMARY) } }.setOnClickListener { f() }.build()
     protected fun reglesCarte() = ActionStrip.Builder().addAction(Action.PAN)
         .addAction(bouton(null, R.drawable.v_centre) { s.page.ordre("recentre") })
         .addAction(bouton(null, R.drawable.v_plus) { s.page.ordre("zoom") { put("z", 1) } })
@@ -48,7 +53,7 @@ abstract class EcranCarte(c: CarContext, protected val s: VoitureSession) : Scre
     protected fun ligne(l: Lieu): Row {
         val t = SpannableString(if (l.detail.isEmpty()) " " else "  ·  ${l.detail}")
         t.setSpan(DistanceSpan.create(Etape.distance(l.metres)), 0, 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
-        return Row.Builder().setTitle(l.nom.ifBlank { "Lieu" }).addText(t).setImage(icone(l.icone)).setOnClickListener { s.va(l.lat, l.lon, l.nom.ifBlank { "Lieu" }) }.build()
+        return Row.Builder().setTitle(l.nom.ifBlank { "Lieu" }).addText(t).setImage(s.images[l.image]?.let { CarIcon.Builder(IconCompat.createWithBitmap(it)).build() } ?: icone(l.icone)).setOnClickListener { s.va(l.lat, l.lon, l.nom.ifBlank { "Lieu" }) }.build()
     }
 }
 
@@ -61,10 +66,10 @@ class GuidageScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
     init { carContext.onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) { override fun handleOnBackPressed() = s.arrete() }) }
     override fun onGetTemplate(): Template {
         val e = s.etape ?: dernier; dernier = e
-        val b = NavigationTemplate.Builder().setBackgroundColor(CarColor.createCustom(0xFF1C5F50.toInt(), 0xFF123F38.toInt())).setMapActionStrip(reglesCarte())
+        val b = NavigationTemplate.Builder().setBackgroundColor(BANDEAU).setMapActionStrip(reglesCarte())
             .setActionStrip(ActionStrip.Builder()
                 .addAction(bouton(null, if (s.voix) R.drawable.v_voix else R.drawable.v_muet) { s.changeVoix() })
-                .addAction(bouton("Arrêter", null) { s.arrete() }).build())
+                .addAction(bouton("Arrêter", null, ROUGE) { s.arrete() }).build())
         if (e == null) return b.build()
         if (e.fin) return b.setNavigationInfo(MessageInfo.Builder("Vous êtes arrivé").setText(e.nom.ifEmpty { "Destination" }).build()).build()
         return b.setNavigationInfo(RoutingInfo.Builder().setCurrentStep(e.pas(), e.distance()).build()).setDestinationTravelEstimate(e.estimation()).build()
@@ -77,7 +82,7 @@ class AccueilScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
         val l = s.lieux.take(limite())
         return PlaceListNavigationTemplate.Builder().setTitle("La Carte").setHeaderAction(Action.APP_ICON).setMapActionStrip(reglesCarte())
             .setActionStrip(ActionStrip.Builder()
-                .addAction(bouton("Rechercher", R.drawable.v_cherche) { screenManager.push(RechercheScreen(carContext, s)) })
+                .addAction(bouton("Rechercher", R.drawable.v_cherche, BLEU) { screenManager.push(RechercheScreen(carContext, s)) })
                 .addAction(bouton(null, R.drawable.v_etoile) { s.demandeLieux(); screenManager.push(LieuxScreen(carContext, s)) })
                 .addAction(bouton(null, R.drawable.v_essence) { screenManager.push(ResultatsScreen(carContext, s, "Carburant", "station essence")) })
                 .addAction(bouton(null, R.drawable.v_borne) { screenManager.push(ResultatsScreen(carContext, s, "Bornes de recharge", "borne de recharge")) })
@@ -156,7 +161,7 @@ class TrajetScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
             liste.addItem(Row.Builder().setTitle(x).addText(if (v.impossible) "Batterie insuffisante" else v.texte.ifEmpty { " " }).build())
         }
         liste.setSelectedIndex(t.choix.coerceIn(0, t.variantes.size - 1)).setOnSelectedListener { s.choisit(it) }.setOnItemsVisibilityChangedListener { _, _ -> }
-        return b.setItemList(liste.build()).setNavigateAction(Action.Builder().setTitle("Y aller").setOnClickListener { parti = true; s.demarre(); invalidate() }.build()).build()
+        return b.setItemList(liste.build()).setNavigateAction(Action.Builder().setTitle("Y aller").setBackgroundColor(BLEU).setOnClickListener { parti = true; s.demarre(); invalidate() }.build()).build()
     }
 }
 

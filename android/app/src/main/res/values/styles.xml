@@ -7,4 +7,11 @@
         <item name="android:colorAccent">@color/bleu</item>
         <item name="android:isLightTheme" tools:targetApi="29" xmlns:tools="http://schemas.android.com/tools">true</item>
     </style>
+    <!-- couleurs de La Carte pour les écrans de la voiture -->
+    <style name="CarteVoiture">
+        <item name="carColorPrimary">#1F4FBF</item>
+        <item name="carColorPrimaryDark">#2C62D8</item>
+        <item name="carColorSecondary">#1F4FBF</item>
+        <item name="carColorSecondaryDark">#8FB0FF</item>
+    </style>
 </resources>

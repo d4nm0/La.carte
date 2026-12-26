@@ -48,7 +48,7 @@ class EcransTest {
     @Before fun prepare() {
         val app = RuntimeEnvironment.getApplication()
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
-        ctx = TestCarContext.createCarContext(app); s = VoitureSession()
+        ctx = TestCarContext.createCarContext(app); ctx.updateHandshakeInfo(androidx.car.app.HandshakeInfo("essai", 7)); s = VoitureSession()
         ctl = SessionController(s, ctx, Intent(Intent.ACTION_MAIN)).moveToState(Lifecycle.State.RESUMED)
     }
     private fun msg(t: String) = s.recu(JSONObject(t))
@@ -60,6 +60,7 @@ class EcransTest {
 
     @Test fun accueil() {
         val t = modele(AccueilScreen(ctx, s)) as PlaceListNavigationTemplate
+        assertNotNull(t.actionStrip!!.actions[0].backgroundColor)
         assertTrue(t.itemList!!.items.isEmpty()); assertEquals(4, t.actionStrip!!.actions.size); assertEquals(4, t.mapActionStrip!!.actions.size)
         msg("""{"a":"vpanne"}"""); assertNotNull(modele(AccueilScreen(ctx, s)))
         msg(lieux); assertTrue((modele(AccueilScreen(ctx, s)) as PlaceListNavigationTemplate).itemList!!.items.isNotEmpty())

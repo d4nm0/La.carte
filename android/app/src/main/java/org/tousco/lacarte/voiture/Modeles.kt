@@ -3,6 +3,7 @@ package org.tousco.lacarte.voiture
 import android.graphics.Bitmap
 import androidx.car.app.model.CarColor
 import androidx.car.app.model.CarIcon
+import androidx.car.app.model.CarText
 import androidx.car.app.model.DateTimeWithZone
 import androidx.car.app.model.Distance
 import androidx.car.app.navigation.model.Destination
@@ -17,7 +18,7 @@ import java.util.TimeZone
 import kotlin.math.roundToInt
 
 /** Un endroit où aller. L'indice est celui de la dernière liste envoyée par la page. */
-data class Lieu(val nom: String, val detail: String, val lat: Double, val lon: Double, val genre: String, val metres: Int) {
+data class Lieu(val nom: String, val detail: String, val lat: Double, val lon: Double, val genre: String, val metres: Int, val image: String = "") {
     val icone get() = when (genre) {
         "maison" -> R.drawable.v_maison; "travail" -> R.drawable.v_travail; "recent" -> R.drawable.v_recent; "fav" -> R.drawable.v_etoile
         "fuel" -> R.drawable.v_essence; "charge" -> R.drawable.v_borne; else -> R.drawable.v_lieu
@@ -25,7 +26,7 @@ data class Lieu(val nom: String, val detail: String, val lat: Double, val lon: D
     companion object {
         fun liste(m: JSONObject): List<Lieu> = m.optJSONArray("L")?.let { a -> (0 until a.length()).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null; val p = o.optJSONArray("ll") ?: return@mapNotNull null
-            Lieu(o.optString("n", "Lieu"), o.optString("s"), p.optDouble(1), p.optDouble(0), o.optString("c"), o.optInt("d"))
+            Lieu(o.optString("n", "Lieu"), o.optString("s"), p.optDouble(1), p.optDouble(0), o.optString("c"), o.optInt("d"), o.optString("g"))
         } } ?: emptyList()
     }
 }
@@ -42,13 +43,15 @@ data class Trajet(val nom: String = "", val calcul: Boolean = false, val erreur:
 }
 
 /** La prochaine manœuvre et ce qui reste à parcourir. */
-data class Etape(val metres: Int, val texte: String, val rue: String, val type: Int, val sortie: Int, val secondes: Long, val reste: Int, val nom: String, val fin: Boolean, val fleche: Bitmap?) {
+data class Etape(val metres: Int, val texte: String, val rue: String, val type: Int, val sortie: Int, val secondes: Long, val reste: Int, val nom: String, val fin: Boolean, val fleche: Bitmap?, val court: String = "") {
     fun pas(): Step {
         val t = genre(type, sortie)
         val b = Maneuver.Builder(t)
         if (t == Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CCW) b.setRoundaboutExitNumber(sortie)
         fleche?.let { b.setIcon(CarIcon.Builder(IconCompat.createWithBitmap(it)).setTint(CarColor.DEFAULT).build()) }
-        return Step.Builder(texte.ifEmpty { "Continuez" }).setManeuver(b.build()).apply { if (rue.isNotEmpty()) setRoad(rue) }.build()
+        // la voiture prend la version la plus longue qui tient dans son bandeau
+        val cue = CarText.Builder(texte.ifEmpty { "Continuez" }).apply { if (court.isNotEmpty()) addVariant(court) }.build()
+        return Step.Builder(cue).setManeuver(b.build()).apply { if (rue.isNotEmpty()) setRoad(rue) }.build()
     }
     fun distance() = distance(metres)
     fun estimation(): TravelEstimate = TravelEstimate.Builder(distance(reste), heure(secondes)).setRemainingTimeSeconds(secondes.coerceAtLeast(0)).build()
@@ -56,7 +59,7 @@ data class Etape(val metres: Int, val texte: String, val rue: String, val type: 
         .addDestination(Destination.Builder().setName(nom.ifEmpty { "Destination" }).build(), estimation()).setLoading(false).build()
 
     companion object {
-        fun de(m: JSONObject, f: Bitmap?) = Etape(m.optInt("m"), m.optString("t"), m.optString("rue"), m.optInt("ty"), m.optInt("ex"), m.optLong("rs"), m.optInt("rd"), m.optString("n"), m.optBoolean("fin"), f)
+        fun de(m: JSONObject, f: Bitmap?) = Etape(m.optInt("m"), m.optString("t"), m.optString("rue"), m.optInt("ty"), m.optInt("ex"), m.optLong("rs"), m.optInt("rd"), m.optString("n"), m.optBoolean("fin"), f, m.optString("ct"))
 
         fun heure(s: Long): DateTimeWithZone = DateTimeWithZone.create(System.currentTimeMillis() + s.coerceAtLeast(0) * 1000, TimeZone.getDefault())
 

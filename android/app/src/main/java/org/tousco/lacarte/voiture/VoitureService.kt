@@ -50,6 +50,8 @@ class VoitureSession : Session(), DefaultLifecycleObserver, SurfaceCallback {
     var voix = true; private set
     private var essai = false
     private var flecheEnCours: android.graphics.Bitmap? = null
+    /** Pastilles dessinées par la page, les mêmes que sur la carte. */
+    val images = HashMap<String, android.graphics.Bitmap>()
     private var recherche: ((List<Lieu>, String) -> Unit)? = null
     private var numero = 0
 
@@ -124,6 +126,7 @@ class VoitureSession : Session(), DefaultLifecycleObserver, SurfaceCallback {
     /* ---------- Messages de la page ---------- */
 
     internal fun recu(m: JSONObject) {
+        m.optJSONObject("I")?.let { o -> for (k in o.keys()) image(o.optString(k))?.let { images[k] = it } }
         when (m.optString("a")) {
             "vpret" -> { panne = false; demandeLieux(); if (!voix) page.ordre("voix") { put("v", false) } }
             "vpanne" -> panne = true
@@ -139,11 +142,13 @@ class VoitureSession : Session(), DefaultLifecycleObserver, SurfaceCallback {
         rafraichit()
     }
 
+    private fun image(b: String) = runCatching { android.util.Base64.decode(b, 0).let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) } }.getOrNull()
+
     private var enCours = false
 
     private fun etapeRecue(m: JSONObject) {
         m.optString("i").takeIf { it.isNotEmpty() && it != "null" }?.let { b ->
-            flecheEnCours = runCatching { android.util.Base64.decode(b, 0).let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) } }.getOrNull()
+            flecheEnCours = image(b)
         }
         val e = Etape.de(m, flecheEnCours); etape = e
         if (e.fin) return
