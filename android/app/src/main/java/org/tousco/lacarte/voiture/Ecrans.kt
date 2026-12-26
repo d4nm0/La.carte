@@ -52,21 +52,28 @@ abstract class EcranCarte(c: CarContext, protected val s: VoitureSession) : Scre
     }
 }
 
-/** La carte, avec le guidage quand il est en cours. */
-class AccueilScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
+/**
+ * Le guidage. Écran à part : Android Auto refuse qu'un écran change de modèle quand on y revient.
+ */
+class GuidageScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
+    private var dernier = s.etape
+    override fun change() { if (s.etape == null) screenManager.popToRoot() else invalidate() }
+    init { carContext.onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) { override fun handleOnBackPressed() = s.arrete() }) }
     override fun onGetTemplate(): Template {
-        val e = s.etape
-        if (e == null) return accueil()
+        val e = s.etape ?: dernier; dernier = e
         val b = NavigationTemplate.Builder().setBackgroundColor(CarColor.createCustom(0xFF1C5F50.toInt(), 0xFF123F38.toInt())).setMapActionStrip(reglesCarte())
-        b.setActionStrip(ActionStrip.Builder()
-            .addAction(bouton(null, if (s.voix) R.drawable.v_voix else R.drawable.v_muet) { s.changeVoix() })
-            .addAction(bouton("Arrêter", null) { s.arrete() }).build())
+            .setActionStrip(ActionStrip.Builder()
+                .addAction(bouton(null, if (s.voix) R.drawable.v_voix else R.drawable.v_muet) { s.changeVoix() })
+                .addAction(bouton("Arrêter", null) { s.arrete() }).build())
+        if (e == null) return b.build()
         if (e.fin) return b.setNavigationInfo(MessageInfo.Builder("Vous êtes arrivé").setText(e.nom.ifEmpty { "Destination" }).build()).build()
         return b.setNavigationInfo(RoutingInfo.Builder().setCurrentStep(e.pas(), e.distance()).build()).setDestinationTravelEstimate(e.estimation()).build()
     }
+}
 
-    /** Sans guidage : les adresses de tous les jours restent sous la main, à côté de la carte. */
-    private fun accueil(): Template {
+/** L'accueil : la carte et les adresses de tous les jours. */
+class AccueilScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
+    override fun onGetTemplate(): Template {
         val l = s.lieux.take(limite())
         return PlaceListNavigationTemplate.Builder().setTitle("La Carte").setHeaderAction(Action.APP_ICON).setMapActionStrip(reglesCarte())
             .setActionStrip(ActionStrip.Builder()
@@ -136,7 +143,7 @@ class TrajetScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
             override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) { if (!parti) s.abandonne() }
         })
     }
-    override fun change() { if (parti && s.etape != null) screenManager.popToRoot() else invalidate() }
+    override fun change() { if (parti && s.etape != null) { screenManager.push(GuidageScreen(carContext, s)); screenManager.remove(this) } else invalidate() }
     override fun onGetTemplate(): Template {
         val t = s.trajet
         if (t.erreur.isNotEmpty()) return MessageTemplate.Builder(t.erreur).setTitle(t.nom.ifEmpty { "Itinéraire" }).setHeaderAction(Action.BACK).build()

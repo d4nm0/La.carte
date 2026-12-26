@@ -69,16 +69,16 @@ class EcransTest {
         val nav = ctx.getCarService(NavigationManager::class.java) as TestNavigationManager
         for (ty in 0..40) for (ex in intArrayOf(0, 1, 4)) for (m in intArrayOf(0, 7, 340, 1250, 45_000)) {
             etape(ty, ex, m)
-            val i = (modele(AccueilScreen(ctx, s)) as NavigationTemplate).navigationInfo as RoutingInfo
+            val i = (modele(GuidageScreen(ctx, s)) as NavigationTemplate).navigationInfo as RoutingInfo
             assertNotNull("type $ty", i.currentStep!!.maneuver)
         }
         assertEquals(1, nav.navigationStartedCount); assertTrue(nav.tripsSent.isNotEmpty())
-        etape(4, fin = true); assertTrue((modele(AccueilScreen(ctx, s)) as NavigationTemplate).navigationInfo is MessageInfo)
+        etape(4, fin = true); assertTrue((modele(GuidageScreen(ctx, s)) as NavigationTemplate).navigationInfo is MessageInfo)
         msg("""{"a":"arrive"}"""); assertEquals(1, nav.navigationEndedCount)
         msg("""{"a":"vfin"}"""); assertNull(s.etape); assertEquals(1, nav.navigationEndedCount)
     }
 
-    @Test fun texteVide() { etape(8, t = ""); assertNotNull(modele(AccueilScreen(ctx, s))) }
+    @Test fun texteVide() { etape(8, t = ""); assertNotNull(modele(GuidageScreen(ctx, s))) }
 
     @Test fun lieux() {
         assertTrue((modele(LieuxScreen(ctx, s)) as ListTemplate).singleList!!.items.isEmpty())
@@ -99,6 +99,16 @@ class EcransTest {
         msg("""{"a":"vtraj","etat":"ok","n":"Maison","i":1,"R":[{"s":1130,"m":9005,"t":"Le plus rapide, sans péage","ko":false},{"s":1336,"m":12646,"t":"","ko":false},{"s":99999,"m":812646,"t":"3 recharges","ko":true}]}""")
         val t = e.onGetTemplate() as RoutePreviewNavigationTemplate; assertEquals(3, t.itemList!!.items.size); assertEquals(1, t.itemList!!.selectedIndex)
         msg("""{"a":"vtraj","etat":"erreur","m":"Aucun itinéraire trouvé"}"""); assertTrue(e.onGetTemplate() is MessageTemplate)
+    }
+
+    /** L'enchaînement complet : chaque écran garde son modèle, et la fin ramène à l'accueil. */
+    @Test fun enchainement() {
+        val m = ctx.getCarService(ScreenManager::class.java)
+        s.va(48.05, 2.8, "Maison"); msg("""{"a":"vtraj","etat":"ok","n":"Maison","i":0,"R":[{"s":1130,"m":9005,"t":"x","ko":false}]}""")
+        val t = m.top as TrajetScreen; val nav = (t.onGetTemplate() as RoutePreviewNavigationTemplate).navigateAction!!
+        nav.onClickDelegate!!.sendClick(object : androidx.car.app.OnDoneCallback {})
+        etape(10); assertTrue(m.top is GuidageScreen); assertTrue(m.top.onGetTemplate() is NavigationTemplate)
+        msg("""{"a":"vfin"}"""); assertTrue(m.top is AccueilScreen); assertTrue(m.top.onGetTemplate() is PlaceListNavigationTemplate)
     }
 
     @Test fun demandeAssistant() {
