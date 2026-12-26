@@ -9,6 +9,17 @@ Carte de France en données ouvertes : lieux, transports et horaires, voies douc
 1. Créer un dépôt **public** et y déposer tous les fichiers de ce dossier, à la racine.
 2. **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 
+## Tâches automatiques
+
+| Tâche | Rythme | Résultat |
+|---|---|---|
+| `lieux.yml` | chaque dimanche | Copie des lieux d'OpenStreetMap pour la France métropolitaine, sur la branche `donnees` |
+| `trafic.yml` | environ toutes les 30 minutes | Travaux et routes coupées, sur la branche `trafic` |
+
+Ces deux branches ne gardent qu'un seul commit, remplacé à chaque fois : le dépôt ne grossit pas. Si une tâche échoue, la version précédente reste en place. Pour en lancer une à la main : **Actions**, choisir la tâche, **Run workflow**. Sans copie, l'application lit les lieux en direct sur Overpass.
+
+Si le dépôt est copié sous un autre nom, adapter l'adresse `DON` dans `index.html`.
+
 ## Avis
 
 Les avis viennent de [Mangrove](https://mangrove.reviews) (licence CC BY 4.0). Pour en retirer un de cette carte, ajouter son identifiant (fourni dans la demande de retrait) dans `avis-masques.json` :
@@ -23,6 +34,8 @@ L'avis reste visible ailleurs : seul son auteur ou Mangrove peut le supprimer de
 
 - **Usage non commercial**, sans publicité ni abonnement : condition d'[Open-Meteo](https://open-meteo.com/en/terms) et de [Transitous](https://transitous.org/api/).
 - Transitous demande aussi un code publié sous licence libre, un lien vers ses sources et un moyen de contact : l'application affiche les liens vers ce dépôt et ses « Issues », à laisser activées.
+- **Transitous** demande de le contacter au-delà de 720 calculs de trajets en transports par 24 h, tous visiteurs réunis.
+- Le guidage est une aide : pas de trafic en direct, écran allumé obligatoire. La signalisation et le code de la route passent avant.
 - Overpass, FOSSGIS, CyclOSM, Waymarked Trails et Transitous sont des services associatifs : usage modéré.
 - Champignons : version détaillée dans le Loiret, estimation simplifiée ailleurs. La carte indique où chercher, jamais si un champignon est comestible.
 
@@ -30,4 +43,4 @@ La licence MIT couvre le code. Les données gardent leurs propres licences.
 
 ## Sources
 
-OpenStreetMap (ODbL), OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme (BD Forêt, BD TOPO, photographies, itinéraires, adresses), INPN, SoilGrids (ISRIC, CC BY 4.0), prix-carburants.gouv.fr, IRVE via ODRÉ, Transitous, FOSSGIS, Open-Meteo (CC BY 4.0), GBIF, Météo-France, INRAE, Global Forest Change, avis Mangrove (CC BY 4.0), contrôles d'hygiène Alim'confiance (Licence Ouverte), icônes Maki (CC0).
+OpenStreetMap (ODbL), OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme (BD Forêt, BD TOPO, photographies, itinéraires, adresses), INPN, SoilGrids (ISRIC, CC BY 4.0), prix-carburants.gouv.fr, IRVE via ODRÉ, Transitous, FOSSGIS, Open-Meteo (CC BY 4.0), GBIF, Météo-France, INRAE, Global Forest Change, extraits OpenStreetMap France, Bison Futé, DiaLog, avis Mangrove (CC BY 4.0), contrôles d'hygiène Alim'confiance (Licence Ouverte), icônes Maki (CC0).
