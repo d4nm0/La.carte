@@ -24,6 +24,8 @@ Depuis une fiche (« Corriger ce lieu ») ou un appui long (« Ajouter un lieu i
 
 ## Données personnelles
 
+Circulation en direct, uniquement avec des données publiques : vitesses des routes nationales (Bison Futé, relayées par OpenEventDatabase), Île-de-France (Sytadin), autoroutes à péage (relevé Bison Futé), rues de Rennes, Nantes, Bordeaux, Strasbourg et Grenoble. Le temps perdu est une estimation. Un incident relevé il y a plus de 90 minutes n'est plus affiché.
+
 Ni compte ni serveur : favoris, carnet, voiture, maison et travail restent dans l'appareil. « Transférer vers un autre appareil » les met dans un lien (après le `#`, jamais envoyé au site) affiché en QR code ; tout est contrôlé et confirmé à la réception. Page « Vie privée » : <https://www.danmonceau.fr/La.carte/#vie-privee>. QR code : `qr.js`, qrcode-generator de Kazuhiko Arase (MIT).
 
 ## Trajet en voiture électrique
@@ -39,7 +41,7 @@ Le calcul se fait dans le téléphone : consommation selon la vitesse, le relief
 | Tâche | Rythme | Résultat |
 |---|---|---|
 | `lieux.yml` | chaque dimanche | Copie des lieux d'OpenStreetMap pour la France métropolitaine, sur la branche `donnees` |
-| `trafic.yml` | environ toutes les 30 minutes | Travaux et routes coupées, sur la branche `trafic` |
+| `trafic.yml` | toutes les 10 minutes demandées, souvent moins en pratique | Travaux, routes coupées, bouchons et accidents (Bison Futé, autoroutes à péage, DiaLog), stations de mesure, sur la branche `trafic` |
 
 Ces deux branches ne gardent qu'un seul commit, remplacé à chaque fois : le dépôt ne grossit pas. Si une tâche échoue, la version précédente reste en place. Pour en lancer une à la main : **Actions**, choisir la tâche, **Run workflow**. Sans copie, l'application lit les lieux en direct sur Overpass.
 
@@ -60,7 +62,7 @@ L'avis reste visible ailleurs : seul son auteur ou Mangrove peut le supprimer de
 - **Usage non commercial**, sans publicité ni abonnement : condition d'[Open-Meteo](https://open-meteo.com/en/terms) et de [Transitous](https://transitous.org/api/).
 - Transitous demande aussi un code publié sous licence libre, un lien vers ses sources et un moyen de contact : l'application affiche les liens vers ce dépôt et ses « Issues », à laisser activées.
 - **Transitous** demande de le contacter au-delà de 720 calculs de trajets en transports par 24 h, tous visiteurs réunis.
-- Le guidage est une aide : pas de trafic en direct, écran allumé obligatoire. La signalisation et le code de la route passent avant.
+- Le guidage est une aide : les bouchons connus sont annoncés, mais beaucoup de rues et de départementales ne sont pas mesurées. Sur le site, l'écran doit rester allumé (pas dans l'appli Android). La signalisation et le code de la route passent avant.
 - Overpass, FOSSGIS, CyclOSM, Waymarked Trails et Transitous sont des services associatifs : usage modéré.
 - Champignons : version détaillée dans le Loiret, estimation simplifiée ailleurs. La carte indique où chercher, jamais si un champignon est comestible.
 
