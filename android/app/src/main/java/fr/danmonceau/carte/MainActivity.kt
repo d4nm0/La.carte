@@ -3,6 +3,7 @@ package fr.danmonceau.carte
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -61,6 +62,7 @@ class MainActivity : Activity() {
         }
         couleurs()
         ouvrePage(adresse(intent) ?: SITE)
+        verifieMoteur()
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { retour() }
     }
 
@@ -86,12 +88,23 @@ class MainActivity : Activity() {
             WebViewCompat.addWebMessageListener(page, "CarteAppli", setOf(ORIGINE)) { _, m, _, principale, reponse ->
                 if (principale) { fil = reponse; runCatching { recu(JSONObject(m.data ?: "{}")) }.onFailure { Log.w("Carte", "message", it) } }
             }
-        } else Toast.makeText(this, "Mettez à jour « Android System WebView » dans le Play Store pour avoir la voix et le guidage.", Toast.LENGTH_LONG).show()
+        }
         appli.versPage = { o -> fil?.postMessage(o.toString()) }
         panne = ecranPanne()
         cadre.addView(page, FrameLayout.LayoutParams(-1, -1))
         cadre.addView(panne, FrameLayout.LayoutParams(-1, -1))
         page.loadUrl(url)
+    }
+
+    /** La page a besoin d'un moteur web récent, mis à jour par le Play Store et non par Android. */
+    private fun verifieMoteur() {
+        val p = WebViewCompat.getCurrentWebViewPackage(this) ?: return
+        val v = p.versionName?.substringBefore('.')?.toIntOrNull() ?: return
+        if (v >= MOTEUR && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
+        AlertDialog.Builder(this).setTitle("Mise à jour nécessaire")
+            .setMessage("La carte a besoin d'une version plus récente de « Android System WebView » (ici $v, il faut $MOTEUR ou plus).")
+            .setPositiveButton("Mettre à jour") { _, _ -> lance(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${p.packageName}"))) }
+            .setNegativeButton("Plus tard", null).show()
     }
 
     /* ---------- Messages de la page ---------- */
@@ -259,6 +272,7 @@ class MainActivity : Activity() {
     companion object {
         const val ORIGINE = "https://www.danmonceau.fr"
         const val SITE = "$ORIGINE/La.carte/"
+        private const val MOTEUR = 100
         private const val R_GUIDE = 1; private const val R_POSITION = 2; private const val R_LIRE = 3; private const val R_ECRIRE = 4
 
         /** geo:47.99,2.73?z=16, geo:0,0?q=47.99,2.73(Nom) ou geo:0,0?q=adresse */

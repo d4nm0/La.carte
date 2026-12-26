@@ -35,6 +35,7 @@ class Page:
         while True:
             r = json.loads(s.ws.recv())
             if r.get('id') == s.n:
+                if 'error' in r: return None  # objet de carte trop profond pour être renvoyé
                 r = r['result']
                 if 'exceptionDetails' in r: raise RuntimeError(r['exceptionDetails'].get('exception', {}).get('description', r))
                 return r['result'].get('value')
@@ -54,7 +55,7 @@ def eveille(): return 'mWakefulness=Awake' in sh('dumpsys power')
 
 def main():
     adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
-    print('Android', sh('getprop ro.build.version.release').strip(), '| WebView', sh('dumpsys webviewupdate | grep -m1 "Current WebView"').strip())
+    print('Android', sh('getprop ro.build.version.release').strip(), '| WebView', sh('dumpsys webviewupdate | grep -m1 "Current WebView package"').strip())
 
     # 1. sans réseau dès la première ouverture : message clair
     sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance(); time.sleep(6); capture('1-sans-reseau')
