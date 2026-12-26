@@ -59,7 +59,7 @@ def main():
     time.sleep(75)
     # 0. données gardées à l'ancienne adresse par la version 0.1, puis mise à jour par-dessus
     adb('install', '-r', '-g', sys.argv[2]); lance(); time.sleep(20); a = Page('danmonceau.fr')
-    a("localStorage.setItem('carte.fav',JSON.stringify([{k:'2.70000,48.00000',ll:[2.7,48],n:'Coin </script> « secret »',sub:'',note:'à l\\'ancienne \\\\ adresse',t:''}]));localStorage.setItem('carte.opt',JSON.stringify({theme:'auto'}))")
+    a("localStorage.setItem('carte.fav',JSON.stringify([{k:'2.60000,48.10000',ll:[2.6,48.1],n:'Coin </script> « secret »',sub:'',note:'à l\\'ancienne \\\\ adresse',t:''}]));localStorage.setItem('carte.opt',JSON.stringify({theme:'auto'}))")
     note('ancienne version', '0.1' in sh(f'dumpsys package {PAQ} | grep versionName'), a('location.href')); time.sleep(8); sh('input keyevent KEYCODE_HOME'); time.sleep(5); sh(f'am force-stop {PAQ}')
     adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
     note('mise à jour installée', '0.2' in sh(f'dumpsys package {PAQ} | grep versionName'))
@@ -148,7 +148,7 @@ def main():
     p("[...document.querySelectorAll('.sheet button')].find(b=>b.textContent==='Se connecter').click()"); time.sleep(8); capture('15-osm')
     f = sh('dumpsys activity activities | grep -E "ResumedActivity"'); note('autorisation dans le navigateur', PAQ not in f, f.strip()[:200])
     st = p("JSON.parse(localStorage['carte.osmP']).state"); note('demande gardée', st and st[0] == 'a')
-    sh(f"am start 'intent://www.danmonceau.fr/La.carte/?code=essai-sans-valeur&state={st}#Intent;scheme=https;package={PAQ};end'"); time.sleep(8); t = p("document.querySelector('.sheet').innerText"); note('retour dans l\'appli', 'Connexion impossible' in t, t[:200]); capture('16-osm-retour')
+    sh(f"am start 'intent://www.danmonceau.fr/La.carte/?code=essai-sans-valeur&state={st}#Intent;scheme=https;package={PAQ};end'"); p.attend("document.querySelector('.sheet').innerText.includes('Connexion impossible')", 40); t = p("document.querySelector('.sheet').innerText"); note('retour dans l\'appli', 'Connexion impossible' in t, t[:200]); capture('16-osm-retour')
     sh('input keyevent KEYCODE_BACK'); time.sleep(1)
 
     # 5. hors réseau après une première visite
