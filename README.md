@@ -9,6 +9,16 @@ Carte de France en données ouvertes : lieux, transports et horaires, voies douc
 1. Créer un dépôt **public** et y déposer tous les fichiers de ce dossier, à la racine.
 2. **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 
+## Avis
+
+Les avis viennent de [Mangrove](https://mangrove.reviews) (licence CC BY 4.0). Pour en retirer un de cette carte, ajouter son identifiant (fourni dans la demande de retrait) dans `avis-masques.json` :
+
+```json
+{"signatures": ["identifiant-1", "identifiant-2"]}
+```
+
+L'avis reste visible ailleurs : seul son auteur ou Mangrove peut le supprimer de la base.
+
 ## Limites
 
 - **Usage non commercial**, sans publicité ni abonnement : condition d'[Open-Meteo](https://open-meteo.com/en/terms) et de [Transitous](https://transitous.org/api/).
