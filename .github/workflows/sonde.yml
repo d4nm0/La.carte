@@ -1,0 +1,13 @@
+name: Sonde
+on: { push: { branches: [sonde] } }
+permissions: { contents: read }
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && playwright install --with-deps chromium > /dev/null
+      - run: python3 sonde.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: vues, path: '*.jpg' }
