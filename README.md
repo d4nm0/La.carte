@@ -1,8 +1,17 @@
-# Carte libre
+# La Carte
+
+Fait par [Tousco.org](https://tousco.org).
 
 **Ouvrir la carte : https://www.danmonceau.fr/La.carte/**
 
 Carte de France en données ouvertes : lieux, transports et horaires, voies douces, chemins, prix du carburant, bornes de recharge, photos Panoramax, champignons, itinéraires, favoris.
+
+## Application Android
+
+Le dossier `android/` contient l'application (Android 8 ou plus). Elle affiche cette même carte et ajoute le guidage vocal écran éteint, avec la position et la voix du téléphone, sans service Google obligatoire. Elle ouvre aussi les liens de lieux `geo:` des autres applications.
+
+- Compiler : `cd android && ./gradlew assembleRelease`. Sans `android/cle/cle.properties` (lignes `fichier`, `motdepasse`, `alias`), le fichier produit n'est pas signé. La clé ne doit jamais être déposée ici.
+- `.github/workflows/android.yml` joue un trajet complet sur deux téléphones simulés à chaque modification.
 
 ## Mettre en ligne avec GitHub Pages
 

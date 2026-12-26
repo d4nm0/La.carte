@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <script>/* position et installation exigent HTTPS */if(location.protocol==='http:'&&/(^|\.)(danmonceau\.fr|github\.io)$/.test(location.hostname)&&!location.port)location.replace(location.href.replace('http:','https:'))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Carte libre</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#1f4fbf"><meta name="apple-mobile-web-app-title" content="Carte libre">
-<meta property="og:title" content="Carte libre"><meta property="og:description" content="Lieux, transports, chemins et photos de rue, en données ouvertes."><meta property="og:image" content="https://www.danmonceau.fr/La.carte/icone-512.png"><meta property="og:type" content="website">
+<title>La Carte</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#1f4fbf"><meta name="apple-mobile-web-app-title" content="La Carte">
+<meta property="og:title" content="La Carte"><meta property="og:description" content="Lieux, transports, chemins et photos de rue, en données ouvertes."><meta property="og:image" content="https://www.danmonceau.fr/La.carte/icone-512.png"><meta property="og:type" content="website">
 <meta name="description" content="Carte de France en données ouvertes : commerces, transports, voies douces, chemins, carburant, recharge et photos Panoramax.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
 <style>
@@ -556,7 +556,7 @@ function showLayers(){
  el('h3',{},'Bornes de recharge'),sel('kS','kw',[[0,'Toutes'],[7,'7 kW et plus'],[22,'22 kW et plus'],[50,'50 kW et plus (rapide)'],[150,'150 kW et plus (très rapide)']],'Puissance'),sel('pS','plug',[['','Toutes'],...Object.entries(PR)],'Prise'),
  el('h3',{},'Application'),ins,web?el('p',{className:'note'},'Hors réseau, la carte montre les zones déjà ouvertes avec du réseau. Avant une sortie, parcourez le secteur en zoomant.'):null,
  el('h3',{},'Couleurs des tracés'),el('dl',{},...[['douce','Pistes cyclables, voies vertes, rues piétonnes. En transparence, les bandes et rues cyclables'],['chemin','Sentiers, chemins agricoles et forestiers'],['pano','Rues photographiées sur Panoramax']].flatMap(([g,x])=>{const d=el('dt',{},GROUPS[g][0]);d.style.cssText=`color:${GROUPS[g][1]};font-weight:700`;return[d,el('dd',{},x)]})),
- el('p',{className:'note'},'Restez appuyé sur la carte pour choisir un point. Sources : OpenStreetMap, OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme, prix-carburants.gouv.fr, IRVE (data.gouv.fr, ODRÉ), BD Forêt, INPN, SoilGrids, FOSSGIS. Icônes Maki.'),el('p',{className:'note'},'Horaires fournis par les bénévoles de ',el('a',{href:'https://transitous.org/sources/',target:'_blank',rel:'noopener'},'Transitous'),'. Travaux : Bison Futé et DiaLog. ',...depot()));copieIndex().then(I=>{const n=$('cpI');if(n)n.textContent=`Copie d'OpenStreetMap du ${new Date(I.fait+'T12:00').toLocaleDateString('fr-FR')}, ${I.lieux.toLocaleString('fr-FR')} lieux, refaite chaque semaine.`}).catch(()=>{const n=$('cpI');if(n)n.textContent='Copie indisponible : lieux lus en direct sur OpenStreetMap.'})}
+ el('p',{className:'note'},'Restez appuyé sur la carte pour choisir un point. Sources : OpenStreetMap, OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme, prix-carburants.gouv.fr, IRVE (data.gouv.fr, ODRÉ), BD Forêt, INPN, SoilGrids, FOSSGIS. Icônes Maki.'),el('p',{className:'note'},'Horaires fournis par les bénévoles de ',el('a',{href:'https://transitous.org/sources/',target:'_blank',rel:'noopener'},'Transitous'),'. Travaux : Bison Futé et DiaLog. ',...depot()),el('p',{className:'note',id:'par'},el('b',{},'La Carte'),', fait par ',el('a',{href:'https://tousco.org',target:'_blank',rel:'noopener'},'Tousco.org')));copieIndex().then(I=>{const n=$('cpI');if(n)n.textContent=`Copie d'OpenStreetMap du ${new Date(I.fait+'T12:00').toLocaleDateString('fr-FR')}, ${I.lieux.toLocaleString('fr-FR')} lieux, refaite chaque semaine.`}).catch(()=>{const n=$('cpI');if(n)n.textContent='Copie indisponible : lieux lus en direct sur OpenStreetMap.'})}
 const DEPOT='https://github.com/d4nm0/La.carte',depot=()=>[el('a',{href:DEPOT,target:'_blank',rel:'noopener'},'Code source'),' et ',el('a',{href:DEPOT+'/issues',target:'_blank',rel:'noopener'},'contact'),'.'];
 $('bList').onclick=()=>view==='list'?close():showList();$('bLay').onclick=()=>view==='lay'?close():showLayers();
 
@@ -585,6 +585,7 @@ if(APPLI)APPLI.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
  else if(m.k==='gps'&&nav&&!nav.fini)$('gE').textContent=m.e;
  else if(m.k==='stop')arreter();
  else if(m.k==='lien'){history.replaceState(null,'',m.u);ouvrirLien()}};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if((opt.theme||'auto')==='auto'&&!nav&&sheet.hidden&&street.hidden)location.reload()});
 /* bouton retour : vrai si quelque chose a été fermé */
 window.__retour=()=>{if(!street.hidden){$('sX').click();return true}if(nav)return false;if(!sug.hidden){sug.hidden=true;q.blur();return true}if(!sheet.hidden){close();return true}return false};
 

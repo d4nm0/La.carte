@@ -1,4 +1,4 @@
-package fr.danmonceau.carte
+package org.tousco.lacarte
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -71,7 +71,7 @@ class MainActivity : Activity() {
         cadre.removeAllViews()
         fil = null; rate = false
         page = WebView(this)
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.ESSAI)
         page.setBackgroundColor(getColor(R.color.fond))
         page.settings.apply {
             javaScriptEnabled = true

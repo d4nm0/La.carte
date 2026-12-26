@@ -11,14 +11,15 @@ val cle = Properties().apply {
 }
 
 android {
-    namespace = "fr.danmonceau.carte"
+    namespace = "org.tousco.lacarte"
     compileSdk = 36
     defaultConfig {
-        applicationId = "fr.danmonceau.carte"
+        applicationId = "org.tousco.lacarte"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
+        buildConfigField("boolean", "ESSAI", "false")
     }
     buildFeatures { buildConfig = true }
     if (cle.isNotEmpty()) signingConfigs.create("diffusion") {
@@ -33,6 +34,13 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("diffusion")
+        }
+        // identique à la version diffusée, avec le journal et l'inspection de la page pour les essais automatiques
+        create("essai") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "ESSAI", "true")
+            matchingFallbacks += "release"
         }
     }
     compileOptions {

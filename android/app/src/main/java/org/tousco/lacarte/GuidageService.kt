@@ -1,4 +1,4 @@
-package fr.danmonceau.carte
+package org.tousco.lacarte
 
 import android.annotation.SuppressLint
 import android.app.Notification

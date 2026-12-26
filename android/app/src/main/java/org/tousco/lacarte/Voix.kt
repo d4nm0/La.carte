@@ -1,4 +1,4 @@
-package fr.danmonceau.carte
+package org.tousco.lacarte
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -51,7 +51,7 @@ class Voix(private val ctx: Context) {
     }
 
     fun dit(texte: String) {
-        if (BuildConfig.DEBUG) Log.i("Carte", "voix : $texte")
+        if (BuildConfig.ESSAI) Log.i("Carte", "voix : $texte")
         if (absente) return
         if (!prete) { attente = texte; return }
         son.requestAudioFocus(focus)

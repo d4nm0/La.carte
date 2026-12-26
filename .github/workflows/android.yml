@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - name: Compilation
-        run: cd android && ./gradlew assembleDebug lintDebug --console=plain
+        run: cd android && ./gradlew assembleEssai lintRelease --console=plain
       - name: Accélération du téléphone simulé
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -39,7 +39,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: python3 android/essai/essai.py android/app/build/outputs/apk/debug/app-debug.apk
+          script: python3 android/essai/essai.py android/app/build/outputs/apk/essai/app-essai.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-${{ matrix.api }}', path: captures, if-no-files-found: ignore }

@@ -2,7 +2,7 @@
 import json, math, os, subprocess, sys, time, urllib.request, base64
 import websocket  # pip install websocket-client
 
-PAQ = 'fr.danmonceau.carte'; OUT = 'captures'; os.makedirs(OUT, exist_ok=True); BILAN = []
+PAQ = 'org.tousco.lacarte'; OUT = 'captures'; os.makedirs(OUT, exist_ok=True); BILAN = []
 
 def adb(*a, ok=False):
     r = subprocess.run(['adb', *a], capture_output=True, text=True, timeout=90)
@@ -103,7 +103,7 @@ def main():
     p("[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Démarrer le guidage')).click()")
     for q in Q[:6]: place(q); time.sleep(1.2)
     sh('input keyevent KEYCODE_HOME'); time.sleep(1); sh('cmd statusbar expand-notifications'); time.sleep(3); capture('8-notification')
-    note('notification', 'carte' in sh('dumpsys notification --noredact | grep -A40 "pkg=fr.danmonceau"').lower(), sh('dumpsys notification --noredact | grep -E "android.title=.*(m|km) :"').strip()[:200])
+    note('notification', 'carte' in sh('dumpsys notification --noredact | grep -A40 "pkg=org.tousco"').lower(), sh('dumpsys notification --noredact | grep -E "android.title=.*(m|km) :"').strip()[:200])
     sh('cmd statusbar collapse'); time.sleep(1); lance(); time.sleep(2)
     sh('input keyevent KEYCODE_BACK'); time.sleep(2); note('retour garde le guidage', p('!!__carte.nav()'))
     lance(); time.sleep(1); p("[...document.querySelectorAll('button')].find(b=>b.textContent==='Quitter').click()"); time.sleep(3)
