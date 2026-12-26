@@ -225,6 +225,7 @@ class MainActivity : Activity() {
 
     /* ---------- Écran ---------- */
 
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Utilisée avant Android 13")
     override fun onBackPressed() = retour()
 
