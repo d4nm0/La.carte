@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seulement dans la version d'essai : banc pour dessiner la carte de la voiture sans voiture -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name=".BancVoiture" android:exported="true" android:launchMode="singleTask" android:screenOrientation="landscape" android:theme="@style/Carte" tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+    </application>
+</manifest>

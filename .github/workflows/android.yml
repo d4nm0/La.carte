@@ -26,7 +26,7 @@ jobs:
         with: { ref: ca9f398b6e393ee2ef6b0171a5d8c8414fa6f6a3, path: ancien }
       - name: Compilation
         run: |
-          (cd android && ./gradlew assembleEssai lintRelease --console=plain)
+          (cd android && ./gradlew testReleaseUnitTest assembleEssai lintRelease --console=plain)
           # ancienne version, ouverte sur une page vide du même domaine : l'ancienne adresse de la carte est redirigée
           sed -i 's#"$ORIGINE/La.carte/"#"$ORIGINE/essai-vide"#' ancien/android/app/src/main/java/org/tousco/lacarte/MainActivity.kt
           (cd ancien/android && ./gradlew assembleEssai --console=plain)
@@ -45,7 +45,26 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: python3 android/essai/essai.py android/app/build/outputs/apk/essai/app-essai.apk ancien/android/app/build/outputs/apk/essai/app-essai.apk
+          script: |
+            python3 android/essai/essai.py android/app/build/outputs/apk/essai/app-essai.apk ancien/android/app/build/outputs/apk/essai/app-essai.apk
+            python3 android/essai/voiture.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-${{ matrix.api }}', path: captures, if-no-files-found: ignore }
+  # les écrans d'Android Auto montrés par le système voiture de Google : captures à regarder, ne bloque pas
+  voiture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: cd android && ./gradlew assembleSysteme --console=plain
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: android/essai/systeme.sh "system-images;android-34-ext9;android-automotive-playstore;x86_64" android/app/build/outputs/apk/systeme/app-systeme.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures-voiture, path: captures, if-no-files-found: ignore }

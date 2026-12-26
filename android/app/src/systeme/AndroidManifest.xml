@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seulement pour les essais : les mêmes écrans, affichés par le système voiture de Google (Android Automotive) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-sdk tools:overrideLibrary="androidx.car.app.automotive" />
+    <uses-feature android:name="android.hardware.type.automotive" android:required="false" />
+    <uses-feature android:name="android.software.car.templates_host" android:required="false" />
+    <application>
+        <service android:name="androidx.car.app.CarAppMetadataHolderService" tools:ignore="Instantiatable">
+            <meta-data android:name="androidx.car.app.CarAppMetadataHolderService.CAR_HARDWARE_MANAGER" android:value="androidx.car.app.hardware.AutomotiveCarHardwareManager" tools:replace="android:value" />
+        </service>
+        <activity android:name="androidx.car.app.activity.CarAppActivity" tools:ignore="Instantiatable" android:exported="true" android:launchMode="singleTask" android:label="La Carte voiture" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="distractionOptimized" android:value="true" />
+        </activity>
+    </application>
+</manifest>

@@ -19,6 +19,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import androidx.car.app.notification.CarAppExtender
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import org.json.JSONObject
@@ -46,7 +47,7 @@ class GuidageService : Service(), LocationListener {
                 (application as Appli).voix.ensuite { if (!ouvert || arrive) stopSelf() }
                 arrive = true
             }
-            STOP -> { (application as Appli).versPage?.invoke(JSONObject().put("k", "stop")); stopSelf() }
+            STOP -> { (application as Appli).versGuide(JSONObject().put("k", "stop")); stopSelf() }
             else -> stopSelf()
         }
         return START_NOT_STICKY
@@ -79,7 +80,7 @@ class GuidageService : Service(), LocationListener {
         // le GPS prime ; le réseau ne sert qu'à l'attendre
         val t = SystemClock.elapsedRealtime()
         if (l.provider == LocationManager.GPS_PROVIDER) precis = t else if (precis != 0L && t - precis < 15_000) return
-        (application as Appli).versPage?.invoke(JSONObject().apply {
+        (application as Appli).versGuide(JSONObject().apply {
             put("k", "pos"); put("lat", l.latitude); put("lon", l.longitude); put("t", l.time)
             put("pr", if (l.hasAccuracy()) l.accuracy.toDouble() else 50.0)
             if (l.hasSpeed()) put("vit", l.speed.toDouble())
@@ -92,7 +93,7 @@ class GuidageService : Service(), LocationListener {
     @Deprecated("Appelée par les anciennes versions d'Android")
     override fun onStatusChanged(p: String?, s: Int, b: Bundle?) {}
 
-    private fun gps(e: String) { (application as Appli).versPage?.invoke(JSONObject().put("k", "gps").put("e", e)) }
+    private fun gps(e: String) { (application as Appli).versGuide(JSONObject().put("k", "gps").put("e", e)) }
 
     private fun etape(d: String, t: String, r: String) {
         val a = if (d.isEmpty()) t else "$d : $t"
@@ -109,13 +110,14 @@ class GuidageService : Service(), LocationListener {
             .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, "Arrêter", stop).build()
+            .addAction(0, "Arrêter", stop)
+            .extend(CarAppExtender.Builder().setImportance(NotificationManager.IMPORTANCE_LOW).build()).build()
     }
 
     private fun arreteGps() { gps.removeUpdates(this) }
 
     /** Application balayée de la liste des applications récentes : la page n'existe plus, on arrête. */
-    override fun onTaskRemoved(i: Intent?) { (application as Appli).voix.tais(); stopSelf() }
+    override fun onTaskRemoved(i: Intent?) { if ((application as Appli).voiture) return; (application as Appli).voix.tais(); stopSelf() }
 
     override fun onDestroy() {
         ouvert = false

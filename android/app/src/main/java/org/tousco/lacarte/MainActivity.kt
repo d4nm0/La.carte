@@ -52,6 +52,7 @@ class MainActivity : Activity() {
     private var enDemenagement = false
     @Volatile private var aEmporter = "{}"
     private val reglages by lazy { getSharedPreferences("carte", MODE_PRIVATE) }
+    private val versMoi: (JSONObject) -> Unit = { o -> fil?.postMessage(o.toString()) }
     private val appli get() = application as Appli
 
     override fun onCreate(etat: Bundle?) {
@@ -98,7 +99,6 @@ class MainActivity : Activity() {
                 else if (principale) { fil = reponse; runCatching { recu(JSONObject(m.data ?: "{}")) }.onFailure { Log.w("Carte", "message", it) } }
             }
         }
-        appli.versPage = { o -> fil?.postMessage(o.toString()) }
         panne = ecranPanne()
         cadre.addView(page, FrameLayout.LayoutParams(-1, -1))
         cadre.addView(panne, FrameLayout.LayoutParams(-1, -1))
@@ -161,16 +161,19 @@ class MainActivity : Activity() {
         if (manque.isNotEmpty() && aGuider == null) { aGuider = m; requestPermissions(manque.toTypedArray(), R_GUIDE); return }
         aGuider = null
         if (!permis(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            appli.versPage?.invoke(JSONObject().put("k", "gps").put("e", "Le guidage a besoin de la position exacte : autorisez-la dans les réglages du téléphone."))
+            versMoi(JSONObject().put("k", "gps").put("e", "Le guidage a besoin de la position exacte : autorisez-la dans les réglages du téléphone."))
             return
         }
         veille(true)
+        appli.prendGuide(versMoi)
         startForegroundService(GuidageService.intention(this, GuidageService.DEBUT).putExtra("n", m.optString("n")))
     }
 
     private fun finGuidage() {
         aGuider = null
         veille(false)
+        // la voiture guide peut-être à sa place : ne couper que son propre guidage
+        if (!appli.rendGuide(versMoi)) return
         appli.voix.tais()
         stopService(Intent(this, GuidageService::class.java))
     }
@@ -261,7 +264,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
         val u = adresse(i) ?: return
-        if (enDemenagement) cible = u else if (fil != null) appli.versPage?.invoke(JSONObject().put("k", "lien").put("u", u)) else page.loadUrl(u)
+        if (enDemenagement) cible = u else if (fil != null) versMoi(JSONObject().put("k", "lien").put("u", u)) else page.loadUrl(u)
     }
 
     private fun adresse(i: Intent?): String? {
@@ -299,7 +302,6 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        appli.versPage = null
         finGuidage()
         cadre.removeAllViews(); page.destroy()
         super.onDestroy()

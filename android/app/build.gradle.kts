@@ -17,8 +17,8 @@ android {
         applicationId = "org.tousco.lacarte"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3"
+        versionCode = 4
+        versionName = "0.4"
         buildConfigField("boolean", "ESSAI", "false")
     }
     buildFeatures { buildConfig = true }
@@ -42,6 +42,12 @@ android {
             buildConfigField("boolean", "ESSAI", "true")
             matchingFallbacks += "release"
         }
+        // essai sur Android Automotive, le système embarqué des voitures
+        create("systeme") { initWith(getByName("essai")); matchingFallbacks += listOf("essai", "release") }
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"); it.maxHeapSize = "1g" }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -54,4 +60,10 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.webkit:webkit:1.14.0")
+    implementation("androidx.car.app:app:1.8.0")
+    implementation("androidx.car.app:app-projected:1.8.0")
+    "systemeImplementation"("androidx.car.app:app-automotive:1.8.0")
+    testImplementation("androidx.car.app:app-testing:1.8.0")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("junit:junit:4.13.2")
 }
