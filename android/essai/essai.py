@@ -130,8 +130,9 @@ def main():
     sh(f'am force-stop {PAQ}'); place((4.8357, 45.764)); lance(); p = Page(); p.attend('!!window.__carte', 90)
     for _ in range(12): place((4.8357, 45.764)); time.sleep(1)
     note('carte centrée sur la position', p("(c=>Math.abs(c.lng-4.8357)<.02&&Math.abs(c.lat-45.764)<.02)(__carte.map.getCenter())"), p("__carte.map.getCenter().toString()+' '+__carte.geo._watchState")); capture('14-position')
-    sh('input keyevent KEYCODE_HOME'); time.sleep(80); note('GPS coupé en arrière-plan', p("__carte.geo._watchState") == 'OFF', p("document.visibilityState"))
-    place((-1.6778, 48.1173)); lance()
+    sh('input keyevent KEYCODE_HOME'); time.sleep(80); l = sh('dumpsys location'); i = l.find('gps provider'); g = l[i:i+2500]
+    note('GPS coupé en arrière-plan', not [x for x in g.splitlines() if PAQ in x and 'foreground' in x.lower() and 'inactive' not in x.lower()], ' / '.join(x.strip() for x in g.splitlines() if PAQ in x)[:400])
+    place((-1.6778, 48.1173)); lance(); time.sleep(2); p = Page()
     for _ in range(12): place((-1.6778, 48.1173)); time.sleep(1)
     note('recentrée au retour', p("Math.abs(__carte.map.getCenter().lng+1.6778)<.02"), p("__carte.map.getCenter().toString()"))
 

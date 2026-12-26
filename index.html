@@ -1190,7 +1190,7 @@ geo.on('error',e=>{if(!geoAuto)return;geoNormal();if(e.code!==1)say('Position in
 /* la personne a commencé à se servir de la carte avant que la position arrive : on ne la déplace plus */
 map.on('movestart',e=>{if(geoAuto&&(e.originalEvent||view))geoStop()});$('q').addEventListener('focus',()=>{if(geoAuto)geoStop()});
 /* en arrière-plan : GPS coupé au bout d'une minute, puis relancé au retour */
-document.addEventListener('visibilitychange',()=>{clearTimeout(geoT);if(document.hidden){if(!nav)geoT=setTimeout(()=>{if(document.hidden&&!nav){geoLoin=true;geoStop()}},60000)}else if(geoLoin){geoLoin=false;geoOuvre()}});
+let geoParti=0;document.addEventListener('visibilitychange',()=>{clearTimeout(geoT);if(document.hidden){geoParti=Date.now();if(!nav)geoT=setTimeout(()=>{if(document.hidden&&!nav){geoLoin=true;geoStop()}},60000)}else if(geoLoin||geoParti&&Date.now()-geoParti>60000){geoLoin=false;if(!nav&&!view&&street.hidden){geoStop();geoOuvre()}}});
 /* une fiche ou un trajet affiché ne doit pas être chassé de l'écran par la mise à jour de la position, sauf si on appuie sur le bouton */
 {const suit=geo._updateCamera;let veut=false;if(suit){geo._updateCamera=p=>{if((view||!street.hidden)&&!veut)return;veut=false;suit(p)};document.addEventListener('click',e=>{if(e.target.closest?.('.maplibregl-ctrl-geolocate'))veut=true},true)}}
 
