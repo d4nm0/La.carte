@@ -18,6 +18,10 @@ Le dossier `android/` contient l'application (Android 8 ou plus). Elle affiche c
 1. Créer un dépôt **public** et y déposer tous les fichiers de ce dossier, à la racine.
 2. **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 
+## Données personnelles
+
+Ni compte ni serveur : favoris, carnet, voiture, maison et travail restent dans l'appareil. « Transférer vers un autre appareil » les met dans un lien (après le `#`, jamais envoyé au site) affiché en QR code ; tout est contrôlé et confirmé à la réception. Page « Vie privée » : <https://www.danmonceau.fr/La.carte/#vie-privee>. QR code : `qr.js`, qrcode-generator de Kazuhiko Arase (MIT).
+
 ## Trajet en voiture électrique
 
 Le calcul se fait dans le téléphone : consommation selon la vitesse, le relief (IGN) et la température (Open-Meteo), courbe de recharge de la voiture, puis choix des arrêts qui donnent le trajet le plus court. Le tracé réel par les bornes est ensuite vérifié, pour écarter celles de l'autre côté de l'autoroute.

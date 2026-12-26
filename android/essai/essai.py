@@ -118,6 +118,14 @@ def main():
     p("CarteAppli.postMessage(JSON.stringify({a:'fichier',n:'ma-carte.geojson',t:'{}'}))"); time.sleep(5); capture('11-export')
     f = sh('dumpsys activity activities | grep -E "ResumedActivity"'); note('export', 'ocumentsui' in f, f.strip()[:200]); sh('input keyevent KEYCODE_BACK'); time.sleep(2)
 
+    # transfert reçu depuis le navigateur, appli ouverte puis fermée
+    tr = "TY2xCsMwDER_RWh2gi3SpOmaH8jQLfVgqAId6oBll0LIv1emQzsd9w7u7fjCCzgDuGouC7WDge5swCqawnor1vII9wLzljL-w1oypxREGL4o_xay1DeOGurRe-1vvd_xGR6yxWpSkVq7oR1PujpIhavlypINzCFGFvTH8QE"
+    ouvre = lambda: sh(f"am start 'intent://www.danmonceau.fr/La.carte/#transfert={tr}#Intent;scheme=https;package={PAQ};S.browser_fallback_url=https%3A%2F%2Fwww.danmonceau.fr;end'")
+    lance(); ouvre(); time.sleep(4); t = p("document.querySelector('.sheet').innerText"); note('transfert, appli ouverte', 'Recevoir ces données' in t, t[:200])
+    sh(f'am force-stop {PAQ}'); ouvre(); p = Page(); p.attend('!!window.__carte', 90); time.sleep(4); t = p("document.querySelector('.sheet').innerText"); note('transfert, appli fermée', 'Recevoir ces données' in t, t[:200]); capture('13-transfert')
+    p("[...document.querySelectorAll('.sheet button')].find(b=>b.textContent==='Ajouter').click()"); time.sleep(2)
+    note('transfert enregistré', p("JSON.parse(localStorage['carte.fav']).some(f=>f.n==='Café du Port'&&f.note==='terrasse été')&&JSON.parse(localStorage['carte.fixe']).maison.n.includes('Pannes')")); sh('input keyevent KEYCODE_BACK'); time.sleep(1)
+
     # 5. hors réseau après une première visite
     sh(f'am force-stop {PAQ}'); sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance()
     try: q = Page(); note('ouverture hors réseau', q.attend('!!window.__carte', 60))

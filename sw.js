@@ -1,7 +1,7 @@
 // Fonctionnement hors réseau : garde l'application et les tuiles déjà vues, sans rien télécharger d'avance.
-const APP='carte-app-11',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5;
+const APP='carte-app-12',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5;
 const LIBS=['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css','https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js','https://cdn.jsdelivr.net/npm/opening_hours@3.16.0/build/opening_hours.js'];
-const LOCAL=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png'];
+const LOCAL=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png','qr.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(APP);await Promise.all([...LOCAL,...LIBS].map(u=>c.add(new Request(u,{cache:'no-cache',mode:'cors'})).catch(()=>{})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('carte-')&&k!==APP&&k!==TUILES)await caches.delete(k);await self.clients.claim()})()));
 const FONDS=/^https:\/\/(tiles\.openfreemap\.org|api\.panoramax\.xyz\/api\/map|data\.geopf\.fr\/(wmts|wfs)|tile\.waymarkedtrails\.org|[abc]\.tile-cyclosm\.openstreetmap\.fr|raw\.githubusercontent\.com\/d4nm0\/La\.carte\/(donnees|bornes)\/(\d+\/|rapides))/;
