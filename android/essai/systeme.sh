@@ -1,9 +1,9 @@
 #!/bin/bash
 # Les vrais écrans, affichés par le système voiture de Google (Android Automotive) dans un simulateur
-set -x; export PATH="$ANDROID_HOME/platform-tools:$PATH"; IMG="$1"; APK="$2"; mkdir -p captures; S=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $S/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+set -x; export PATH="$ANDROID_HOME/platform-tools:$PATH"; IMG="$1"; APK="$2"; mkdir -p captures; adb(){ timeout 60 "$ANDROID_HOME/platform-tools/adb" "$@"; }; df -h / | tail -1; S=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $S/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
 $S/avdmanager list device -c | grep -i auto; echo no | $S/avdmanager create avd -n voiture -k "$IMG" -d automotive_1024p_landscape --force || echo no | $S/avdmanager create avd -n voiture -k "$IMG" --force
-$ANDROID_HOME/emulator/emulator -avd voiture -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > emu.txt 2>&1 &
-timeout 300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 4; done; sleep 60
+$ANDROID_HOME/emulator/emulator -avd voiture -no-window -gpu swiftshader_indirect -partition-size 6000 -no-metrics -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > emu.txt 2>&1 &
+for i in $(seq 90); do kill -0 $! 2>/dev/null || { echo 'simulateur arrêté'; cat emu.txt | tail -40; exit 1; }; [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 4; done; sleep 60; tail -15 emu.txt
 adb shell pm list packages | grep -iE "template|vending|lacarte"; adb install -g "$APK"; adb shell settings put secure location_mode 3; adb emu geo fix 2.7327 47.9977
 U=$(adb shell am get-current-user | tr -d '\r'); P=org.tousco.lacarte; adb logcat -c
 cap(){ adb exec-out screencap -p > captures/s-$1.png; }
