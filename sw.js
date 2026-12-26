@@ -1,0 +1,22 @@
+// Fonctionnement hors réseau : garde l'application et les tuiles déjà vues, sans rien télécharger d'avance.
+const APP='carte-app-2',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5;
+const LIBS=['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css','https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js','https://cdn.jsdelivr.net/npm/opening_hours@3.16.0/build/opening_hours.js'];
+const LOCAL=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(APP);await Promise.all([...LOCAL,...LIBS].map(u=>c.add(new Request(u,{cache:'no-cache',mode:'cors'})).catch(()=>{})));await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('carte-')&&k!==APP&&k!==TUILES)await caches.delete(k);await self.clients.claim()})()));
+const FONDS=/^https:\/\/(tiles\.openfreemap\.org|api\.panoramax\.xyz\/api\/map|data\.geopf\.fr\/(wmts|wfs)|tile\.waymarkedtrails\.org|[abc]\.tile-cyclosm\.openstreetmap\.fr)/;
+const DESCR=/openfreemap\.org\/(styles\/|planet$)/;
+// l'adresse des tuiles change chaque semaine : on retire la version pour les retrouver hors réseau
+const cle=u=>u.replace(/(openfreemap\.org\/planet\/)[^/]+\/(\d+\/)/,'$1$2');
+const delai=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(j,ms,Error('delai')))]);
+async function reseauDabord(req,k,ms){const c=await caches.open(APP),net=fetch(req).then(r=>{if(r.ok)c.put(k,r.clone());return r});net.catch(()=>{});const m=await c.match(k);if(!m)return net;try{const r=await delai(net,ms);return r.ok?r:m}catch{return m}}
+let n=0;
+async function tuile(req){const c=await caches.open(TUILES),k=cle(req.url),m=await c.match(k);if(m&&Date.now()-(+m.headers.get('x-t')||0)<VIE)return m;
+ try{const r=await fetch(req);if(r.status===200){const b=await r.clone().blob();const h=new Headers({'content-type':r.headers.get('content-type')||'application/octet-stream','x-t':String(Date.now())});c.put(k,new Response(b,{headers:h})).catch(()=>{});if(++n%200===0)menage(c)}return m&&!r.ok?m:r}catch(e){if(m)return m;throw e}}
+async function menage(c){const K=await c.keys();for(const k of K.slice(0,Math.max(0,K.length-MAX)))await c.delete(k)}
+self.addEventListener('fetch',e=>{const r=e.request,u=r.url;if(r.method!=='GET')return;
+ if(r.mode==='navigate'&&u.startsWith(self.registration.scope))return e.respondWith(reseauDabord(r,'./',4000));
+ if(u.startsWith(self.registration.scope))return e.respondWith(reseauDabord(r,u.split('?')[0],4000));
+ if(LIBS.includes(u))return e.respondWith(caches.match(u).then(m=>m||fetch(r)));
+ if(DESCR.test(u))return e.respondWith(reseauDabord(r,u,4000));
+ if(FONDS.test(u))return e.respondWith(tuile(r))});

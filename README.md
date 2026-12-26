@@ -1,0 +1,21 @@
+# Carte libre
+
+Carte de France en données ouvertes : lieux, transports et horaires, voies douces, chemins, prix du carburant, bornes de recharge, photos Panoramax, champignons, itinéraires, favoris.
+
+## Mettre en ligne avec GitHub Pages
+
+1. Créer un dépôt **public** et y déposer tous les fichiers de ce dossier, à la racine.
+2. **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
+
+## Limites
+
+- **Usage non commercial**, sans publicité ni abonnement : condition d'[Open-Meteo](https://open-meteo.com/en/terms) et de [Transitous](https://transitous.org/api/).
+- Transitous demande aussi un code publié sous licence libre, un lien vers ses sources et un moyen de contact : l'application affiche les liens vers ce dépôt et ses « Issues », à laisser activées.
+- Overpass, FOSSGIS, CyclOSM, Waymarked Trails et Transitous sont des services associatifs : usage modéré.
+- Champignons : version détaillée dans le Loiret, estimation simplifiée ailleurs. La carte indique où chercher, jamais si un champignon est comestible.
+
+La licence MIT couvre le code. Les données gardent leurs propres licences.
+
+## Sources
+
+OpenStreetMap (ODbL), OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme (BD Forêt, BD TOPO, photographies, itinéraires, adresses), INPN, SoilGrids (ISRIC, CC BY 4.0), prix-carburants.gouv.fr, IRVE via ODRÉ, Transitous, FOSSGIS, Open-Meteo (CC BY 4.0), GBIF, Météo-France, INRAE, Global Forest Change, icônes Maki (CC0).
