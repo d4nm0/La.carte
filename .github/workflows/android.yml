@@ -22,8 +22,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/checkout@v4
+        with: { ref: ca9f398b6e393ee2ef6b0171a5d8c8414fa6f6a3, path: ancien }
       - name: Compilation
-        run: cd android && ./gradlew assembleEssai lintRelease --console=plain
+        run: |
+          (cd android && ./gradlew assembleEssai lintRelease --console=plain)
+          # ancienne version, ouverte sur l'accueil du même domaine : l'ancienne adresse de la carte est redirigée
+          sed -i 's#"$ORIGINE/La.carte/"#"$ORIGINE/"#' ancien/android/app/src/main/java/org/tousco/lacarte/MainActivity.kt
+          (cd ancien/android && ./gradlew assembleEssai --console=plain)
       - name: Accélération du téléphone simulé
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -39,7 +45,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: python3 android/essai/essai.py android/app/build/outputs/apk/essai/app-essai.apk
+          script: python3 android/essai/essai.py android/app/build/outputs/apk/essai/app-essai.apk ancien/android/app/build/outputs/apk/essai/app-essai.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-${{ matrix.api }}', path: captures, if-no-files-found: ignore }

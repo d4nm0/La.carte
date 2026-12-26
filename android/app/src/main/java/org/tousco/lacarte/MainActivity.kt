@@ -21,6 +21,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -47,6 +48,10 @@ class MainActivity : Activity() {
     private var positionDemandee: Pair<String, GeolocationPermissions.Callback>? = null
     private var choixFichier: ValueCallback<Array<Uri>>? = null
     private var aEcrire = ""
+    private var cible = SITE
+    private var enDemenagement = false
+    @Volatile private var aEmporter = "{}"
+    private val reglages by lazy { getSharedPreferences("carte", MODE_PRIVATE) }
     private val appli get() = application as Appli
 
     override fun onCreate(etat: Bundle?) {
@@ -61,7 +66,10 @@ class MainActivity : Activity() {
             WindowInsetsCompat.CONSUMED
         }
         couleurs()
-        ouvrePage(adresse(intent) ?: SITE)
+        cible = adresse(intent) ?: SITE
+        enDemenagement = !reglages.getBoolean("demenage", false) && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+        ouvrePage(if (enDemenagement) LECTURE else cible)
+        if (enDemenagement) page.postDelayed({ if (enDemenagement) { Log.w("Carte", "données de l'ancienne adresse non lues"); entre() } }, 6000)
         verifieMoteur()
         if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { retour() }
     }
@@ -85,8 +93,9 @@ class MainActivity : Activity() {
         page.webViewClient = Client()
         page.webChromeClient = Chrome()
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(page, "CarteAppli", setOf(ORIGINE)) { _, m, _, principale, reponse ->
-                if (principale) { fil = reponse; runCatching { recu(JSONObject(m.data ?: "{}")) }.onFailure { Log.w("Carte", "message", it) } }
+            WebViewCompat.addWebMessageListener(page, "CarteAppli", if (enDemenagement) setOf(ORIGINE, ANCIENNE) else setOf(ORIGINE)) { _, m, source, principale, reponse ->
+                if (enDemenagement) { if (principale) runCatching { emporte(source.toString().trimEnd('/'), JSONObject(m.data ?: "{}")) }.onFailure { Log.w("Carte", "déménagement", it); entre() } }
+                else if (principale) { fil = reponse; runCatching { recu(JSONObject(m.data ?: "{}")) }.onFailure { Log.w("Carte", "message", it) } }
             }
         }
         appli.versPage = { o -> fil?.postMessage(o.toString()) }
@@ -95,6 +104,22 @@ class MainActivity : Activity() {
         cadre.addView(panne, FrameLayout.LayoutParams(-1, -1))
         page.loadUrl(url)
     }
+
+    /* ---------- Changement d'adresse du site : favoris et réglages sont liés à l'adresse, on les recopie une fois ---------- */
+
+    private fun emporte(source: String, m: JSONObject) {
+        when (m.optString("a")) {
+            "demenage" -> if (source == ANCIENNE) {
+                val d = m.getJSONObject("d")
+                Log.i("Carte", "ancienne adresse : ${d.length()} réglages")
+                if (d.length() == 0) { reglages.edit().putBoolean("demenage", true).apply(); entre() }
+                else { aEmporter = d.toString().replace("<", "\\u003c"); page.loadUrl(ECRITURE) }
+            }
+            "demenageFini" -> if (source == ORIGINE) { reglages.edit().putBoolean("demenage", true).apply(); aEmporter = "{}"; entre() }
+        }
+    }
+
+    private fun entre() { enDemenagement = false; fil = null; page.loadUrl(cible) }
 
     /** La page a besoin d'un moteur web récent, mis à jour par le Play Store et non par Android. */
     private fun verifieMoteur() {
@@ -172,6 +197,16 @@ class MainActivity : Activity() {
             return true
         }
 
+        /** Deux pages locales, jamais demandées au réseau : l'une lit à l'ancienne adresse, l'autre écrit à la nouvelle. */
+        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
+            val js = when (r.url.toString()) {
+                LECTURE -> "const o={};for(const k of Object.keys(localStorage))if(/^(carte\\.|champi-)/.test(k))o[k]=localStorage.getItem(k);CarteAppli.postMessage(JSON.stringify({a:'demenage',d:o}))"
+                ECRITURE -> "const o=$aEmporter;for(const k in o)if(localStorage.getItem(k)===null)localStorage.setItem(k,o[k]);CarteAppli.postMessage(JSON.stringify({a:'demenageFini'}))"
+                else -> return null
+            }
+            return WebResourceResponse("text/html", "utf-8", "<!doctype html><meta charset=utf-8><script>$js</script>".byteInputStream())
+        }
+
         override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
             if (r.isForMainFrame) { rate = true; panne.visibility = View.VISIBLE; Log.w("Carte", "page : ${e.errorCode} ${e.description}") }
         }
@@ -226,12 +261,13 @@ class MainActivity : Activity() {
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
         val u = adresse(i) ?: return
-        if (fil != null) appli.versPage?.invoke(JSONObject().put("k", "lien").put("u", u)) else page.loadUrl(u)
+        if (enDemenagement) cible = u else if (fil != null) appli.versPage?.invoke(JSONObject().put("k", "lien").put("u", u)) else page.loadUrl(u)
     }
 
     private fun adresse(i: Intent?): String? {
         val d = i?.data?.takeIf { i.action == Intent.ACTION_VIEW } ?: return null
         if (d.toString().startsWith(SITE)) return d.toString()
+        if (d.toString().startsWith(ANCIEN_SITE)) return SITE + d.toString().removePrefix(ANCIEN_SITE)
         if (d.scheme != "geo") return null
         return lienGeo(d.schemeSpecificPart.orEmpty())
     }
@@ -270,8 +306,12 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val ORIGINE = "https://www.danmonceau.fr"
-        const val SITE = "$ORIGINE/La.carte/"
+        const val ORIGINE = "https://carte.tousco.org"
+        const val SITE = "$ORIGINE/"
+        const val ANCIENNE = "https://www.danmonceau.fr"
+        const val ANCIEN_SITE = "$ANCIENNE/La.carte/"
+        private const val LECTURE = "$ANCIENNE/demenage-appli"
+        private const val ECRITURE = "${SITE}demenage-appli"
         private const val MOTEUR = 100
         private const val R_GUIDE = 1; private const val R_POSITION = 2; private const val R_LIRE = 3; private const val R_ECRIRE = 4
 

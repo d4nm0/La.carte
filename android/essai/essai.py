@@ -18,13 +18,13 @@ def note(n, bon, detail=''):
     BILAN.append((n, bool(bon))); print('OK' if bon else 'KO', '|', n, '|', str(detail)[:900], flush=True)
 
 class Page:
-    def __init__(s):
+    def __init__(s, ou='carte.tousco.org'):
         for _ in range(60):
             try:
                 pid = sh(f'pidof {PAQ}').strip()
                 adb('forward', 'tcp:9333', f'localabstract:webview_devtools_remote_{pid}')
                 L = json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5))
-                u = next(x for x in L if x['type'] == 'page' and 'La.carte' in x['url'])['webSocketDebuggerUrl']
+                u = next(x for x in L if x['type'] == 'page' and ou in x['url'])['webSocketDebuggerUrl']
                 s.ws = websocket.create_connection(u, timeout=60, suppress_origin=True); s.n = 0; return
             except Exception as e: err = e; time.sleep(2)
         raise RuntimeError(f'page introuvable : {err}')
@@ -56,7 +56,13 @@ def eveille(): return 'mWakefulness=Awake' in sh('dumpsys power')
 def main():
     # laisse le téléphone simulé finir son premier démarrage : ses services Google redémarrent et emportent les applis ouvertes
     for x in ('com.google.android.googlequicksearchbox', 'com.google.android.apps.maps', 'com.google.android.gm', 'com.google.android.youtube', 'com.google.android.as'): sh(f'pm disable-user --user 0 {x}')
-    time.sleep(75); adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
+    time.sleep(75)
+    # 0. données gardées à l'ancienne adresse par la version 0.1, puis mise à jour par-dessus
+    adb('install', '-r', '-g', sys.argv[2]); lance(); a = Page('danmonceau.fr'); time.sleep(5)
+    a("localStorage.setItem('carte.fav',JSON.stringify([{k:'2.70000,48.00000',ll:[2.7,48],n:'Coin </script> « secret »',sub:'',note:'à l\\'ancienne \\\\ adresse',t:''}]));localStorage.setItem('carte.opt',JSON.stringify({theme:'auto'}))")
+    note('ancienne version', '0.1' in sh(f'dumpsys package {PAQ} | grep versionName'), a('location.href')); time.sleep(8); sh('input keyevent KEYCODE_HOME'); time.sleep(5); sh(f'am force-stop {PAQ}')
+    adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
+    note('mise à jour installée', '0.2' in sh(f'dumpsys package {PAQ} | grep versionName'))
     print('Android', sh('getprop ro.build.version.release').strip(), '| WebView', sh('dumpsys webviewupdate | grep -m1 "Current WebView package"').strip())
 
     # 1. sans réseau dès la première ouverture : message clair
@@ -65,6 +71,7 @@ def main():
     sh('cmd connectivity airplane-mode disable'); time.sleep(12); sh(f'am force-stop {PAQ}'); place((2.7327, 47.9977)); lance()
 
     p = Page(); note('carte chargée', p.attend('!!window.__carte', 120)); note('relais présent', p('!!window.CarteAppli'))
+    f = p("localStorage['carte.fav']"); note('favoris suivis à la nouvelle adresse', f and 'secret' in f and json.loads(f)[0]['note'] == "à l'ancienne \\ adresse" and '</script>' in f, f); note('adresse', True, p('location.href'))
     p("window.__temoin=1;location.hash='#14.6/47.9977/2.7327'"); time.sleep(3)
     p('__carte.map.jumpTo({center:[2.7327,47.9977],zoom:14.6})'); p.attend('__carte.pois.size>300', 60); time.sleep(8); capture('2-carte')
     note('lieux', p('__carte.pois.size') > 300, p('__carte.pois.size'))
@@ -120,7 +127,7 @@ def main():
 
     # transfert reçu depuis le navigateur, appli ouverte puis fermée
     tr = "TY2xCsMwDER_RWh2gi3SpOmaH8jQLfVgqAId6oBll0LIv1emQzsd9w7u7fjCCzgDuGouC7WDge5swCqawnor1vII9wLzljL-w1oypxREGL4o_xay1DeOGurRe-1vvd_xGR6yxWpSkVq7oR1PujpIhavlypINzCFGFvTH8QE"
-    ouvre = lambda: sh(f"am start 'intent://www.danmonceau.fr/La.carte/#transfert={tr}#Intent;scheme=https;package={PAQ};S.browser_fallback_url=https%3A%2F%2Fwww.danmonceau.fr;end'")
+    ouvre = lambda: sh(f"am start 'intent://carte.tousco.org/#transfert={tr}#Intent;scheme=https;package={PAQ};S.browser_fallback_url=https%3A%2F%2Fcarte.tousco.org;end'")
     lance(); ouvre(); time.sleep(4); t = p("document.querySelector('.sheet').innerText"); note('transfert, appli ouverte', 'Recevoir ces données' in t, t[:200])
     sh(f'am force-stop {PAQ}'); ouvre(); p = Page(); p.attend('!!window.__carte', 90); time.sleep(4); t = p("document.querySelector('.sheet').innerText"); note('transfert, appli fermée', 'Recevoir ces données' in t, t[:200]); capture('13-transfert')
     p("[...document.querySelectorAll('.sheet button')].find(b=>b.textContent==='Ajouter').click()"); time.sleep(2)
