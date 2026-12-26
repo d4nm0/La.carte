@@ -2,7 +2,7 @@
 name: Travaux et routes coupées
 on:
   schedule:
-    - cron: '11,41 * * * *'
+    - cron: '4-59/10 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
           JETON: ${{ github.token }}
         run: |
           mkdir "$RUNNER_TEMP/trafic"
-          python3 outils/trafic.py "$RUNNER_TEMP/trafic/trafic.json"
+          python3 outils/trafic.py "$RUNNER_TEMP/trafic/trafic.json" "$RUNNER_TEMP/trafic/stations.json"
           cd "$RUNNER_TEMP/trafic"
           git init -q -b trafic
           git config user.name "github-actions[bot]"
