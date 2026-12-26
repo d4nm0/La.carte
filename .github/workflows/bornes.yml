@@ -1,0 +1,30 @@
+# Bornes de recharge de la base nationale IRVE, publiées sur la branche « bornes » (un seul commit, remplacé à chaque fois)
+name: Bornes de recharge
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bornes
+jobs:
+  bornes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: outils
+      - run: python3 outils/bornes.py "$RUNNER_TEMP/bornes"
+      - name: Publier
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/bornes"
+          echo "Base nationale IRVE, transport.data.gouv.fr, Licence Ouverte 2.0" > LICENCE.txt
+          git init -q -b bornes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Bornes du $(date -I)"
+          git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" bornes
