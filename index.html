@@ -632,9 +632,12 @@ async function chargeFuel(){const b=map.getBounds();if(fB||!on.has('fuel')||map.
 /* ---------- Bornes : fichier national IRVE ---------- */
 const PR={ef:'Prise domestique','2':'Type 2',ccs:'Combo CCS',chademo:'CHAdeMO'};
 async function chargeIrve(){const b=map.getBounds();if(iB||!on.has('charge')||map.getZoom()<10.5||dedans(zI,b))return;iB=true;const z=marge(b);
- try{const L=[];for(let x=lon2x(z.getWest(),9);x<=lon2x(z.getEast(),9);x++)for(let y=lat2y(z.getNorth(),9);y<=lat2y(z.getSouth(),9);y++)L.push(x+'-'+y);
+ try{await irveZone(z);zI=z;reussi('irve');lier()}catch(e){console.warn(e);relance('irve',chargeIrve)}iB=false}
+/* bornes officielles autour d'un point, pour la recherche */
+async function irveAutour(c,R){const dy=R/111320,dx=dy/Math.cos(c[1]*Math.PI/180),z=new maplibregl.LngLatBounds([c[0]-dx,c[1]-dy],[c[0]+dx,c[1]+dy]);if(!dedans(zI,z)){await irveZone(z);zI=z;lier()}return[...pois.values()].filter(p=>p.g==='charge'&&(p.oid||p.ir?.e.condition_acces!=='Accès réservé')&&dist(c,p.ll)<=R)}
+async function irveZone(z){const L=[];for(let x=lon2x(z.getWest(),9);x<=lon2x(z.getEast(),9);x++)for(let y=lat2y(z.getNorth(),9);y<=lat2y(z.getSouth(),9);y++)L.push(x+'-'+y);
   irve=(await enLot(L,4,borTuile)).flat().filter(s=>z.contains([s[0],s[1]])).map(s=>{const pr=new Set(),ids=[];let nb=0;for(const[,m,x]of s[12]){if(m&1)pr.add('ef');if(m&2)pr.add('2');if(m&4)pr.add('ccs');if(m&8)pr.add('chademo');if(Array.isArray(x)){nb+=x.length;ids.push(...x)}else nb+=x}
-   return{ll:[s[0],s[1]],kw:s[12][0]?.[0]||0,nb,pr,ids,e:{nom_station:s[2],nom_enseigne:s[3],nom_operateur:s[4],adresse_station:s[5],horaires:s[6],condition_acces:s[7]?'Accès réservé':'Accès libre',tarification:s[8],gratuit:s[9]?'true':'',paiement_cb:s[10]?'true':'',date_maj:s[11],mail:s[13]||'',declaree:s[14]||'',cor:s[15]||0,de:s[16]}}});zI=z;reussi('irve');lier()}catch(e){console.warn(e);relance('irve',chargeIrve)}iB=false}
+   return{ll:[s[0],s[1]],kw:s[12][0]?.[0]||0,nb,pr,ids,e:{nom_station:s[2],nom_enseigne:s[3],nom_operateur:s[4],adresse_station:s[5],horaires:s[6],condition_acces:s[7]?'Accès réservé':'Accès libre',tarification:s[8],gratuit:s[9]?'true':'',paiement_cb:s[10]?'true':'',date_maj:s[11],mail:s[13]||'',declaree:s[14]||'',cor:s[15]||0,de:s[16]}}})}
 /* le fichier national est rempli par les exploitants : eux seuls peuvent corriger une position */
 function irErreur(p){const e=p.ir?.e;if(!e)return null;const w=el('div');if(e.cor)w.append(el('p',{className:'note'},'Position corrigée par La Carte'+(e.cor===2?', à la rue près':'')+' : celle du fichier officiel est fausse.'));if(e.declaree)w.append(el('p',{className:'note'},`À vérifier avant d'y aller : l'exploitant déclare cette borne à ${e.declaree}, loin de ce point.`));
  if(e.mail){const ll=e.de||p.ir.ll||p.ll,q=ll[1].toFixed(5)+', '+ll[0].toFixed(5),b=`Bonjour,\n\nVotre borne de recharge « ${e.nom_station||p.n} » contient une erreur dans le fichier national des bornes (IRVE).\n\nAdresse déclarée : ${e.adresse_station}\nPosition publiée : ${q}\nVoir sur la carte : https://www.openstreetmap.org/?mlat=${ll[1].toFixed(5)}&mlon=${ll[0].toFixed(5)}#map=17/${ll[1].toFixed(5)}/${ll[0].toFixed(5)}\n${p.ir.ids?.length?'Points de charge : '+p.ir.ids.slice(0,6).join(', ')+'\n':''}\nCe qu'il faut corriger : \nPosition ou adresse exacte : \n\nPouvez-vous mettre à jour cette fiche dans les données que vous publiez ?\n\nMerci`;
@@ -642,14 +645,21 @@ function irErreur(p){const e=p.ir?.e;if(!e)return null;const w=el('div');if(e.co
 const kwDe=p=>Math.max(p.ir?.kw||0,...Object.entries(p.t).filter(([k])=>/^socket:.*:output$|^charging_station:output$/.test(k)).map(([,v])=>parseFloat(String(v).replace(',','.'))||0));
 const prisesDe=p=>{const s=new Set(p.ir?.pr),y=k=>p.t['socket:'+k]&&p.t['socket:'+k]!=='no';if(y('type2')||y('type2_cable'))s.add('2');if(y('type2_combo'))s.add('ccs');if(y('chademo'))s.add('chademo');if(y('typee')||y('schuko'))s.add('ef');return s};
 
+/* deux réseaux côte à côte sur un parking restent deux bornes : on compare les marques connues, puis le nom de l'exploitant */
+const RESEAUX=['tesla','powerdot','ionity','fastned','electra','izivia','totalenergies','lidl','aldi','allego','vianeo','atlante','zunder','driveco','freshmile','evzen','etotem','stationse','shellrecharge','iecharge','milence','modulo','bump','reveo','easycharge','qovoltis','bouygues','electric55','yes55','loadstations','leclerc','seolis','soregies','rossini','mobilize','plenitude','spie','zeenco','zewatt','dreamenergy','greenspot','50five','virta','r3'];
+const colle=x=>norm(String(x||'')).replace(/\|.*$/,'').replace(/[^a-z0-9]/g,'').replace(/^electra(france)?$/,'electra').replace('sodetrel','izivia').replace('engie','vianeo'),reseau=L=>{const T=L.map(colle),n=T[0]||'';return{n,m:RESEAUX.filter(r=>T.some(t=>r.length<4||r==='bump'||r==='spie'?t===r||t.startsWith(r):t.includes(r)))}};
+const reseauDe=p=>reseau([p.t.operator,p.t.brand,p.t.network,p.t.name]),reseauIr=s=>reseau([s.e.nom_operateur,s.e.nom_enseigne]);
+function autreReseau(a,b,strict){if(a.m.length&&b.m.length)return!a.m.some(x=>b.m.includes(x));return!!(strict&&a.n&&b.n&&!a.n.includes(b.n)&&!b.n.includes(a.n))}
 /* rattache prix et bornes aux lieux OSM ; crée un lieu quand OSM ne l'a pas */
 function lier(){
  const F=[],C=[],ref=new Map();for(const[k,p]of pois){if(k[1]===':'){pois.delete(k);continue}delete p.fx;delete p.ir;if(p.g==='fuel'){F.push(p);const r=(p.t['ref:FR:prix-carburants']||'').split(';')[0].trim();if(r)ref.set(r,p)}else if(p.g==='charge')C.push(p)}
  const pres=(L,ll,m,ok)=>{let b,bd=m;for(const p of L){if(Math.abs(p.ll[1]-ll[1])>.01||!ok(p))continue;const d=dist(p.ll,ll);if(d<bd){bd=d;b=p}}return b};
  const cree=(id,ll,g,label,ic,n,x)=>{const p={id,type:null,ll,t:{},g,label,ic,n,far:1,...x};pois.set(id,p);return p};
  for(const f of fuels){const r=String(f.id),ll=[f.geom.lon,f.geom.lat],p=ref.get(r)||pres(F,ll,350,p=>!p.t['ref:FR:prix-carburants']&&!p.fx);if(p)p.fx=f;else cree('f:'+r,ll,'fuel','Station-service','fuel','',{fx:f,t:{'addr:street':f.adresse,'addr:postcode':f.cp,'addr:city':f.ville}})}
- for(const s of irve){const p=pres(C,s.ll,70,()=>true);if(p){if(!p.ir)p.ir={...s,pr:new Set(s.pr)};else{p.ir.kw=Math.max(p.ir.kw,s.kw);p.ir.nb+=s.nb;p.ir.ids=[...p.ir.ids,...s.ids];s.pr.forEach(x=>p.ir.pr.add(x))}}
-  else C.push(cree('i:'+s.ll.map(x=>x.toFixed(4)),s.ll,'charge','Borne de recharge','charging-station',/\/|^\w{12,}$/.test(s.e.nom_station||'')?s.e.nom_enseigne||'':s.e.nom_station||s.e.nom_enseigne||'',{ir:{...s,pr:new Set(s.pr)}}))}
+ /* chaque borne officielle rejoint le lieu le plus proche à moins de 70 m, sauf s'il est à un autre exploitant */
+ const O=C.length,jq=s=>{let b=1e9;for(let i=0;i<O;i++)if(Math.abs(C[i].ll[1]-s.ll[1])<.01)b=Math.min(b,dist(C[i].ll,s.ll));return b};
+ for(const[,s]of irve.map(s=>[jq(s),s]).sort((a,b)=>a[0]-b[0])){const sr=reseauIr(s),p=pres(C,s.ll,70,p=>!autreReseau(reseauDe(p),sr,false)&&!(p.ir&&autreReseau(p.ir.rs,sr,dist(p.ir.ll,s.ll)>25)));if(p){if(!p.ir)p.ir={...s,rs:sr,pr:new Set(s.pr)};else{p.ir.kw=Math.max(p.ir.kw,s.kw);p.ir.nb+=s.nb;p.ir.ids=[...p.ir.ids,...s.ids];s.pr.forEach(x=>p.ir.pr.add(x))}}
+  else C.push(cree('i:'+s.ll.map(x=>x.toFixed(4)),s.ll,'charge','Borne de recharge','charging-station',/\/|^\w{12,}$/.test(s.e.nom_station||'')?s.e.nom_enseigne||'':s.e.nom_station||s.e.nom_enseigne||'',{ir:{...s,rs:sr,pr:new Set(s.pr)}}))}
  refresh()}
 const prix=p=>p.fx?.[opt.fuel+'_prix']||0,eur=v=>Number(v).toFixed(3).replace('.',',')+' €';
 map.addLayer({id:'prix',type:'symbol',source:'poi',minzoom:9.5,filter:['has','pr'],layout:{'text-field':['get','pr'],'text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,1.25],'text-anchor':'top','symbol-sort-key':['get','pv'],'text-padding':1},paint:{'text-color':['case',['==',['get','bst'],1],'#0b6b2f','#8f1b26'],'text-halo-color':['case',['==',['get','bst'],1],'#c9f5d6','#fff'],'text-halo-width':2.4}});
@@ -791,11 +801,11 @@ async function chercher({cat,nom,ouv,ville,ref}){
  const me=++rN;map.getSource('rech').setData(empty);const titre=cat?cat.n+(ouv?' : ouvert maintenant':''):'« '+nom+' »';rech={titre,cat,nom,ouv,L:[],etat:'Recherche en cours…',ref:ref||map.getCenter().toArray(),lieu:''};showRech();
  try{
   if(ville){const j=await(await fetch('https://data.geopf.fr/geocodage/search?'+new URLSearchParams({q:ville,limit:1,type:'municipality'}),{signal:AbortSignal.timeout(12000)})).json(),f=j.features?.[0];if(me!==rN)return;if(!f){rech.etat='Je ne trouve pas la commune « '+ville+' ».';return showRech()}rech.ref=f.geometry.coordinates;rech.lieu=f.properties.label||f.properties.name}
-  if(ouv)await ohLib();if(cat?.g==='fuel'&&!on.has('fuel')){on.add('fuel');sync()}
+  if(ouv)await ohLib();if((cat?.g==='fuel'||cat?.g==='charge')&&!on.has(cat.g)){on.add(cat.g);sync()}
   const c=rech.ref,at=`${c[1].toFixed(5)},${c[0].toFixed(5)}`,ok=p=>cat?cat.k.some(k=>{const[a,b]=k.split('=');return(p.t[a]||'').split(';').includes(b)})||(p.g===cat.g&&p.label===cat.n):new RegExp(regex(nom),'i').test([p.t.name,p.t.brand,p.t.operator].join(' '));
   const okT=cat?t=>cat.k.some(k=>{const[a,b]=k.split('=');return(t[a]||'').split(';').includes(b)}):t=>Math.min(ressemble(nom,t.name||''),ressemble(nom,t.brand||''))<9,note=p=>cat?0:Math.min(ressemble(nom,p.t.name||''),ressemble(nom,p.t.brand||''));
   let copie=true;const loinC=cat&&['fuel','charge'].includes(cat.g)||cat?.k[0]==='railway=station';
-  for(const R of cat?[1500,6000,20000]:[8000,20000]){let P;try{P=copie&&await autourCopie(c,R,okT,loinC?9:12)}catch(e){console.warn(e);copie=false;break}if(me!==rN)return;
+  for(const R of cat?[1500,6000,20000]:[8000,20000]){let P;try{P=copie&&await autourCopie(c,R,okT,loinC?9:12);if(P&&cat?.g==='charge')try{P=await irveAutour(c,R)}catch(e){console.warn(e)}}catch(e){console.warn(e);copie=false;break}if(me!==rN)return;
    let L=P.map(p=>[dist(c,p.ll),p]).filter(x=>!ouv||ouvert(x[1])===true);if(!cat){const m=L.reduce((a,x)=>Math.min(a,note(x[1])),9);L=L.filter(x=>note(x[1])<=m+.4)}L=L.sort((a,b)=>a[0]-b[0]).slice(0,40);rech.L=L;rech.R=R;if(L.length>=(cat?5:1))break;rech.etat='J\'élargis la recherche…';showRech()}
   if(!copie){
   for(const R of cat?[1500,6000,20000]:[4000,20000]){

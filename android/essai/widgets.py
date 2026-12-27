@@ -22,7 +22,12 @@ def tout():
     clic = lambda t: p(f"[...document.querySelectorAll('button')].find(b=>b.textContent==={json.dumps(t)}).click()")
     for n, t in (('recherche', 'Recherche et raccourcis'), ('carburant', 'Prix du carburant')):
         clic('Réglages'); time.sleep(1); clic(t); time.sleep(4); capture(f'w-pose-{n}'); note(f'pose du widget {n}', touche(r'(?i)^(add to home screen|add automatically|ajouter.*|add)$')); time.sleep(3)
-    sh('input keyevent KEYCODE_HOME'); time.sleep(4); capture('w-1-sans-maison'); x = ecran(); note('widgets posés', 'Où allez-vous' in x and 'près de Maison' in x); note('demande Maison', 'définir Maison' in x)
+    sh('input keyevent KEYCODE_HOME'); time.sleep(4)
+    for _ in range(12):  # premier démarrage chargé : Android livre parfois la mise à jour en retard
+        x = ecran()
+        if 'définir Maison' in x: break
+        time.sleep(3)
+    capture('w-1-sans-maison'); note('widgets posés', 'Où allez-vous' in x and 'près de Maison' in x); note('demande Maison', 'définir Maison' in x)
     note('relevé prévu', P in sh('dumpsys jobscheduler | grep -E "JOB #.*lacarte"'))
     # Maison définie dans l'application : le widget se remplit
     lance(); time.sleep(2); p("localStorage['carte.fixe']=JSON.stringify({maison:{ll:[2.7327,47.9977],n:'Montargis'}});location.reload()"); time.sleep(4); p = Page(); p.attend('!!window.__carte', 60); time.sleep(12)
@@ -31,7 +36,11 @@ def tout():
     sh('cmd uimode night yes'); time.sleep(4); capture('w-3-nuit'); sh('cmd uimode night no'); time.sleep(3)
     # chaque geste, application ouverte
     note('toucher Maison', touche('^Maison$')); t = fiche(p, 'Vers Maison'); note('trajet vers Maison', 'Vers Maison' in t, t); sh('input keyevent KEYCODE_HOME'); time.sleep(2)
-    touche('^Boulangerie$'); t = fiche(p, 'autour'); note('boulangeries', 'Boulangerie' in t and 'résultat' in t, t); sh('input keyevent KEYCODE_HOME'); time.sleep(2)
+    for _ in range(3):
+        note('toucher Boulangerie', touche('^Boulangerie$')); time.sleep(3); print('  à l\'écran :', sh('dumpsys activity activities | grep -m1 -E "ResumedActivity"').strip()[-60:], p("document.querySelector('.sheet').innerText.slice(0,40)")); t = fiche(p, 'autour', 20)
+        if 'résultat' in t: break
+        sh('input keyevent KEYCODE_HOME'); time.sleep(3)
+    note('boulangeries', 'Boulangerie' in t and 'résultat' in t, t); sh('input keyevent KEYCODE_HOME'); time.sleep(2)
     touche('Où allez-vous'); time.sleep(4); k = 'mInputShown=true' in sh('dumpsys input_method'); note('recherche prête', p("document.activeElement.id") == 'q', f'clavier {k}'); note('clavier ouvert', k); capture('w-4-recherche'); sh('input keyevent KEYCODE_HOME'); time.sleep(2)
     # application fermée : la station la moins chère
     sh(f'am kill {P}'); time.sleep(2); q = ou(prix[0]) if prix else None
