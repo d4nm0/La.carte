@@ -1320,6 +1320,7 @@ async function wEnvoie(){const f=k=>fixe[k]?{n:fixe[k].n,lat:fixe[k].ll[1],lon:f
  try{const c=[m.lon,m.lat],R=16000,dy=R/111320,dx=dy/Math.cos(m.lat*Math.PI/180),L=[];for(let x=lon2x(c[0]-dx,9);x<=lon2x(c[0]+dx,9);x++)for(let y=lat2y(c[1]+dy,9);y<=lat2y(c[1]-dy,9);y++)L.push([x,y]);
   const E=(await enLot(L,4,([x,y])=>tuileC(9,x,y))).flat().filter(e=>e.tags.amenity==='fuel'&&(e.tags.name||e.tags.brand)&&dist(c,[e.lon,e.lat])<=R);
   store.set('stN',{k:cle,d:Date.now(),L:E.slice(0,300).map(e=>[+e.lat.toFixed(5),+e.lon.toFixed(5),(e.tags.name||e.tags.brand).slice(0,40),(e.tags['ref:FR:prix-carburants']||'').split(';')[0].trim()])});env()}catch(e){console.warn('widget',e)}wOccupe=false}
+if(WID)document.addEventListener('visibilitychange',()=>{if(!document.hidden)wMaj()});
 /* liens ouverts par les widgets : ?aller=maison, ?aller=48.00,2.73&nom=…, ?envie=boulangerie, ?ouvre=cherche */
 function lienWidget(P){const al=P.get('aller'),en=(P.get('envie')||'').slice(0,60),ou=P.get('ouvre');if(!al&&!en&&!ou)return false;history.replaceState(null,'',location.pathname+location.hash);
  if(nav){say('Terminez le guidage d\'abord',4000);return true}

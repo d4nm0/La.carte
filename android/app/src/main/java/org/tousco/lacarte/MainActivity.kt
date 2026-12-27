@@ -154,7 +154,7 @@ class MainActivity : Activity() {
             "fin" -> finGuidage()
             "widget" -> Widgets.recoit(applicationContext, m)
             "poseWidget" -> if (!Widgets.pose(this, m.optString("w"))) Toast.makeText(this, "Restez appuyé sur l'écran d'accueil, puis choisissez Widgets et La Carte.", Toast.LENGTH_LONG).show()
-            "clavier" -> { page.requestFocus(); page.postDelayed({ getSystemService(InputMethodManager::class.java).showSoftInput(page, 0) }, 150) }
+            "clavier" -> clavier(6)
             "partage" -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, m.optString("n")).putExtra(Intent.EXTRA_TEXT, m.getString("u")), null))
             "fichier" -> {
@@ -163,6 +163,16 @@ class MainActivity : Activity() {
                     .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, m.optString("n", "ma-carte.geojson")), R_ECRIRE)
             }
         }
+    }
+
+    /** Ouvre le clavier ; au retour dans l'application, la fenêtre n'est pas toujours prête du premier coup. */
+    private fun clavier(essais: Int) {
+        page.requestFocus()
+        page.postDelayed({
+            if (isDestroyed || ViewCompat.getRootWindowInsets(cadre)?.isVisible(WindowInsetsCompat.Type.ime()) == true) return@postDelayed
+            if (hasWindowFocus()) getSystemService(InputMethodManager::class.java).showSoftInput(page, 0)
+            if (essais > 1) clavier(essais - 1)
+        }, 250)
     }
 
     private fun guide(m: JSONObject) {

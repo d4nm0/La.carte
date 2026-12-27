@@ -31,6 +31,7 @@ def tout():
     note('relevé prévu', P in sh('dumpsys jobscheduler | grep -E "JOB #.*lacarte"'))
     # Maison définie dans l'application : le widget se remplit
     lance(); time.sleep(2); p("localStorage['carte.fixe']=JSON.stringify({maison:{ll:[2.7327,47.9977],n:'Montargis'}});location.reload()"); time.sleep(4); p = Page(); p.attend('!!window.__carte', 60); time.sleep(12)
+    p.attend("JSON.parse(localStorage['carte.stN']||'{\"L\":[]}').L.length>0", 60); time.sleep(3)
     sh('input keyevent KEYCODE_HOME'); time.sleep(4); capture('w-2-prix'); x = ecran(); prix = re.findall(r'text="(\d,\d{3} €)"', x); note('prix affichés', prix and prix == sorted(prix), prix); note('relevé à l\'heure', 'Relevé à' in x)
     note('noms des stations', any(e in x for e in ('Carrefour', 'Intermarché', 'Total', 'Super U', 'Leclerc')), re.findall(r'text="([^"]*, à [^"]*)"', x))
     sh('cmd uimode night yes'); time.sleep(4); capture('w-3-nuit'); sh('cmd uimode night no'); time.sleep(3)
