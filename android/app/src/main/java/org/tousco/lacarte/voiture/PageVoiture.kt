@@ -70,7 +70,7 @@ class PageVoiture(private val ctx: Context, private val ecoute: (JSONObject) -> 
      */
     fun surface(s: Surface, l: Int, h: Int, dpi: Int) {
         val garde = ecran
-        if (methode == 0 && garde != null && vue?.isShowing == true) {
+        if (methode == 0 && garde != null) {
             densite = dpi / 160f; taille = l to h
             garde.resize(l, h, dpi); garde.surface = s
             if (vue?.isShowing != true) montre(garde)

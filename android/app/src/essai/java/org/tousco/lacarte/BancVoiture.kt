@@ -29,6 +29,7 @@ class BancVoiture : Activity(), SurfaceHolder.Callback {
         val o = JSONObject(i.getStringExtra("ordre") ?: return)
         when (o.optString("f")) {
             "vtaille" -> { dpi = o.optInt("dpi", 160); page.methode = o.optInt("methode"); vue.holder.setFixedSize(o.getInt("l"), o.getInt("h")); return }
+            "vretire" -> { vue.visibility = if (o.getBoolean("v")) android.view.View.INVISIBLE else android.view.View.VISIBLE; return }
             "vmesure" -> { page.mesure { k, t -> Log.i("Carte", "voiture : ${JSONObject().put("a", "vmesure").put("k", k.toDouble()).put("t", t)}") }; return }
         }
         if (o.optString("f") == "vnuit") page.nuit(o.getBoolean("v")) else page.ordre(o.getString("f")) { o.keys().forEach { if (it != "f") put(it, o.get(it)) } }
