@@ -1277,13 +1277,14 @@ async function demenage(){if(SITE===NEUF)return;try{if(!(await fetch(NEUF+'manif
 
 /* ---------- Application Android distribuée ici même : téléchargement et avis de nouvelle version ---------- */
 const APKV=+(/LaCarte\/(\d+)/.exec(navigator.userAgent)?.[1]||(APPLI?4:0)),APKU=DEPOT+'/raw/main/La-Carte.apk';
+const PLAY=/LaCarte\/\d+ Play/.test(navigator.userAgent);
 const derniere=()=>fetch(SITE+'application.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('version '+r.status);return r.json()});
 const lienApk=t=>el('a',{className:'btn go',href:APKU,target:'_blank',rel:'noopener'},t);
 /* dans l'application : proposée une seule fois par version, jamais pendant un guidage */
-async function avisMaj(){if(!APPLI||VOIT||SITE!==NEUF)return;let d;try{d=await derniere()}catch{return}if(!(d.v>APKV)||store.get('majVue',0)>=d.v||view||nav||!street.hidden)return;store.set('majVue',d.v);cur=null;
+async function avisMaj(){if(!APPLI||PLAY||VOIT||SITE!==NEUF)return;let d;try{d=await derniere()}catch{return}if(!(d.v>APKV)||store.get('majVue',0)>=d.v||view||nav||!street.hidden)return;store.set('majVue',d.v);cur=null;
  open('maj','Nouvelle version '+d.n,'',el('p',{},d.quoi),el('p',{className:'note'},'Installez-la par-dessus celle-ci, sans la désinstaller : vos données restent.'),el('div',{className:'acts'},lienApk('Télécharger'),bou('Plus tard',()=>close())))}
 /* dans Réglages */
-function blocApk(){const w=el('div');if(APPLI){const p=el('p',{className:'note'},'Application Android.');w.append(p);derniere().then(d=>{if(d.v>APKV){p.textContent=`La version ${d.n} est disponible. Installez-la par-dessus, sans désinstaller.`;w.append(el('div',{className:'acts'},lienApk('Télécharger la version '+d.n)))}else p.textContent=`Application Android ${d.n}, à jour.`}).catch(()=>{})}
+function blocApk(){const w=el('div');if(PLAY)w.append(el('p',{className:'note'},'Application Android, mise à jour par le Play Store.'));else if(APPLI){const p=el('p',{className:'note'},'Application Android.');w.append(p);derniere().then(d=>{if(d.v>APKV){p.textContent=`La version ${d.n} est disponible. Installez-la par-dessus, sans désinstaller.`;w.append(el('div',{className:'acts'},lienApk('Télécharger la version '+d.n)))}else p.textContent=`Application Android ${d.n}, à jour.`}).catch(()=>{})}
  else if(/Android/.test(navigator.userAgent))w.append(el('div',{className:'acts'},el('a',{className:'btn',href:SITE+'application.html'},'Application Android')),el('p',{className:'note'},'Elle ajoute le guidage à la voix écran éteint.'));return w}
 
 /* ---------- Se placer sur sa position à l'ouverture ---------- */

@@ -55,6 +55,12 @@ class MainActivity : Activity() {
     private val versMoi: (JSONObject) -> Unit = { o -> fil?.postMessage(o.toString()) }
     private val appli get() = application as Appli
 
+    /** Installée par le Play Store : c'est lui qui met à jour, la page ne propose alors aucun fichier. */
+    private fun duPlay() = runCatching {
+        if (Build.VERSION.SDK_INT >= 30) packageManager.getInstallSourceInfo(packageName).installingPackageName
+        else @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
+    }.getOrNull() == "com.android.vending"
+
     override fun onCreate(etat: Bundle?) {
         super.onCreate(etat)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -85,7 +91,7 @@ class MainActivity : Activity() {
         page.settings.apply {
             javaScriptEnabled = true
             // la page sait ainsi proposer une version plus récente
-            userAgentString = "${userAgentString} LaCarte/${packageManager.getPackageInfo(packageName, 0).let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) }}"
+            userAgentString = "${userAgentString} LaCarte/${packageManager.getPackageInfo(packageName, 0).let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) }}${if (duPlay()) " Play" else ""}"
             domStorageEnabled = true
             setGeolocationEnabled(true)
             allowFileAccess = false

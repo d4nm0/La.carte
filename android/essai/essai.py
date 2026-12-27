@@ -62,7 +62,7 @@ def main():
     a("localStorage.setItem('carte.fav',JSON.stringify([{k:'2.60000,48.10000',ll:[2.6,48.1],n:'Coin </script> « secret »',sub:'',note:'à l\\'ancienne \\\\ adresse',t:''}]));localStorage.setItem('carte.opt',JSON.stringify({theme:'auto'}))")
     note('ancienne version', '0.1' in sh(f'dumpsys package {PAQ} | grep versionName'), a('location.href')); time.sleep(8); sh('input keyevent KEYCODE_HOME'); time.sleep(5); sh(f'am force-stop {PAQ}')
     adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
-    note('mise à jour installée', '0.5' in sh(f'dumpsys package {PAQ} | grep versionName'))
+    note('mise à jour installée', '0.6' in sh(f'dumpsys package {PAQ} | grep versionName'))
     print('Android', sh('getprop ro.build.version.release').strip(), '| WebView', sh('dumpsys webviewupdate | grep -m1 "Current WebView package"').strip())
 
     sh(f'am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PAQ}'); time.sleep(6); capture('0-icone'); sh('input keyevent KEYCODE_HOME')
