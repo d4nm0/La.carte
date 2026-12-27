@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_carte" android:clipToOutline="true" android:orientation="vertical" android:paddingStart="14dp" android:paddingTop="6dp" android:paddingEnd="6dp" android:paddingBottom="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/w_tete" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/w_rond_carburant" android:padding="8dp" android:src="@drawable/v_essence" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+                <TextView android:id="@+id/w_titre" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/w_essence" android:textColor="@color/w_encre" android:textSize="15sp" android:textStyle="bold" />
+                <TextView android:id="@+id/w_heure" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="@color/w_discret" android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+        <ImageView android:id="@+id/w_relire" android:layout_width="48dp" android:layout_height="48dp" android:padding="13dp" android:src="@drawable/v_relire" android:tint="@color/w_discret" android:contentDescription="Mettre à jour les prix" />
+    </LinearLayout>
+    <TextView android:id="@+id/w_message" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="16dp" android:text="@string/w_essence_d" android:textColor="@color/w_encre" android:textSize="14sp" />
+    <LinearLayout android:id="@+id/w_lignes" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:visibility="gone" />
+</LinearLayout>

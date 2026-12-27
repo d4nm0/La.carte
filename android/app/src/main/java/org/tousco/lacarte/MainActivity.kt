@@ -15,6 +15,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.webkit.GeolocationPermissions
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
@@ -151,6 +152,9 @@ class MainActivity : Activity() {
                 .putExtra("d", m.optString("d")).putExtra("t", m.optString("t")).putExtra("r", m.optString("r")))
             "arrive" -> { veille(false); if (GuidageService.ouvert) startService(GuidageService.intention(this, GuidageService.ARRIVE)) }
             "fin" -> finGuidage()
+            "widget" -> Widgets.recoit(applicationContext, m)
+            "poseWidget" -> if (!Widgets.pose(this, m.optString("w"))) Toast.makeText(this, "Restez appuyé sur l'écran d'accueil, puis choisissez Widgets et La Carte.", Toast.LENGTH_LONG).show()
+            "clavier" -> { page.requestFocus(); page.postDelayed({ getSystemService(InputMethodManager::class.java).showSoftInput(page, 0) }, 150) }
             "partage" -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, m.optString("n")).putExtra(Intent.EXTRA_TEXT, m.getString("u")), null))
             "fichier" -> {

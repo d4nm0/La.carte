@@ -1,6 +1,16 @@
 <resources>
     <color name="fond">#E9EDF2</color>
     <color name="bleu">#1F4FBF</color>
+    <!-- widgets : mêmes couleurs que la carte -->
+    <color name="w_fond">#FFFFFF</color>
+    <color name="w_doux">#F2F4F8</color>
+    <color name="w_encre">#1C2740</color>
+    <color name="w_discret">#5A657C</color>
+    <color name="w_vert">#137A35</color>
+    <color name="w_gris">#5A657C</color>
+    <color name="w_carburant">#C62F3B</color>
+    <color name="w_commerce">#2F6FDE</color>
+    <color name="w_borne">#2A8F3E</color>
     <bool name="clair">true</bool>
     <style name="Carte" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>

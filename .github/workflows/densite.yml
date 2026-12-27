@@ -1,6 +1,8 @@
-name: Densité voiture
+name: Un seul essai Android
 on:
   workflow_dispatch:
+    inputs:
+      essai: { description: 'widgets, densite ou voiture', default: densite }
 permissions:
   contents: read
 concurrency:
@@ -38,7 +40,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
             adb install -g android/app/build/outputs/apk/essai/app-essai.apk
-            python3 android/essai/densite.py
+            python3 android/essai/${{ inputs.essai }}.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'densite-${{ matrix.api }}', path: captures, if-no-files-found: ignore }

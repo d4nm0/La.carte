@@ -62,7 +62,7 @@ def main():
     a("localStorage.setItem('carte.fav',JSON.stringify([{k:'2.60000,48.10000',ll:[2.6,48.1],n:'Coin </script> « secret »',sub:'',note:'à l\\'ancienne \\\\ adresse',t:''}]));localStorage.setItem('carte.opt',JSON.stringify({theme:'auto'}))")
     note('ancienne version', '0.1' in sh(f'dumpsys package {PAQ} | grep versionName'), a('location.href')); time.sleep(8); sh('input keyevent KEYCODE_HOME'); time.sleep(5); sh(f'am force-stop {PAQ}')
     adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
-    note('mise à jour installée', '0.7' in sh(f'dumpsys package {PAQ} | grep versionName'))
+    note('mise à jour installée', '0.8' in sh(f'dumpsys package {PAQ} | grep versionName'))
     print('Android', sh('getprop ro.build.version.release').strip(), '| WebView', sh('dumpsys webviewupdate | grep -m1 "Current WebView package"').strip())
 
     sh(f'am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PAQ}'); time.sleep(6); capture('0-icone'); sh('input keyevent KEYCODE_HOME')
@@ -158,8 +158,9 @@ def main():
     except RuntimeError as e: note('ouverture hors réseau', False, e)
     time.sleep(6); capture('12-hors-reseau'); sh('cmd connectivity airplane-mode disable')
 
-try: main()
-except Exception as e: import traceback; traceback.print_exc(); note('essai interrompu', False, e); capture('erreur')
-L = adb('logcat', '-d', '-v', 'time'); open(f'{OUT}/journal.txt', 'w').write(L)
-print('\n'.join(x[:220] for x in L.splitlines() if ' I/Carte' in x or ' W/Carte' in x or 'FATAL' in x or 'AndroidRuntime: ' in x and PAQ in x)[:7000])
-R = [n for n, b in BILAN if not b]; print('BILAN', len(BILAN)-len(R), '/', len(BILAN), R); sys.exit(bool(R))
+if __name__ == '__main__':
+    try: main()
+    except Exception as e: import traceback; traceback.print_exc(); note('essai interrompu', False, e); capture('erreur')
+    L = adb('logcat', '-d', '-v', 'time'); open(f'{OUT}/journal.txt', 'w').write(L)
+    print('\n'.join(x[:220] for x in L.splitlines() if ' I/Carte' in x or ' W/Carte' in x or 'FATAL' in x or 'AndroidRuntime: ' in x and PAQ in x)[:7000])
+    R = [n for n, b in BILAN if not b]; print('BILAN', len(BILAN)-len(R), '/', len(BILAN), R); sys.exit(bool(R))

@@ -1,3 +1,8 @@
 <resources>
     <string name="nom">La Carte</string>
+    <string name="w_recherche">Recherche et raccourcis</string>
+    <string name="w_recherche_d">Chercher une adresse, aller à Maison ou au Travail, trouver une station, une boulangerie ou une borne.</string>
+    <string name="w_essence">Prix du carburant</string>
+    <string name="w_essence_d">Les stations les moins chères autour de Maison.</string>
+    <string name="w_ou">Où allez-vous ?</string>
 </resources>

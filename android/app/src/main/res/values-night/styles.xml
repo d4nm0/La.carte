@@ -1,5 +1,9 @@
 <resources>
     <color name="fond">#141A24</color>
+    <color name="w_fond">#1A2030</color>
+    <color name="w_doux">#272F42</color>
+    <color name="w_encre">#E8ECF5</color>
+    <color name="w_discret">#A3ADC2</color>
     <bool name="clair">false</bool>
     <style name="Carte" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>
