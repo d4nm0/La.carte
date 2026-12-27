@@ -84,6 +84,8 @@ class MainActivity : Activity() {
         page.setBackgroundColor(getColor(R.color.fond))
         page.settings.apply {
             javaScriptEnabled = true
+            // la page sait ainsi proposer une version plus récente
+            userAgentString = "${userAgentString} LaCarte/${packageManager.getPackageInfo(packageName, 0).let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) }}"
             domStorageEnabled = true
             setGeolocationEnabled(true)
             allowFileAccess = false
