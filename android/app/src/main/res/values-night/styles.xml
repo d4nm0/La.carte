@@ -7,7 +7,7 @@
     <bool name="clair">false</bool>
     <style name="Carte" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>
-        <item name="android:colorAccent">#8FB0FF</item>
+        <item name="android:colorAccent">#8FD3A8</item>
         <item name="android:isLightTheme" tools:targetApi="29" xmlns:tools="http://schemas.android.com/tools">false</item>
     </style>
 </resources>

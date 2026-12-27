@@ -105,7 +105,7 @@ class GuidageService : Service(), LocationListener {
     private fun notif(): Notification {
         val ouvre = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, GuidageService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
-        return NotificationCompat.Builder(this, CANAL).setSmallIcon(R.drawable.guidage).setColor(getColor(R.color.bleu))
+        return NotificationCompat.Builder(this, CANAL).setSmallIcon(R.drawable.guidage).setColor(getColor(R.color.marque))
             .setContentTitle(ligne1).setContentText(ligne2).setSubText(dest).setContentIntent(ouvre)
             .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

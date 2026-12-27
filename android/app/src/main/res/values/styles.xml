@@ -1,6 +1,6 @@
 <resources>
     <color name="fond">#E9EDF2</color>
-    <color name="bleu">#1F4FBF</color>
+    <color name="marque">#1C684E</color>
     <!-- widgets : mêmes couleurs que la carte -->
     <color name="w_fond">#FFFFFF</color>
     <color name="w_doux">#F2F4F8</color>
@@ -14,14 +14,14 @@
     <bool name="clair">true</bool>
     <style name="Carte" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>
-        <item name="android:colorAccent">@color/bleu</item>
+        <item name="android:colorAccent">@color/marque</item>
         <item name="android:isLightTheme" tools:targetApi="29" xmlns:tools="http://schemas.android.com/tools">true</item>
     </style>
     <!-- couleurs de La Carte pour les écrans de la voiture -->
     <style name="CarteVoiture">
-        <item name="carColorPrimary">#1F4FBF</item>
-        <item name="carColorPrimaryDark">#2C62D8</item>
-        <item name="carColorSecondary">#1F4FBF</item>
-        <item name="carColorSecondaryDark">#8FB0FF</item>
+        <item name="carColorPrimary">#1C684E</item>
+        <item name="carColorPrimaryDark">#25835A</item>
+        <item name="carColorSecondary">#1C684E</item>
+        <item name="carColorSecondaryDark">#8FD3A8</item>
     </style>
 </resources>

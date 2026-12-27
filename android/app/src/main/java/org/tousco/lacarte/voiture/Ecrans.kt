@@ -34,8 +34,8 @@ import androidx.core.graphics.drawable.IconCompat
 import org.tousco.lacarte.R
 
 /* les couleurs de l'application sur le téléphone */
-private val BANDEAU = CarColor.createCustom(0xFF123A8C.toInt(), 0xFF123A8C.toInt())
-private val BLEU = CarColor.createCustom(0xFF1F4FBF.toInt(), 0xFF2C62D8.toInt())
+private val BANDEAU = CarColor.createCustom(0xFF1C684E.toInt(), 0xFF1C684E.toInt())
+private val VERT = CarColor.createCustom(0xFF1C684E.toInt(), 0xFF25835A.toInt())
 private val ROUGE = CarColor.createCustom(0xFFB3261E.toInt(), 0xFFB3261E.toInt())
 
 /** Écran redessiné quand la page envoie du nouveau. */
@@ -82,7 +82,7 @@ class AccueilScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
         val l = s.lieux.take(limite())
         return PlaceListNavigationTemplate.Builder().setTitle("La Carte").setHeaderAction(Action.APP_ICON).setMapActionStrip(reglesCarte())
             .setActionStrip(ActionStrip.Builder()
-                .addAction(bouton("Rechercher", R.drawable.v_cherche, BLEU) { screenManager.push(RechercheScreen(carContext, s)) })
+                .addAction(bouton("Rechercher", R.drawable.v_cherche, VERT) { screenManager.push(RechercheScreen(carContext, s)) })
                 .addAction(bouton(null, R.drawable.v_etoile) { s.demandeLieux(); screenManager.push(LieuxScreen(carContext, s)) })
                 .addAction(bouton(null, R.drawable.v_essence) { screenManager.push(ResultatsScreen(carContext, s, "Carburant", "station essence")) })
                 .addAction(bouton(null, R.drawable.v_borne) { screenManager.push(ResultatsScreen(carContext, s, "Bornes de recharge", "borne de recharge")) })
@@ -161,7 +161,7 @@ class TrajetScreen(c: CarContext, s: VoitureSession) : EcranCarte(c, s) {
             liste.addItem(Row.Builder().setTitle(x).addText(if (v.impossible) "Batterie insuffisante" else v.texte.ifEmpty { " " }).build())
         }
         liste.setSelectedIndex(t.choix.coerceIn(0, t.variantes.size - 1)).setOnSelectedListener { s.choisit(it) }.setOnItemsVisibilityChangedListener { _, _ -> }
-        return b.setItemList(liste.build()).setNavigateAction(Action.Builder().setTitle("Y aller").setBackgroundColor(BLEU).setOnClickListener { parti = true; s.demarre(); invalidate() }.build()).build()
+        return b.setItemList(liste.build()).setNavigateAction(Action.Builder().setTitle("Y aller").setBackgroundColor(VERT).setOnClickListener { parti = true; s.demarre(); invalidate() }.build()).build()
     }
 }
 
