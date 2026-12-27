@@ -18,7 +18,7 @@ def place(q): adb('emu', 'geo', 'fix', f'{q[0]:.6f}', f'{q[1]:.6f}')
 def main():
     sh(f'am force-stop {PAQ}'); adb('logcat', '-c'); place((2.7327, 47.9977)); sh(f'am start -W -n {PAQ}/.BancVoiture')
     note('page prête', attend('vpret')); time.sleep(12); capture('1-jour')
-    ordre(f='lieux'); m = attend('vlieux'); note('favoris du téléphone', m and any(x['n'] for x in m['L']), m)
+    ordre(f='lieux'); m = attend('vlieux'); note('favoris du téléphone', m and any(x['n'] for x in m['L']), m); note('pastilles de couleur', m and m.get('I', 0) > 0, m and m.get('I'))
     ordre(f='cherche', t='station essence', id=1); m = attend('vres'); note('recherche', m and len(m['L']) > 2, m and [x['n'] for x in m['L']][:4])
     ordre(f='vnuit', v=True); time.sleep(12); capture('2-nuit'); adb('logcat', '-c')
     for _ in range(3): place((2.7327, 47.9977)); time.sleep(1)

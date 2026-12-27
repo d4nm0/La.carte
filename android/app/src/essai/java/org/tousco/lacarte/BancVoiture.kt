@@ -17,7 +17,7 @@ class BancVoiture : Activity(), SurfaceHolder.Callback {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        page = PageVoiture(applicationContext) { m -> if (m.optString("a") == "vetape") m.put("i", m.optString("i").length); Log.i("Carte", "voiture : ${m.toString().take(3500)}") }
+        page = PageVoiture(applicationContext) { m -> if (m.optString("a") == "vetape") m.put("i", m.optString("i").length); m.optJSONObject("I")?.let { m.put("I", it.length()) }; Log.i("Carte", "voiture : ${m.toString().take(3500)}") }
         page.nuit(false)
         val v = SurfaceView(this); v.holder.setFixedSize(800, 480); v.holder.addCallback(this)
         setContentView(FrameLayout(this).apply { addView(v, FrameLayout.LayoutParams(-1, -1)) })
