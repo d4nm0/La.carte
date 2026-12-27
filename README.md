@@ -10,6 +10,8 @@ Carte de France en données ouvertes : lieux, transports et horaires, voies douc
 
 Le dossier `android/` contient l'application (Android 8 ou plus). Elle affiche cette même carte et ajoute le guidage vocal écran éteint, avec la position et la voix du téléphone, sans service Google obligatoire. Elle ouvre aussi les liens de lieux `geo:` des autres applications.
 
+- Installer : [carte.tousco.org/application.html](https://carte.tousco.org/application.html). `La-Carte.apk` est signé ; Android Auto n'affiche les applications de navigation que si elles viennent du Play Store.
+- Nouvelle version : `outils/publie-apk.sh FICHIER.apk`, puis mettre à jour `application.json` et `application.html`.
 - Compiler : `cd android && ./gradlew assembleRelease`. Sans `android/cle/cle.properties` (lignes `fichier`, `motdepasse`, `alias`), le fichier produit n'est pas signé. La clé ne doit jamais être déposée ici.
 - `.github/workflows/android.yml` joue un trajet complet sur deux téléphones simulés à chaque modification.
 
