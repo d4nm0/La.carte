@@ -16,7 +16,10 @@ def touche(motif, essais=8):
     return False
 def fiche(p, mot, t=40): p.attend(f"document.querySelector('.sheet').innerText.includes({json.dumps(mot)})", t); return p("document.querySelector('.sheet').innerText.replace(/\\n+/g,' | ').slice(0,160)") or ''
 def tout():
-    sh(f'pm clear {P}'); 
+    # le simulateur doit avoir fini son premier démarrage et retrouvé le réseau après l'essai précédent
+    sh('cmd connectivity airplane-mode disable'); d = time.time()
+    while time.time()-d < 120 and (float(sh('cat /proc/uptime').split()[0]) < 150 or '1 received' not in sh('ping -c 1 -W 2 carte.tousco.org')): time.sleep(3)
+    sh(f'pm clear {P}')
     for x in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS'): sh(f'pm grant {P} android.permission.{x}')
     place((2.7327, 47.9977)); adb('logcat', '-c'); lance(); p = Page(); note('carte chargée', p.attend('!!window.__carte', 120)); time.sleep(6)
     clic = lambda t: p(f"[...document.querySelectorAll('button')].find(b=>b.textContent==={json.dumps(t)}).click()")
