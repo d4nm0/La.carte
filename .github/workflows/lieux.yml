@@ -1,11 +1,12 @@
-# Copie hebdomadaire des lieux d'OpenStreetMap, publiée sur la branche « donnees » (un seul commit, remplacé à chaque fois)
+# Copie quotidienne des lieux d'OpenStreetMap, publiée sur la branche « donnees » (un seul commit, remplacé à chaque fois)
 name: Copie des lieux de France
 on:
   schedule:
-    - cron: '23 2 * * 0'
+    - cron: '47 0 * * *'
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: lieux
 jobs:
@@ -13,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
+      - name: Garder les tâches actives (GitHub arrête les tâches planifiées d'un dépôt sans activité depuis 60 jours)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: for f in lieux bornes trafic; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/$f.yml/enable" || true; done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
