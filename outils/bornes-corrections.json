@@ -1,0 +1,15 @@
+{
+ "_": "Bornes mal placées dans le fichier national. « de » : position officielle fausse ; dès qu'elle change, la correction ne sert plus. « a » : bonne position, « rue » si elle est approximative.",
+ "FRPAMP45050": {
+  "de": [
+   2.3336,
+   48.0689
+  ],
+  "a": [
+   2.35833,
+   48.11193
+  ],
+  "rue": true,
+  "lieu": "1 Route de Nancray, Boynes"
+ }
+}
