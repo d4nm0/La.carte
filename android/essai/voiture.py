@@ -29,7 +29,8 @@ def main():
     sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard'); time.sleep(3); m = attend('arrive', t=240); note('arrivée', m); capture('5-arrivee')
     note('voix', 'arrivé' in adb('logcat', '-d', '-v', 'raw', '-s', 'Carte:I')); ordre(f='arrete'); time.sleep(3)
     note('service arrêté', 'GuidageService' not in sh(f'dumpsys activity services {PAQ} | grep ServiceRecord'))
-try: main()
-except Exception as e: import traceback; traceback.print_exc(); note('essai interrompu', False, e); capture('erreur')
-L = adb('logcat', '-d', '-v', 'time'); print('\n'.join(x[:260] for x in L.splitlines() if ' W/Carte' in x or 'FATAL' in x or 'AndroidRuntime: ' in x and PAQ in x)[:4000])
-R = [n for n, b in BILAN if not b]; print('BILAN VOITURE', len(BILAN)-len(R), '/', len(BILAN), R); sys.exit(bool(R))
+if __name__ == '__main__':
+    try: main()
+    except Exception as e: import traceback; traceback.print_exc(); note('essai interrompu', False, e); capture('erreur')
+    L = adb('logcat', '-d', '-v', 'time'); print('\n'.join(x[:260] for x in L.splitlines() if ' W/Carte' in x or 'FATAL' in x or 'AndroidRuntime: ' in x and PAQ in x)[:4000])
+    R = [n for n, b in BILAN if not b]; print('BILAN VOITURE', len(BILAN)-len(R), '/', len(BILAN), R); sys.exit(bool(R))

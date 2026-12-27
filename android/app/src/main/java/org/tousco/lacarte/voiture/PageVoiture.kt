@@ -61,24 +61,60 @@ class PageVoiture(private val ctx: Context, private val ecoute: (JSONObject) -> 
 
     /* ---------- Surface ---------- */
 
+    /** Essai seulement : 1 = ancienne méthode, un écran neuf à chaque surface. */
+    var methode = 0
+
+    /**
+     * La voiture redonne une surface à chaque changement de disposition (carte seule, carte et musique…).
+     * On garde le même écran virtuel et on le redimensionne : déplacée sur un écran neuf, la page peut garder une mauvaise densité.
+     */
     fun surface(s: Surface, l: Int, h: Int, dpi: Int) {
-        lache()
+        val garde = ecran
+        if (methode == 0 && garde != null && vue?.isShowing == true) {
+            densite = dpi / 160f; taille = l to h
+            garde.resize(l, h, dpi); garde.surface = s
+            if (vue?.isShowing != true) montre(garde)
+            if (prete) envoieZone(); controle()
+            return
+        }
+        libere()
         densite = dpi / 160f; taille = l to h
         val e = ctx.getSystemService(DisplayManager::class.java).createVirtualDisplay("La Carte", l, h, dpi, s, 0) ?: return
         ecran = e
+        montre(e); controle()
+    }
+
+    private fun montre(e: VirtualDisplay) {
+        page?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        vue?.dismiss(); vue = null
         val p = Presentation(ctx, e.display)
         habit.baseContext = p.context
         val w = page ?: ouvre()
-        (w.parent as? ViewGroup)?.removeView(w)
         p.setContentView(w, ViewGroup.LayoutParams(-1, -1))
         p.window?.setFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
         try { p.show(); vue = p } catch (x: WindowManager.InvalidDisplayException) { Log.w("Carte", "écran de voiture perdu", x) }
     }
 
-    fun lache() {
+    /** La voiture reprend sa surface : l'écran virtuel reste, sans rien afficher. */
+    fun lache() { if (methode == 0) ecran?.surface = null else libere() }
+
+    private fun libere() {
         page?.let { (it.parent as? ViewGroup)?.removeView(it) }
         vue?.dismiss(); vue = null
         ecran?.release(); ecran = null
+    }
+
+    /** Largeur que la page croit avoir, comparée à celle de la surface. */
+    fun mesure(suite: (Float, String) -> Unit) {
+        val w = page ?: return
+        w.evaluateJavascript("innerWidth+'x'+innerHeight+'@'+devicePixelRatio") { r ->
+            val t = r.trim('"'); val x = t.substringBefore('x').toFloatOrNull() ?: return@evaluateJavascript
+            if (x > 0) suite(taille.first / densite / x, "$t vue ${w.width}x${w.height} surface ${taille.first}x${taille.second}@$densite")
+        }
+    }
+
+    private fun controle() {
+        fil.postDelayed({ mesure { k, t -> if (k < .9f || k > 1.1f) Log.w("Carte", "voiture, taille : rapport $k, $t") } }, 2000)
     }
 
     /** Zone toujours visible, donnée par la voiture : la carte se centre dedans. */
@@ -192,7 +228,7 @@ class PageVoiture(private val ctx: Context, private val ecoute: (JSONObject) -> 
 
     fun ferme() {
         finGuide()
-        lache()
+        libere()
         page?.destroy(); page = null; pont = null; prete = false
         fil.removeCallbacksAndMessages(null)
     }

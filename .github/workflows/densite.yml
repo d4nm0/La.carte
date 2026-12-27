@@ -1,0 +1,44 @@
+name: Densité voiture
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: densite-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 33, image: google_apis }
+          - { api: 36, image: google_apis }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: cd android && ./gradlew assembleEssai --console=plain
+      - name: Accélération du téléphone simulé
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: pip install websocket-client
+      - name: Essai sur Android simulé
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.image }}
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            adb install -g android/app/build/outputs/apk/essai/app-essai.apk
+            python3 android/essai/densite.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'densite-${{ matrix.api }}', path: captures, if-no-files-found: ignore }
