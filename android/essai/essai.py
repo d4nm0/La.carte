@@ -152,10 +152,22 @@ def main():
     sh(f"am start 'intent://www.danmonceau.fr/La.carte/?code=essai-sans-valeur&state={st}#Intent;scheme=https;package={PAQ};end'"); p.attend("document.querySelector('.sheet').innerText.includes('Connexion impossible')", 40); t = p("document.querySelector('.sheet').innerText"); note('retour dans l\'appli', 'Connexion impossible' in t, t[:200]); capture('16-osm-retour')
     sh('input keyevent KEYCODE_BACK'); time.sleep(1)
 
+    # 5. zone téléchargée, puis hors réseau sans la copie automatique
+    try:
+        sh(f'am force-stop {PAQ}'); lance(); z = Page(); z.attend('!!window.__carte', 60); time.sleep(4)
+        clic = lambda t: z(f"(()=>{{const b=[...document.querySelectorAll('.sheet button')].find(b=>b.textContent==='{t}');b?.click();return!!b}})()")
+        z("document.querySelector('#bLay').click()"); time.sleep(1); clic('Cartes hors réseau'); time.sleep(3)
+        z("(()=>{const s=document.querySelector('#zR');s.value='10';s.onchange()})()"); time.sleep(2); clic('Télécharger')
+        fini = z.attend("JSON.parse(localStorage.getItem('carte.zonesHR')||'[]').length===1", 240); note('zone téléchargée', fini, z("localStorage.getItem('carte.zonesHR')")); capture('11-zone')
+        z("caches.delete('carte-tuiles-1').then(()=>1)"); time.sleep(2)
+    except Exception as e: note('zone téléchargée', False, e)
     # 5. hors réseau après une première visite
     sh(f'am force-stop {PAQ}'); sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance()
     try: q = Page(); note('ouverture hors réseau', q.attend('!!window.__carte', 60))
     except RuntimeError as e: note('ouverture hors réseau', False, e)
+    time.sleep(8)
+    try: n = q("__carte.map.queryRenderedFeatures().filter(f=>f.source==='openmaptiles').length"); note('carte et lieux dans la zone, sans réseau', n > 5 and q('__carte.pois.size') > 5, (n, q('__carte.pois.size')))
+    except Exception as e: note('carte et lieux dans la zone, sans réseau', False, e)
     time.sleep(6); capture('12-hors-reseau'); sh('cmd connectivity airplane-mode disable')
 
 if __name__ == '__main__':
