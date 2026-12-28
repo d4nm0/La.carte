@@ -17,7 +17,7 @@ android {
         applicationId = "org.tousco.lacarte"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
+        versionCode = (findProperty("vc") as String?)?.toInt() ?: 9
         versionName = "0.9"
         buildConfigField("boolean", "ESSAI", "false")
     }
