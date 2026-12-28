@@ -39,7 +39,7 @@ jobs:
       - name: Diagnostic
         if: failure()
         run: |
-          date -u; for d in $(grep -o '/[^ ]*xcdistributionlogs' envoi.log | sort -u) /var/folders/*/*/T/*.xcdistributionlogs; do ls "$d" 2>/dev/null; cat "$d"/*.log 2>/dev/null; done | grep -iE "error|fail|status|response|denied|unauthor|401|403|provider|team" | sed -E 's/eyJ[A-Za-z0-9._-]+/JETON/g; s/[Bb]earer [^ ",]+/JETON/g' | cut -c1-600 | awk '!v[$0]++' | head -80
+          date -u; for d in $(grep -o '/[^ ]*xcdistributionlogs' envoi.log | sort -u) /var/folders/*/*/T/*.xcdistributionlogs; do ls "$d" 2>/dev/null; cat "$d"/*.log 2>/dev/null; done | grep -E "Sending request|Received response|urlEncoded|\"(detail|title|code|status|userString|resultString)\"|Error Domain|roup" | sed -E 's/eyJ[A-Za-z0-9._-]+/JETON/g; s/[Bb]earer [^ ",]+/JETON/g' | cut -c1-420 | sed -E 's/^.*IDEProvisioningRepair\(/(/' | awk '!v[$0]++' | head -120
           python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pyjwt cryptography && /tmp/v/bin/python cle.py --verifie || true
       - if: always()
         run: rm -f "$RUNNER_TEMP/cle.p8"

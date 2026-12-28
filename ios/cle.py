@@ -27,6 +27,21 @@ if '--verifie' in sys.argv:
     print('Clé acceptée. Applis :', [a['attributes']['bundleId'] for a in r['data']])
     s, r = lit('certificates?limit=5'); print('Droit de signature :', 'oui' if s == 200 else f'non ({s}), rôle Admin nécessaire')
     if s != 200: sys.exit(1)
+    def pose(c, type_, attr, rel=None):
+        d = json.dumps({'data': {'type': type_, 'attributes': attr, **({'relationships': rel} if rel else {})}}).encode()
+        try: return 201, json.load(urllib.request.urlopen(urllib.request.Request('https://api.appstoreconnect.apple.com/v1/' + c, d, {'Authorization': 'Bearer ' + j, 'Content-Type': 'application/json'}), timeout=30))
+        except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b'{}')
+    # identifiant des widgets, et droit de partager les réglages entre l'appli et ses widgets
+    s, r = lit('bundleIds?limit=20&include=bundleIdCapabilities'); ici = {b['attributes']['identifier']: b['id'] for b in r['data']}
+    if 'org.tousco.lacarte.widgets' not in ici:
+        s, x = pose('bundleIds', 'bundleIds', {'identifier': 'org.tousco.lacarte.widgets', 'name': 'La Carte Widgets', 'platform': 'IOS'}); print('Identifiant des widgets :', s, [e.get('detail') for e in x.get('errors', [])])
+        if s == 201: ici['org.tousco.lacarte.widgets'] = x['data']['id']
+    for n, i in ici.items():
+        s, x = lit(f'bundleIds/{i}/bundleIdCapabilities'); C = [c['attributes']['capabilityType'] for c in x.get('data', [])]
+        if n.startswith('org.tousco.lacarte') and 'APP_GROUPS' not in C:
+            s, x = pose('bundleIdCapabilities', 'bundleIdCapabilities', {'capabilityType': 'APP_GROUPS', 'settings': []}, {'bundleId': {'data': {'type': 'bundleIds', 'id': i}}}); print('App Groups pour', n, s, [e.get('detail') for e in x.get('errors', [])])
+        print(n, C)
+    s, r = lit('profiles?limit=20'); print('Profils :', s, [(p['attributes']['name'], p['attributes']['profileState']) for p in r.get('data', [])])
     s, r = lit('bundleIds?limit=20'); print('Identifiants :', [(a['attributes']['identifier'], a['attributes'].get('seedId') == 'BQY7QP3PC5') for a in r.get('data', [])], 'horloge', time.strftime('%H:%M:%S', time.gmtime()))
 else:
     f = os.environ['RUNNER_TEMP'] + '/cle.p8'
