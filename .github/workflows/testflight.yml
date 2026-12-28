@@ -1,34 +1,40 @@
 name: Envoi TestFlight
-# Lancé à la main. Sans les trois secrets APPLE_*, fabrique seulement la version publique, pour vérifier.
+# Lancé à la main. Secrets nécessaires : APPLE_CLE, APPLE_CLE_ID, APPLE_EMETTEUR.
 on: workflow_dispatch
 permissions:
   contents: read
 concurrency: { group: testflight }
+env:
+  CLE: ${{ secrets.APPLE_CLE }}
+  CLE_ID: ${{ secrets.APPLE_CLE_ID }}
+  EMETTEUR: ${{ secrets.APPLE_EMETTEUR }}
 jobs:
+  cle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography && python3 ios/cle.py --verifie
   envoi:
+    needs: cle
     runs-on: macos-26-intel
     timeout-minutes: 60
     defaults: { run: { working-directory: ios } }
-    env:
-      CLE: ${{ secrets.APPLE_CLE }}
-      CLE_ID: ${{ secrets.APPLE_CLE_ID }}
-      EMETTEUR: ${{ secrets.APPLE_EMETTEUR }}
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -version && brew install xcodegen && xcodegen
       - name: Fabrication
         run: |
           set -o pipefail
-          A=(archive -project LaCarte.xcodeproj -scheme LaCarte -configuration Release -destination generic/platform=iOS -archivePath build/LaCarte.xcarchive CURRENT_PROJECT_VERSION=$((100 + GITHUB_RUN_NUMBER)))
-          if [ -n "$CLE" ]; then
-            umask 077; printf '%s\n' "$CLE" > "$RUNNER_TEMP/cle.p8"
-            A+=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cle.p8" -authenticationKeyID "$CLE_ID" -authenticationKeyIssuerID "$EMETTEUR")
-          else echo "Pas de clé Apple : simple vérification"; A+=(CODE_SIGNING_ALLOWED=NO); fi
-          xcodebuild "${A[@]}" 2>&1 | grep -E "error|warning: .*swift|ARCHIVE|requires" | sort -u
+          xcodebuild archive -project LaCarte.xcodeproj -scheme LaCarte -configuration Release -destination generic/platform=iOS -archivePath build/LaCarte.xcarchive CURRENT_PROJECT_VERSION=$((100 + GITHUB_RUN_NUMBER)) CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|warning: .*swift|ARCHIVE" | sort -u
+          # droits inscrits ici ; la vraie signature est posée à l'envoi (évite d'avoir à déclarer un iPhone de développement)
+          A=build/LaCarte.xcarchive/Products/Applications/LaCarte.app
+          codesign -f -s - --entitlements Widgets/Widgets.entitlements "$A/PlugIns/LaCarteWidgets.appex"
+          codesign -f -s - --entitlements Appli/LaCarte.entitlements "$A"
       - name: Envoi à Apple
-        if: env.CLE != ''
         run: |
           set -o pipefail
-          xcodebuild -exportArchive -archivePath build/LaCarte.xcarchive -exportOptionsPlist envoi.plist -exportPath build/envoi -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cle.p8" -authenticationKeyID "$CLE_ID" -authenticationKeyIssuerID "$EMETTEUR" 2>&1 | grep -vE "^$" | tail -40
+          python3 cle.py
+          source "$GITHUB_ENV"
+          xcodebuild -exportArchive -archivePath build/LaCarte.xcarchive -exportOptionsPlist envoi.plist -exportPath build/envoi -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cle.p8" -authenticationKeyID "$K_ID" -authenticationKeyIssuerID "$K_EM" 2>&1 | grep -vE "^$" | tail -40
       - if: always()
         run: rm -f "$RUNNER_TEMP/cle.p8"
