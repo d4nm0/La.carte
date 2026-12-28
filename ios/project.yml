@@ -11,6 +11,7 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: "NO"
     CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: BQY7QP3PC5
 targets:
   LaCarte:
     type: application
