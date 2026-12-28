@@ -49,13 +49,13 @@ import XCTest
         vc.ouvre(Lien.vers([("aller", "48.0063,2.7430"), ("nom", "Gare")]))
         for _ in 0..<8 { va(47.9977, 2.7327, 0); try await Task.sleep(nanoseconds: 700_000_000) }
         let pret = await attend("[...document.querySelectorAll('button')].some(b=>b.textContent.includes('Démarrer le guidage'))", 40)
-        await photo("trajet"); XCTAssertTrue(pret)
+        try await Task.sleep(nanoseconds: 4_000_000_000); await photo("trajet"); XCTAssertTrue(pret)
         let parti = await clique("Démarrer le guidage"); XCTAssertTrue(parti)
         try await Task.sleep(nanoseconds: 3_000_000_000)
         XCTAssertTrue(vc.guidage.actif, "guidage lancé côté téléphone")
         let tr = try XCTUnwrap(vc.guidage.secours?.trace, "trajet gardé"); XCTAssertEqual(tr.nom, "Gare"); XCTAssertGreaterThan(tr.man.count, 2)
         // la page guide
-        let pts = points(tr, 12), moitie = pts.count / 2
+        let pts = points(tr, 12), moitie = pts.count * 7 / 10
         for p in pts[..<moitie] { va(p.0, p.1, 12); try await Task.sleep(nanoseconds: 220_000_000) }
         await photo("guidage")
         let parPage = vc.guidage.voix.dites; print("BANC page", parPage); XCTAssertGreaterThan(parPage.count, 1); XCTAssertFalse(vc.guidage.relais)

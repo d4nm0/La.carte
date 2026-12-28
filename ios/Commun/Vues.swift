@@ -28,7 +28,7 @@ struct VueRecherche: View {
         VStack(spacing: 14) {
             Link(destination: Lien.vers([("ouvre", "cherche")])) {
                 HStack { Image(systemName: "magnifyingglass"); Text(petit ? "Chercher" : "Chercher un lieu, une adresse"); Spacer(minLength: 0) }
-                    .font(.system(size: 16)).foregroundStyle(.secondary).padding(.horizontal, 14).frame(height: 44)
+                    .font(.system(size: 16)).foregroundStyle(Color.secondary).padding(.horizontal, 14).frame(height: 44)
                     .background(Color.douxWidget, in: Capsule())
             }
             if petit { Spacer(minLength: 0); Text("La Carte").font(.headline).foregroundStyle(Color.marque) } else {
@@ -37,7 +37,7 @@ struct VueRecherche: View {
                         Link(destination: Lien.vers([r.q])) {
                             VStack(spacing: 5) {
                                 Image(systemName: r.icone).font(.system(size: 18)).foregroundStyle(.white).frame(width: 44, height: 44).background(r.couleur, in: Circle())
-                                Text(r.id).font(.system(size: 12)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(r.id).font(.system(size: 12)).foregroundStyle(Color.primary).lineLimit(1).minimumScaleFactor(0.8)
                             }.frame(maxWidth: .infinity)
                         }
                     }
@@ -65,12 +65,12 @@ struct VueCarburant: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(e.fuel) près de Maison").font(.system(size: 15, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 4)
-                if !e.stations.isEmpty { Text(e.date, style: .time).font(.system(size: 12)).foregroundStyle(.secondary) }
+                if !e.stations.isEmpty { Text(e.date, style: .time).font(.system(size: 12)).foregroundStyle(Color.secondary) }
             }
             if e.stations.isEmpty {
                 Spacer(minLength: 0)
                 Text(!e.maison ? "Touchez ici pour définir Maison dans La Carte." : e.rate ? "Prix indisponibles pour le moment. Vérifiez la connexion." : "Aucun prix récent à moins de \(Prix.rayon) km de Maison.")
-                    .font(.system(size: 14)).foregroundStyle(.secondary)
+                    .font(.system(size: 14)).foregroundStyle(Color.secondary)
                 Spacer(minLength: 0)
             } else {
                 ForEach(e.stations.prefix(lignes)) { s in
@@ -81,8 +81,8 @@ struct VueCarburant: View {
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(s.prix == e.stations[0].prix ? Color.marque : Color.douxWidget, in: RoundedRectangle(cornerRadius: 7))
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(s.nom).font(.system(size: 14, weight: .medium)).foregroundStyle(.primary).lineLimit(1)
-                                Text("\(s.ville), à \(s.distance)").font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+                                Text(s.nom).font(.system(size: 14, weight: .medium)).foregroundStyle(Color.primary).lineLimit(1)
+                                Text("\(s.ville), à \(s.distance)").font(.system(size: 12)).foregroundStyle(Color.secondary).lineLimit(1)
                             }
                             Spacer(minLength: 0)
                         }

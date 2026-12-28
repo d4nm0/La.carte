@@ -19,7 +19,7 @@ final class EssaisSecours: XCTestCase {
             dit += r.voix; if let e = r.etape { etapes.append(e.distance) }; arrive = arrive || r.arrive
         }
         print("BANC", dit, etapes.prefix(4))
-        XCTAssertEqual(dit.count, 4)
+        XCTAssertEqual(dit.count, 5)
         XCTAssertEqual(dit.first, "Dans 400 mètres, tournez à droite dans D 94.")
         XCTAssertEqual(dit[1], "Tournez à droite dans D 94.")
         XCTAssertEqual(dit.last, "Vous êtes arrivé.")

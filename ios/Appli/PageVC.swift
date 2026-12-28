@@ -46,8 +46,8 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
         guidage.page = { [weak self] f, j, r in self?.web.evaluateJavaScript(f == "__natif" ? "window.__natif&&__natif(\(Self.chaine(j)))" : "window.\(f)&&\(f)(\(j))") { x, _ in r(x) } }
         guidage.evalue = { [weak self] js, r in self?.web.evaluateJavaScript(js) { x, _ in r(x) } }
         NotificationCenter.default.addObserver(self, selector: #selector(revient), name: UIApplication.willEnterForegroundNotification, object: nil)
-        web.load(URLRequest(url: depart))
         #if DEBUG
+        if let l = ProcessInfo.processInfo.environment["ESSAI_LIEN"], let u = URL(string: l), let v = Self.adresse(u) { depart = v }
         // essai en vrai : le guidage démarre dès que le trajet est affiché
         if ProcessInfo.processInfo.environment["ESSAI_GUIDE"] != nil {
             Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] m in
@@ -55,6 +55,7 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
             }
         }
         #endif
+        web.load(URLRequest(url: depart))
     }
 
     static func chaine(_ t: String) -> String { (try? JSONEncoder().encode(t)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"\"" }

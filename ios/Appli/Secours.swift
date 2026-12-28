@@ -126,7 +126,7 @@ final class Secours {
     }
 
     static func virgule(_ x: Double, _ n: Int) -> String { String(format: "%.\(n)f", x).replacingOccurrences(of: ".", with: ",") }
-    static func court(_ d: Double) -> String { if d < 30 { return "maintenant" }; if d < 1000 { let p = d < 200 ? 10.0 : 50.0; return "\(Int((d / p).rounded() * p)) m" }; return virgule(d / 1000, d < 10000 ? 1 : 0) + " km" }
+    static func court(_ d: Double) -> String { if d < 30 { return "maintenant" }; if d < 975 { let p = d < 200 ? 10.0 : 50.0; return "\(Int((d / p).rounded() * p)) m" }; return virgule(d / 1000, d < 10000 ? 1 : 0) + " km" }
     static func km(_ d: Double) -> String { d < 1000 ? "\(Int((d / 10).rounded() * 10)) m" : virgule(d / 1000, d < 1e5 ? 1 : 0) + " km" }
     static func duree(_ s: Double) -> String { let m = max(1, Int((s / 60).rounded())); return m < 60 ? "\(m) min" : String(format: "%d h %02d", m / 60, m % 60) }
     static func dans(_ d: Double) -> String {

@@ -19,8 +19,8 @@ PY
 )
 s terminate booted $APP; s location booted set 47.9977,2.7327
 s spawn booted log stream --level debug --predicate 'subsystem == "org.tousco.lacarte"' > captures/journal.txt & J=$!
-SIMCTL_CHILD_ESSAI_GUIDE=1 s launch booted $APP; sleep 25; s io booted screenshot captures/1-ouverture.png
-s openurl booted 'lacarte://carte?aller=48.0063,2.7430&nom=Gare'; sleep 6; s io booted screenshot captures/2-lien.png; sleep 14
+SIMCTL_CHILD_ESSAI_GUIDE=1 SIMCTL_CHILD_ESSAI_LIEN='lacarte://carte?aller=48.0063,2.7430&nom=Gare' s launch booted $APP; sleep 12; s io booted screenshot captures/1-ouverture.png
+for i in $(seq 40); do grep -q 'guidage vers' captures/journal.txt && break; sleep 2; done
 s io booted screenshot captures/3-depart.png
 s location booted start --speed=11 --interval=1 $P; sleep 22; s io booted screenshot captures/4-guidage.png
 echo "=== quitte l'application" >> captures/journal.txt
@@ -28,4 +28,4 @@ s launch booted com.apple.Preferences; sleep 40; s io booted screenshot captures
 echo "=== revient" >> captures/journal.txt
 s launch booted $APP; sleep 5; s io booted screenshot captures/6-retour.png
 kill $J; sed 's/.*lacarte:carte\] //' captures/journal.txt
-A=$(sed -n "/=== quitte/,/=== revient/p" captures/journal.txt | grep -c "voix :"); echo "BILAN annonces hors de l'application : $A"; [ "$A" -ge 2 ]
+A=$(sed -n "/=== quitte/,/=== revient/p" captures/journal.txt | grep -c "voix :"); echo "BILAN annonces hors de l'application : $A"; [ "$A" -ge 2 ] && grep -q 'arrivé' captures/journal.txt
