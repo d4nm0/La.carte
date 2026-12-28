@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Copie des lieux d'OpenStreetMap pour La.carte, découpée en tuiles web compressées.
-lieux.py SORTIE region [region...]   télécharge chaque extrait régional d'OpenStreetMap France et le traite.
+lieux.py SORTIE [region...]   télécharge chaque extrait régional d'OpenStreetMap France et le traite.
 Sortie : 12/x-y.json.gz (tous les lieux), 9/x-y.json.gz (carburant, bornes, gares), index.json."""
 import collections,datetime as dt,gzip,json,math,os,re,sys,tempfile,time,urllib.request
 import osmium
-BASE='https://download.openstreetmap.fr/extracts/europe/france/{}-latest.osm.pbf'
+# EXTRAITS=north-america/canada : même copie pour un autre pays
+BASE='https://download.openstreetmap.fr/extracts/'+os.environ.get('EXTRAITS','europe/france')+'/{}-latest.osm.pbf'
 REGIONS='alsace aquitaine auvergne basse_normandie bourgogne bretagne centre champagne_ardenne corse franche_comte haute_normandie ile_de_france languedoc_roussillon limousin lorraine midi_pyrenees nord_pas_de_calais pays_de_la_loire picardie poitou_charentes provence_alpes_cote_d_azur rhone_alpes'.split()
 # catégories connues de l'application (extraites de index.html)
 SRC=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'),encoding='utf-8').read()

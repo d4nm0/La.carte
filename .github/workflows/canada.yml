@@ -1,0 +1,32 @@
+# Copie hebdomadaire des lieux du Canada, publiée sur la branche « canada » (un seul commit, remplacé à chaque fois)
+name: Copie des lieux du Canada
+on:
+  schedule:
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: canada
+jobs:
+  canada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium
+      - run: EXTRAITS=north-america/canada python outils/lieux.py "$RUNNER_TEMP/canada" alberta british_columbia manitoba new_brunswick newfoundland_and_labrador nova_scotia ontario prince_edward_island quebec saskatchewan yukon
+      - name: Publier
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/canada"
+          echo "Données © contributeurs OpenStreetMap, licence ODbL : https://www.openstreetmap.org/copyright." > LICENCE.txt
+          git init -q -b canada
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Canada, lieux du $(date -I)"
+          git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" canada
