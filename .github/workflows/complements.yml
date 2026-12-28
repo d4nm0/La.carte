@@ -1,0 +1,30 @@
+# Accessibilité, défibrillateurs, covoiturage : bases publiques publiées sur la branche « complements » (un seul commit, remplacé à chaque fois)
+name: Accessibilité, défibrillateurs, covoiturage
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: complements
+jobs:
+  complements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: outils
+      - run: python3 outils/complements.py "$RUNNER_TEMP/complements"
+      - name: Publier
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/complements"
+          echo "12 : Acceslibre, Licence Ouverte 2.0. 10 : Géo'DAE (défibrillateurs), Licence Ouverte 2.0, et Base nationale des lieux de covoiturage, ODbL, transport.data.gouv.fr." > LICENCE.txt
+          git init -q -b complements
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Compléments du $(date -I)"
+          git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" complements
