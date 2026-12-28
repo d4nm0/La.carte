@@ -23,7 +23,8 @@ jobs:
           xcrun simctl list devices available | grep $ID
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
       - name: Compilation
-        run: xcodebuild build-for-testing -project LaCarte.xcodeproj -scheme LaCarte -destination "id=$ID" -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*swift|BUILD|\.swift:.*warning" | sort -u | head -60; exit ${PIPESTATUS[0]}
+        run: |
+          xcodebuild build-for-testing -project LaCarte.xcodeproj -scheme LaCarte -destination "id=$ID" -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*swift|BUILD|\.swift:.*warning" | sort -u | head -60; exit ${PIPESTATUS[0]}
       - name: Essais
         run: |
           xcrun simctl install $ID build/Build/Products/Debug-iphonesimulator/LaCarte.app
