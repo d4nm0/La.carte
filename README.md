@@ -32,6 +32,8 @@ Bases publiques ajoutées aux fiches et à la carte (`outils/complements.py`, br
 
 Commerces à vérifier (Réglages, OpenStreetMap) : les commerces ouverts du registre des entreprises (API Recherche d'entreprises) sont comparés à la copie d'OpenStreetMap, par commune ou intercommunalité. C'est une liste de contrôle pour le terrain, pas une source d'import : rien n'est ajouté sans vérification sur place. Les indépendants sans enseigne ne sont pas montrés.
 
+Enseignes lues sur les photos (`outils/enseignes.py`, chaque nuit, branche `enseignes`) : pour les zones de `outils/enseignes.json`, les photos Panoramax proches des commerces manquants sont lues par RapidOCR, et le texte est comparé au nom du registre. Les trouvailles arrivent en tête de « Commerces à vérifier », avec la photo. Rien n'est envoyé à OpenStreetMap sans qu'une personne ait regardé la photo. Pour ajouter une zone : le code Siren d'une intercommunalité (`epci`) ou le code Insee d'une commune (`code_commune`).
+
 Hors réseau (`sw.js` et « Cartes hors réseau » dans `index.html`) : l'utilisateur télécharge un disque de 10, 20 ou 30 km (fond de carte, lieux, bornes, communes), dans la limite fixée par OpenFreeMap (3 000 tuiles, 50 Mo, 4 demandes à la fois). Le fond le long du trajet est gardé au départ d'un guidage. Le calcul de trajet demande du réseau.
 
 Secours en cas de panne : Valhalla (FOSSGIS), puis OSRM (FOSSGIS), puis IGN pour les trajets ; OpenFreeMap, puis plan de l'IGN pour le fond de carte. Les transports (Transitous) n'ont pas de remplaçant libre national.

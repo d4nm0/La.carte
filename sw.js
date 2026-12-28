@@ -1,11 +1,11 @@
 // Fonctionnement hors réseau : garde l'application et les tuiles déjà vues, sans rien télécharger d'avance.
-const APP='carte-app-40',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5;
+const APP='carte-app-41',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5;
 const LIBS=['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css','https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js','https://cdn.jsdelivr.net/npm/opening_hours@3.16.0/build/opening_hours.js'];
 const LOCAL=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png','logo.svg','qr.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(APP);await Promise.all([...LOCAL,...LIBS].map(u=>c.add(new Request(u,{cache:'no-cache',mode:'cors'})).catch(()=>{})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('carte-')&&k!==APP&&k!==TUILES&&!/^carte-(zone|essai)-/.test(k)){if(k.startsWith('carte-app-')){const a=await caches.open(k),b=await caches.open(APP);for(const r of await a.keys())if(DESCR.test(r.url)&&!await b.match(r))await b.put(r,await a.match(r))}await caches.delete(k)}await self.clients.claim()})()));
 const FONDS=/^https:\/\/(tiles\.openfreemap\.org|api\.panoramax\.xyz\/api\/map|data\.geopf\.fr\/(wmts|wfs)|tile\.waymarkedtrails\.org|[abc]\.tile-cyclosm\.openstreetmap\.fr|raw\.githubusercontent\.com\/d4nm0\/La\.carte\/(donnees|bornes|complements)\/(\d+\/|velos|s\/|zones|rapides))/;
-const DESCR=/openfreemap\.org\/(styles\/|planet$)|La\.carte\/(donnees\/index|bornes\/index|complements\/index|trafic\/(trafic|stations))\.json/;
+const DESCR=/openfreemap\.org\/(styles\/|planet$)|La\.carte\/(donnees\/index|bornes\/index|complements\/index|enseignes\/index|trafic\/(trafic|stations))\.json/;
 // l'adresse des tuiles change à chaque version : on la retire pour les retrouver hors réseau
 const cle=u=>u.replace(/(openfreemap\.org\/planet\/)[^/]+\/(\d+\/)/,'$1$2').replace(/(\/La\.carte\/[^?]+)\?v=.*/,'$1');
 // copies quotidiennes des lieux et des bornes : la version demandée d'abord, l'ancienne si le réseau manque
