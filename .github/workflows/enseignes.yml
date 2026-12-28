@@ -1,0 +1,35 @@
+# Lit les enseignes sur les photos Panoramax des zones de outils/enseignes.json, publie la branche « enseignes » (un seul commit, remplacé à chaque fois)
+name: Enseignes lues sur les photos
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: enseignes
+jobs:
+  enseignes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: outils
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q rapidocr-onnxruntime==1.2.3 && (pip uninstall -qy opencv-python || true) && pip install -q opencv-python-headless
+      - run: git clone -q --depth 1 -b enseignes "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/ancien" || true
+      - run: MONTRE=1 python3 outils/enseignes.py "$RUNNER_TEMP/enseignes" "$RUNNER_TEMP/ancien"
+      - name: Publier
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/enseignes"
+          echo "Commerces : registre des entreprises (Insee), Licence Ouverte 2.0. Textes lus sur des photos Panoramax (Licence Ouverte 2.0 ou CC-BY-SA 4.0 selon la photo). Comparaison avec OpenStreetMap, ODbL." > LICENCE.txt
+          git init -q -b enseignes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Enseignes du $(date -I)"
+          git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" enseignes
