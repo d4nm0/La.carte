@@ -35,6 +35,11 @@ jobs:
           set -o pipefail
           python3 cle.py
           source "$GITHUB_ENV"
-          xcodebuild -exportArchive -archivePath build/LaCarte.xcarchive -exportOptionsPlist envoi.plist -exportPath build/envoi -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cle.p8" -authenticationKeyID "$K_ID" -authenticationKeyIssuerID "$K_EM" 2>&1 | grep -vE "^$" | tail -40
+          xcodebuild -exportArchive -archivePath build/LaCarte.xcarchive -exportOptionsPlist envoi.plist -exportPath build/envoi -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/cle.p8" -authenticationKeyID "$K_ID" -authenticationKeyIssuerID "$K_EM" 2>&1 | tee envoi.log | grep -vE "^$" | tail -40
+      - name: Diagnostic
+        if: failure()
+        run: |
+          date -u; for d in $(grep -o '/[^ ]*xcdistributionlogs' envoi.log | sort -u) /var/folders/*/*/T/*.xcdistributionlogs; do ls "$d" 2>/dev/null; cat "$d"/*.log 2>/dev/null; done | grep -iE "error|fail|status|response|denied|unauthor|401|403|provider|team" | sed -E 's/eyJ[A-Za-z0-9._-]+/JETON/g; s/[Bb]earer [^ ",]+/JETON/g' | cut -c1-600 | awk '!v[$0]++' | head -80
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pyjwt cryptography && /tmp/v/bin/python cle.py --verifie || true
       - if: always()
         run: rm -f "$RUNNER_TEMP/cle.p8"

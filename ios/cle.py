@@ -27,7 +27,7 @@ if '--verifie' in sys.argv:
     print('Clé acceptée. Applis :', [a['attributes']['bundleId'] for a in r['data']])
     s, r = lit('certificates?limit=5'); print('Droit de signature :', 'oui' if s == 200 else f'non ({s}), rôle Admin nécessaire')
     if s != 200: sys.exit(1)
-    s, r = lit('bundleIds?limit=20'); print('Identifiants :', [a['attributes']['identifier'] for a in r.get('data', [])])
+    s, r = lit('bundleIds?limit=20'); print('Identifiants :', [(a['attributes']['identifier'], a['attributes'].get('seedId') == 'BQY7QP3PC5') for a in r.get('data', [])], 'horloge', time.strftime('%H:%M:%S', time.gmtime()))
 else:
     f = os.environ['RUNNER_TEMP'] + '/cle.p8'
     with open(os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as x: x.write(pem)
