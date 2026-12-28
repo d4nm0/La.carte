@@ -23,6 +23,10 @@ def lit(src,nom):
             time.sleep(30)
 P=lambda x,n:re.sub(r'\s+',' ',(x or '')).strip()[:n]
 B=lambda x:{'true':1,'t':1,'false':0,'f':0}.get((x or '').strip().lower(),-1)
+def ou(x):
+    """Emplacement, sans les coordonnées ni le nom des personnes à prévenir."""
+    x=re.sub(r'(?i)\b(contact(er)?|appeler|demander|voir avec|s.adresser|joindre|tel|tél|responsable|resp)\b.*$','',P(x,300));x=re.sub(r'(\+33|0)[ .]?[1-9]([ .-]?\d{2}){4}|\S+@\S+','',x)
+    return P(x.strip(' ,;:.-/('),140)
 def tuile(lo,la,z):return int((lo+180)/360*2**z),int((1-math.asinh(math.tan(math.radians(la)))/math.pi)/2*2**z)
 def point(x,y):
     try:x,y=float(x),float(y)
@@ -52,8 +56,8 @@ def dae(f,T):
         if not p:continue
         ext=int(P(r['c_acc'],20).lower().startswith('ext'));k=(round(p[0],4),round(p[1],4),ext)
         if k in vus:continue
-        vus.add(k);h=P(r['c_dispo_horaires'],120)
-        T[tuile(*p,10)]['d'].append([*p,P(r['c_nom'],70),ext,B(r['c_acc_lib']),P(r['c_acc_etg'],12),P(r['c_acc_complt'],140),h,P((r['c_adr_num'] or '')+' '+(r['c_adr_voie'] or ''),90),P(r['c_com_nom'],50),P(r['c_maj_don'] or r['c__edit_datemaj'],10)]);n+=1
+        vus.add(k);h=P(r['c_dispo_horaires'],120);h='' if re.fullmatch(r'Mo-Su off(; *PH off)?',h) else h
+        T[tuile(*p,10)]['d'].append([*p,P(r['c_nom'],70),ext,B(r['c_acc_lib']),P(r['c_acc_etg'],12),ou(r['c_acc_complt']),h,P((r['c_adr_num'] or '')+' '+(r['c_adr_voie'] or ''),90),P(r['c_com_nom'],50),P(r['c_maj_don'] or r['c__edit_datemaj'],10)]);n+=1
     print(C);return n
 def covoiturage(f,T):
     n=0;vus=[]
