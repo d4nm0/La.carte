@@ -598,13 +598,18 @@ async function streetNear(ll,btn){
  }catch{btn.textContent='Panoramax ne répond pas, réessayer';btn.disabled=false}}
 
 /* ---------- Application Android : voix, position, partage et fichiers passent par elle ---------- */
-const APPLI=window.CarteAppli||null,dire=(a,o)=>{try{APPLI?.postMessage(JSON.stringify({a,...o}))}catch(e){console.warn(e)}};
+const APPLI=window.CarteAppli||null,IOS=!!APPLI&&/LaCarte\/\d+ iOS/.test(navigator.userAgent),dire=(a,o)=>{try{APPLI?.postMessage(JSON.stringify({a,...o}))}catch(e){console.warn(e)}};
 if(APPLI)APPLI.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
  if(m.k==='v')voitRecu(m);
  else if(m.k==='pos'){if(!vSim)position({timestamp:m.t,coords:{latitude:m.lat,longitude:m.lon,accuracy:m.pr,speed:m.vit??null,heading:m.cap??null}})}
  else if(m.k==='gps'&&nav&&!nav.fini)$('gE').textContent=m.e;
  else if(m.k==='stop')arreter();
+ /* iPhone : consigne déjà dite par le téléphone pendant que la page dormait */
+ else if(m.k==='dit'&&nav&&nav.r.__id===m.id)nav.dit[m.i]=Math.max(nav.dit[m.i]||0,m.e);
  else if(m.k==='lien'){const u=new URL(m.u,location.href),h=u.hash,sp=/^#(transfert=|vie-privee)/.test(h);history.replaceState(null,'',u.pathname+u.search+(sp?'':h));osmRetour(u.search)||surHash(h)||ouvrirLien()}};
+/* iPhone : le système endort parfois la page écran éteint, l'application garde donc le trajet et prend le relais */
+if(IOS){let n=0;const num=()=>nav.r.__id??=++n;window.__etatNav=()=>{if(!nav||nav.fini)return null;const K=Object.keys(nav.dit),i=+K.at(-1)||0;return{id:num(),i,k:nav.dit[i]||0}};
+ window.__trace=()=>nav&&!nav.fini?JSON.stringify({id:num(),n:nav.n,mode:nav.mode,but:nav.but.map(Number),via:nav.via.map(v=>v.ll),opt:nav.r.opt||null,co:nav.r.co,M:nav.M.map(m=>({at:m.at,s:(m.s||0)+(m.p||0),t:m.t,v:m.v,al:m.al}))}):null}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!VOIT&&(opt.theme||'auto')==='auto'&&!nav&&sheet.hidden&&street.hidden)location.reload()});
 /* bouton retour : vrai si quelque chose a été fermé */
 window.__retour=()=>{const D=$('qrD');if(D){D.close();return true}if(!street.hidden){$('sX').click();return true}if(nav)return false;if(!sug.hidden){sug.hidden=true;q.blur();return true}if(!sheet.hidden){close();return true}return false};
@@ -929,7 +934,7 @@ let vT=0;async function valhalla(pts,M,alt,evite){await wait(Math.max(0,vT+1100-
  if(M==='car')q.costing_options={auto:{use_tolls:ro.peage?.5:0,use_highways:ro.autoroute?.9:0}};if(M==='bike')q.costing_options={bicycle:{bicycle_type:'Hybrid',use_roads:.25}};
  const r=await fetch('https://valhalla1.openstreetmap.de/route?'+new URLSearchParams({json:JSON.stringify(q)}),{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Valhalla '+r.status);const j=await r.json();
  return[j,...(j.alternates||[])].map(({trip:t})=>{const co=[],man=[],et=[],sh=[];for(const l of t.legs){const b=co.length?co.length-1:0,P=polyl(l.shape);sh.push({s:l.shape,b});co.push(...(co.length?P.slice(1):P));for(const m of l.maneuvers)man.push({i:b+m.begin_shape_index,ty:m.type,t:m.instruction,v:m.verbal_pre_transition_instruction||m.instruction,al:m.verbal_transition_alert_instruction||m.verbal_pre_transition_instruction||m.instruction,d:m.length*1e3,s:m.time,ex:m.roundabout_exit_count,rue:(m.street_names||[])[0]||''});et.push(man.length-1)}
-  return{co,man,et,sh,di:t.summary.length*1e3,du:t.summary.time,peage:!!t.summary.has_toll,auto:!!t.summary.has_highway,src:'FOSSGIS (Valhalla) et OpenStreetMap'}})}
+  return{co,man,et,sh,di:t.summary.length*1e3,du:t.summary.time,opt:q.costing_options||null,peage:!!t.summary.has_toll,auto:!!t.summary.has_highway,src:'FOSSGIS (Valhalla) et OpenStreetMap'}})}
 /* secours : OSRM (tous les modes), puis IGN (voiture, à pied ; en premier si l'autoroute est refusée, il sait l'éviter) ; mêmes consignes que Valhalla, refaites à partir des manœuvres */
 const TIGN={arrive:4,'turn left':15,'turn right':10,'turn slight left':16,'turn slight right':9,'turn sharp left':14,'turn sharp right':11,'turn uturn':12},ORD=['','première','deuxième','troisième','quatrième','cinquième','sixième','septième','huitième'];
 function dicte(t,m,x,n,voc){const v=n?' dans '+n:'',s=n?' sur '+n:'';if(t==='arrive')return'Vous êtes arrivé.';if(t==='depart')return'Partez'+s+'.';if(/round|rotary/.test(t))return/exit/.test(t)?'Quittez le rond-point'+(n?' vers '+n:'')+'.':'Entrez dans le rond-point'+(x?` et prenez la ${voc?ORD[x]||x+'e':x===1?'1re':x+'e'} sortie`:'')+(n?' vers '+n:'')+'.';if(m==='uturn')return'Faites demi-tour'+s+'.';if(t==='off ramp')return'Prenez la sortie '+(DIR[m]&&m!=='straight'?DIR[m]:'')+(n?' vers '+n:'')+'.';if(t==='on ramp')return'Prenez la bretelle '+(DIR[m]&&m!=='straight'?DIR[m]:'')+(n?' vers '+n:'')+'.';if(t==='merge')return'Insérez-vous'+s+'.';if(t==='fork')return(/left/.test(m)?'Serrez à gauche':/right/.test(m)?'Serrez à droite':'Continuez tout droit')+(n?' vers '+n:'')+'.';if(m==='straight'||t==='new name'||!DIR[m])return'Continuez'+(n?s:' tout droit')+'.';return'Tournez '+DIR[m]+v+'.'}
@@ -1505,10 +1510,10 @@ const PLAY=/LaCarte\/\d+ Play/.test(navigator.userAgent);
 const derniere=()=>fetch(SITE+'application.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('version '+r.status);return r.json()});
 const lienApk=t=>el('a',{className:'btn go',href:APKU,target:'_blank',rel:'noopener'},t);
 /* dans l'application : proposée une seule fois par version, jamais pendant un guidage */
-async function avisMaj(){if(!APPLI||PLAY||VOIT||SITE!==NEUF)return;let d;try{d=await derniere()}catch{return}if(!(d.v>APKV)||store.get('majVue',0)>=d.v||view||nav||!street.hidden)return;store.set('majVue',d.v);cur=null;
+async function avisMaj(){if(!APPLI||IOS||PLAY||VOIT||SITE!==NEUF)return;let d;try{d=await derniere()}catch{return}if(!(d.v>APKV)||store.get('majVue',0)>=d.v||view||nav||!street.hidden)return;store.set('majVue',d.v);cur=null;
  open('maj','Nouvelle version '+d.n,'',el('p',{},d.quoi),el('p',{className:'note'},'Installez-la par-dessus celle-ci, sans la désinstaller : vos données restent.'),el('div',{className:'acts'},lienApk('Télécharger'),bou('Plus tard',()=>close())))}
 /* dans Réglages */
-function blocApk(){const w=el('div');if(PLAY)w.append(el('p',{className:'note'},'Application Android, mise à jour par le Play Store.'));else if(APPLI){const p=el('p',{className:'note'},'Application Android.');w.append(p);derniere().then(d=>{if(d.v>APKV){p.textContent=`La version ${d.n} est disponible. Installez-la par-dessus, sans désinstaller.`;w.append(el('div',{className:'acts'},lienApk('Télécharger la version '+d.n)))}else p.textContent=`Application Android ${d.n}, à jour.`}).catch(()=>{})}
+function blocApk(){const w=el('div');if(IOS)w.append(el('p',{className:'note'},'Application iPhone, mise à jour par l\'App Store.'));else if(PLAY)w.append(el('p',{className:'note'},'Application Android, mise à jour par le Play Store.'));else if(APPLI){const p=el('p',{className:'note'},'Application Android.');w.append(p);derniere().then(d=>{if(d.v>APKV){p.textContent=`La version ${d.n} est disponible. Installez-la par-dessus, sans désinstaller.`;w.append(el('div',{className:'acts'},lienApk('Télécharger la version '+d.n)))}else p.textContent=`Application Android ${d.n}, à jour.`}).catch(()=>{})}
  else if(/Android/.test(navigator.userAgent))w.append(el('div',{className:'acts'},el('a',{className:'btn',href:SITE+'application.html'},'Application Android')),el('p',{className:'note'},'Elle ajoute le guidage à la voix écran éteint.'));return w}
 
 /* ---------- Widgets de l'application Android ---------- */
@@ -1572,14 +1577,14 @@ const sortie=store.get('sortie',null),geoReprend=()=>geoOuvre(!!sortie&&Date.now
 const OSM='https://www.openstreetmap.org',OAPI='https://api.openstreetmap.org/api/0.6/',OID='dZ_8AnA6XWGHAVRI2dV1wOU9fK8vM-vK0XXRniqcX38',ODR='read_prefs write_api write_notes';
 let osmJ=store.get('osmJ',null);
 const alea=n=>b64U(crypto.getRandomValues(new Uint8Array(n)));
-async function osmConnecte(ctx=null){const v=alea(48),state=(APPLI?'a':'w')+alea(18);if(!garde('osmP',{v,state,ctx,t:Date.now()}))return;const ch=b64U(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
+async function osmConnecte(ctx=null){const v=alea(48),state=(APPLI?IOS?'i':'a':'w')+alea(18);if(!garde('osmP',{v,state,ctx,t:Date.now()}))return;const ch=b64U(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
  location.href=OSM+'/oauth2/authorize?'+new URLSearchParams({response_type:'code',client_id:OID,redirect_uri:SITE,scope:ODR,state,code_challenge:ch,code_challenge_method:'S256'})}
 const oublie=k=>{try{localStorage.removeItem('carte.'+k)}catch{}};
 function osmSort(){osmJ=null;oublie('osmJ')}
 const erreur=(t,m,...b)=>{cur=null;open('info',t,'',el('p',{},m),b.length?el('div',{className:'acts'},...b):null)};
 /* retour de la page d'autorisation, dans le navigateur ou dans l'application */
 function osmRetour(s){const P=new URLSearchParams(s),code=P.get('code'),er=P.get('error'),st=P.get('state');if(!st||!code&&!er)return false;history.replaceState(null,'',location.pathname+location.hash);const p=store.get('osmP',null);
- if(!p||p.state!==st){if(!APPLI&&st[0]==='a'){const b=el('a',{className:'btn go',href:`${INTENT}?${new URLSearchParams(code?{code,state:st}:{error:er,state:st})}#Intent;scheme=https;package=org.tousco.lacarte;end`},'Revenir dans l\'application');erreur('Connexion presque terminée','Touchez ce bouton pour finir dans l\'application La Carte.',b)}else erreur('Connexion interrompue','Cette demande de connexion a expiré. Recommencez.',bou('Se connecter',()=>osmConnecte(),'btn go'));return true}
+ if(!p||p.state!==st){if(!APPLI&&st[0]==='i'){const u='lacarte://carte?'+new URLSearchParams(code?{code,state:st}:{error:er,state:st});erreur('Connexion presque terminée','Touchez ce bouton pour finir dans l\'application La Carte.',el('a',{className:'btn go',href:u},'Revenir dans l\'application'));location.href=u}else if(!APPLI&&st[0]==='a'){const b=el('a',{className:'btn go',href:`${INTENT}?${new URLSearchParams(code?{code,state:st}:{error:er,state:st})}#Intent;scheme=https;package=org.tousco.lacarte;end`},'Revenir dans l\'application');erreur('Connexion presque terminée','Touchez ce bouton pour finir dans l\'application La Carte.',b)}else erreur('Connexion interrompue','Cette demande de connexion a expiré. Recommencez.',bou('Se connecter',()=>osmConnecte(),'btn go'));return true}
  oublie('osmP');if(er){erreur('Connexion annulée','La Carte n\'a pas été autorisée. Rien n\'a été modifié.',bou('Réessayer',()=>osmConnecte(p.ctx)));return true}
  cur=null;open('osm','Connexion à OpenStreetMap','Un instant…');(async()=>{try{const r=await fetch(OSM+'/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',code,client_id:OID,redirect_uri:SITE,code_verifier:p.v}),signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('jeton '+r.status);const j=await r.json();if(!j.access_token)throw Error('jeton');osmJ={tk:j.access_token,nom:''};const u=await(await osmF('user/details.json')).json();osmJ.nom=String(u.user?.display_name||'');osmJ.id=u.user?.id;garde('osmJ',osmJ);
    if(p.ctx)return reprend(p.ctx);open('info','Connecté à OpenStreetMap',osmJ.nom,el('p',{},'Touchez un lieu pour le corriger, ou restez appuyé sur la carte pour en ajouter un.'))}catch(e){console.warn(e);if(!osmJ?.nom)osmSort();erreur('Connexion impossible','OpenStreetMap n\'a pas confirmé la connexion.',bou('Réessayer',()=>osmConnecte(p.ctx),'btn go'))}})();return true}

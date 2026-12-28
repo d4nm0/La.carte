@@ -1,0 +1,61 @@
+name: LaCarte
+options:
+  bundleIdPrefix: org.tousco
+  deploymentTarget: { iOS: "16.4" }
+  developmentLanguage: fr
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.9"
+    CURRENT_PROJECT_VERSION: "9"
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: "NO"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  LaCarte:
+    type: application
+    platform: iOS
+    sources: [Appli, Commun]
+    dependencies: [{ target: LaCarteWidgets }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: org.tousco.lacarte, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon } }
+    entitlements: { path: Appli/LaCarte.entitlements, properties: { com.apple.security.application-groups: [group.org.tousco.lacarte] } }
+    info:
+      path: Appli/Info.plist
+      properties:
+        CFBundleDisplayName: La Carte
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes: [{ CFBundleURLName: org.tousco.lacarte, CFBundleURLSchemes: [lacarte] }]
+        UILaunchScreen: { UIColorName: Fond }
+        UIBackgroundModes: [location, audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSLocationWhenInUseUsageDescription: Pour vous situer sur la carte, chercher autour de vous et vous guider. Votre position n'est jamais enregistrée ailleurs que sur ce téléphone.
+        NSLocationTemporaryUsageDescriptionDictionary: { guidage: Le guidage a besoin de la position exacte pour annoncer les virages au bon moment. }
+        NSCameraUsageDescription: Pour joindre une photo que vous prenez vous-même.
+        NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
+        # sans cette liste, iOS refuse le mode hors réseau de la page
+        WKAppBoundDomains: [carte.tousco.org]
+  LaCarteWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets, Commun]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: org.tousco.lacarte.widgets } }
+    entitlements: { path: Widgets/Widgets.entitlements, properties: { com.apple.security.application-groups: [group.org.tousco.lacarte] } }
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: La Carte
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  Essais:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Essais]
+    dependencies: [{ target: LaCarte }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: org.tousco.lacarte.essais, GENERATE_INFOPLIST_FILE: "YES" } }
+schemes:
+  LaCarte:
+    build: { targets: { LaCarte: all, Essais: [test] } }
+    test: { targets: [Essais], language: fr, region: FR }

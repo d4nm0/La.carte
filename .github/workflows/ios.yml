@@ -1,0 +1,41 @@
+name: Application iPhone
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version && brew install xcodegen && xcodegen
+      - name: iPhone simulé
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          echo "ID=$ID" >> $GITHUB_ENV
+          xcrun simctl list devices available | grep $ID
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
+      - name: Compilation
+        run: xcodebuild build-for-testing -project LaCarte.xcodeproj -scheme LaCarte -destination "id=$ID" -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*swift|BUILD|\.swift:.*warning" | sort -u | head -60; exit ${PIPESTATUS[0]}
+      - name: Essais
+        run: |
+          xcrun simctl install $ID build/Build/Products/Debug-iphonesimulator/LaCarte.app
+          xcrun simctl privacy $ID grant location org.tousco.lacarte
+          xcrun simctl location $ID set 47.9977,2.7327
+          xcodebuild test-without-building -project LaCarte.xcodeproj -scheme LaCarte -destination "id=$ID" -derivedDataPath build -parallel-testing-enabled NO -resultBundlePath essais.xcresult 2>&1 | tee test.log | grep -E "BANC|error:|Test Case.*(passed|failed)|Executed|crash" ; exit ${PIPESTATUS[0]}
+      - name: Guidage hors de l'application
+        if: always()
+        run: xcrun simctl privacy $ID grant location org.tousco.lacarte; ./Essais/arriere-plan.sh
+      - name: Images
+        if: always()
+        run: xcrun xcresulttool export attachments --path essais.xcresult --output-path captures/essais || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures-iphone, path: ios/captures, if-no-files-found: ignore }
