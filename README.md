@@ -28,6 +28,10 @@ Depuis une fiche (« Corriger ce lieu ») ou un appui long (« Ajouter un lieu i
 
 Circulation en direct, uniquement avec des données publiques : vitesses des routes nationales (Bison Futé, relayées par OpenEventDatabase), Île-de-France (Sytadin), autoroutes à péage (relevé Bison Futé), rues de Rennes, Nantes, Bordeaux, Strasbourg et Grenoble. Le temps perdu est une estimation. Un incident relevé il y a plus de 90 minutes n'est plus affiché.
 
+Bases publiques ajoutées aux fiches et à la carte (`outils/complements.py`, branche `complements`, copie quotidienne) : accessibilité (Acceslibre), défibrillateurs (Géo'DAE, sans les contacts), covoiturage (BNLC). Vélos en libre-service en direct par Transitous ; places libres lues chez l'exploitant quand il l'autorise.
+
+Commerces à vérifier (Réglages, OpenStreetMap) : les commerces ouverts du registre des entreprises (API Recherche d'entreprises) sont comparés à la copie d'OpenStreetMap, par commune ou intercommunalité. C'est une liste de contrôle pour le terrain, pas une source d'import : rien n'est ajouté sans vérification sur place. Les indépendants sans enseigne ne sont pas montrés.
+
 Hors réseau (`sw.js` et « Cartes hors réseau » dans `index.html`) : l'utilisateur télécharge un disque de 10, 20 ou 30 km (fond de carte, lieux, bornes, communes), dans la limite fixée par OpenFreeMap (3 000 tuiles, 50 Mo, 4 demandes à la fois). Le fond le long du trajet est gardé au départ d'un guidage. Le calcul de trajet demande du réseau.
 
 Secours en cas de panne : Valhalla (FOSSGIS), puis OSRM (FOSSGIS), puis IGN pour les trajets ; OpenFreeMap, puis plan de l'IGN pour le fond de carte. Les transports (Transitous) n'ont pas de remplaçant libre national.
