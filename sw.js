@@ -1,5 +1,5 @@
 // Fonctionnement hors réseau : garde l'application et les tuiles déjà vues, sans rien télécharger d'avance.
-const APP='carte-app-43',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5,PANO=36e5; // traces Panoramax : une heure, comme le demande leur serveur
+const APP='carte-app-44',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5,PANO=36e5; // traces Panoramax : une heure, comme le demande leur serveur
 const vie=u=>/api\.panoramax\.xyz\/api\/map/.test(u)?PANO:VIE;
 const LIBS=['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css','https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js','https://cdn.jsdelivr.net/npm/opening_hours@3.16.0/build/opening_hours.js'];
 const LOCAL=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png','logo.svg','qr.js'];
@@ -19,9 +19,12 @@ let n=0;
 async function tuile(req){const c=await caches.open(TUILES),k=cle(req.url),m=await c.match(k)||await zone(k),v=version(req.url);if(m&&(v?m.headers.get('x-v')===v:Date.now()-(+m.headers.get('x-t')||0)<vie(req.url)))return m;
  const lit=async()=>{const r=await fetch(req);if(r.status===200){const b=await r.clone().blob();const h=new Headers({'content-type':r.headers.get('content-type')||'application/octet-stream','x-t':String(Date.now()),'x-v':v});c.put(k,new Response(b,{headers:h})).catch(()=>{});if(++n%200===0)menage(c)}return r};
  if(!m)return lit();const net=lit();net.catch(()=>{});try{const r=await delai(net,5000);return r.ok?r:m}catch{return m}}
+// données des champignons : leur nom change avec leur contenu, une copie suffit pour toujours
+async function champi(r){const c=await caches.open('champignons-1'),m=await c.match(r.url);if(m)return m;const x=await fetch(r);if(x.ok){const b=x.clone(),t=r.url.replace(/-\w+\.json$/,'-');for(const k of await c.keys())if(k.url.startsWith(t))await c.delete(k);await c.put(r.url,b)}return x}
 async function menage(c){const K=await c.keys();for(const k of K.slice(0,Math.max(0,K.length-MAX)))await c.delete(k)}
 self.addEventListener('fetch',e=>{const r=e.request,u=r.url;if(r.method!=='GET'||u.endsWith('/demenage-appli')||/\/(La-Carte\.apk|application\.json|\w+\.html)([?#]|$)/.test(u.replace(/index\.html/,'')))return;
  if(r.mode==='navigate'&&u.startsWith(self.registration.scope))return e.respondWith(reseauDabord(r,'./',4000));
+ if(u.startsWith(self.registration.scope+'champignons/'))return e.respondWith(champi(r));
  if(u.startsWith(self.registration.scope))return e.respondWith(reseauDabord(r,u.split('?')[0],4000));
  if(LIBS.includes(u))return e.respondWith(caches.match(u).then(m=>m||fetch(r)));
  if(DESCR.test(u))return e.respondWith(reseauDabord(r,u,4000));
