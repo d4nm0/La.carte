@@ -55,9 +55,10 @@ Le calcul se fait dans le téléphone : consommation selon la vitesse, le relief
 | Tâche | Rythme | Résultat |
 |---|---|---|
 | `lieux.yml` | chaque nuit | Copie des lieux d'OpenStreetMap pour la France métropolitaine, sur la branche `donnees` |
+| `canada.yml` | chaque lundi | Même copie pour le Canada (dix provinces et le Yukon), sur la branche `canada` |
 | `trafic.yml` | toutes les 10 minutes demandées, souvent moins en pratique | Travaux, routes coupées, bouchons et accidents (Bison Futé, autoroutes à péage, DiaLog), stations de mesure, sur la branche `trafic` |
 
-Ces deux branches ne gardent qu'un seul commit, remplacé à chaque fois : le dépôt ne grossit pas. Si une tâche échoue, la version précédente reste en place. Pour en lancer une à la main : **Actions**, choisir la tâche, **Run workflow**. Sans copie, l'application lit les lieux en direct sur Overpass.
+Ces branches ne gardent qu'un seul commit, remplacé à chaque fois : le dépôt ne grossit pas. Si une tâche échoue, la version précédente reste en place. Pour en lancer une à la main : **Actions**, choisir la tâche, **Run workflow**. Sans copie, l'application lit les lieux en direct sur Overpass.
 
 Si le dépôt est copié sous un autre nom, adapter l'adresse `DON` dans `index.html`.
 
