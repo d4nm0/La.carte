@@ -1487,7 +1487,7 @@ function blocApk(){const w=el('div');if(PLAY)w.append(el('p',{className:'note'},
  else if(/Android/.test(navigator.userAgent))w.append(el('div',{className:'acts'},el('a',{className:'btn',href:SITE+'application.html'},'Application Android')),el('p',{className:'note'},'Elle ajoute le guidage à la voix écran éteint.'));return w}
 
 /* ---------- Widgets de l'application Android ---------- */
-const WID=!!APPLI&&APKV>=8&&!VOIT;let wT=0,wDit='',wOccupe=false;
+const WID=!!APPLI&&APKV>=8&&!VOIT;let wT=0,wDit='',wOccupe=false,wRate=0;
 /* l'application reçoit Maison, Travail et le carburant choisi, pour ses widgets ; rien ne part ailleurs */
 function wMaj(){if(!WID)return;clearTimeout(wT);wT=setTimeout(wEnvoie,1200)}
 async function wEnvoie(){const f=k=>fixe[k]?{n:fixe[k].n,lat:fixe[k].ll[1],lon:fixe[k].ll[0]}:null,m=f('maison'),cle=m?m.lat.toFixed(3)+','+m.lon.toFixed(3):'',env=()=>{const N=store.get('stN',null),o={maison:m,travail:f('travail'),fuel:opt.fuel,fuelN:FUELS[opt.fuel],noms:N&&N.k===cle?N.L:[]},s=JSON.stringify(o);if(s!==wDit){wDit=s;dire('widget',o)}};env();
@@ -1495,7 +1495,7 @@ async function wEnvoie(){const f=k=>fixe[k]?{n:fixe[k].n,lat:fixe[k].ll[1],lon:f
  const N=store.get('stN',null);if(!m||wOccupe||N&&N.k===cle&&Date.now()-N.d<6048e5)return;wOccupe=true;
  try{const c=[m.lon,m.lat],R=16000,dy=R/111320,dx=dy/Math.cos(m.lat*Math.PI/180),L=[];for(let x=lon2x(c[0]-dx,9);x<=lon2x(c[0]+dx,9);x++)for(let y=lat2y(c[1]+dy,9);y<=lat2y(c[1]-dy,9);y++)L.push([x,y]);
   const E=(await enLot(L,4,([x,y])=>tuileC(9,x,y))).flat().filter(e=>e.tags.amenity==='fuel'&&(e.tags.name||e.tags.brand)&&dist(c,[e.lon,e.lat])<=R);
-  store.set('stN',{k:cle,d:Date.now(),L:E.slice(0,300).map(e=>[+e.lat.toFixed(5),+e.lon.toFixed(5),(e.tags.name||e.tags.brand).slice(0,40),(e.tags['ref:FR:prix-carburants']||'').split(';')[0].trim()])});env()}catch(e){console.warn('widget',e)}wOccupe=false}
+  store.set('stN',{k:cle,d:Date.now(),L:E.slice(0,300).map(e=>[+e.lat.toFixed(5),+e.lon.toFixed(5),(e.tags.name||e.tags.brand).slice(0,40),(e.tags['ref:FR:prix-carburants']||'').split(';')[0].trim()])});env();wRate=0}catch(e){console.warn('widget',e);if(++wRate<5){cpiP=null;setTimeout(wMaj,wRate*8000)}}wOccupe=false}
 if(WID)document.addEventListener('visibilitychange',()=>{if(!document.hidden)wMaj()});
 /* liens ouverts par les widgets : ?aller=maison, ?aller=48.00,2.73&nom=…, ?envie=boulangerie, ?ouvre=cherche */
 function lienWidget(P){const al=P.get('aller'),en=(P.get('envie')||'').slice(0,60),ou=P.get('ouvre');if(!al&&!en&&!ou)return false;history.replaceState(null,'',location.pathname+location.hash);
