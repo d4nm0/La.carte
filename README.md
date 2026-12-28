@@ -24,6 +24,10 @@ Le dossier `android/` contient l'application (Android 8 ou plus). Elle affiche c
 
 Depuis une fiche (« Corriger ce lieu ») ou un appui long (« Ajouter un lieu ici ») : modifier, déclarer fermé, ajouter, signaler. Connexion OAuth 2 avec PKCE, sans serveur ni secret ; l'identifiant client dans `index.html` est public. Chaque envoi part de la dernière version du lieu, cherche les doublons à 60 m pour un ajout, montre un résumé et demande confirmation.
 
+## Application iPhone
+
+`ios/` : projet Swift fabriqué par XcodeGen (`project.yml`), essayé sur iPhone simulé par `.github/workflows/ios.yml`. La page est celle du site ; l'appli prête la voix, la position, l'écran verrouillé et les widgets, et guide seule (`Secours.swift`) si iOS endort la page écran éteint. Pas encore publiée.
+
 ## Données personnelles
 
 Circulation en direct, uniquement avec des données publiques : vitesses des routes nationales (Bison Futé, relayées par OpenEventDatabase), Île-de-France (Sytadin), autoroutes à péage (relevé Bison Futé), rues de Rennes, Nantes, Bordeaux, Strasbourg et Grenoble. Le temps perdu est une estimation. Un incident relevé il y a plus de 90 minutes n'est plus affiché.
