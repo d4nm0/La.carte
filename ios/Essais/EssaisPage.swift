@@ -78,7 +78,10 @@ import XCTest
     }
 
     func test5Widgets() async throws {
-        let s = [Station(id: "1", prix: 1.612, nom: "Super U", ville: "Amilly", lat: 48, lon: 2.7, metres: 1270), Station(id: "2", prix: 1.629, nom: "Carrefour", ville: "Montargis", lat: 48, lon: 2.7, metres: 850), Station(id: "3", prix: 1.699, nom: "TotalEnergies", ville: "Villemandeur", lat: 48, lon: 2.7, metres: 3400)]
+        let exemple = [Station(id: "1", prix: 1.612, nom: "Super U", ville: "Amilly", lat: 48, lon: 2.7, metres: 1270), Station(id: "2", prix: 1.629, nom: "Carrefour", ville: "Montargis", lat: 48, lon: 2.7, metres: 850), Station(id: "3", prix: 1.699, nom: "TotalEnergies", ville: "Villemandeur", lat: 48, lon: 2.7, metres: 3400)]
+        // de vrais prix du jour pour l'image de la fiche ; l'exemple sert si le service ne répond pas
+        let vrais = (try? await Prix.lit(Reglages(#"{"maison":{"lat":47.9977,"lon":2.7327},"fuel":"gazole"}"#))) ?? []
+        let s = vrais.count > 2 ? vrais : exemple; print("BANC widgets", vrais.count > 2 ? "vrais prix" : "exemple")
         func pose(_ n: String, _ w: Double, _ h: Double, _ v: some View) { let r = ImageRenderer(content: v.padding(16).frame(width: w, height: h).background(Color.fondWidget)); r.scale = 2; if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = n; a.lifetime = .keepAlways; add(a) } else { XCTFail(n) } }
         pose("widget-recherche", 338, 158, VueRecherche()); pose("widget-petit", 158, 158, VueRecherche(petit: true))
         pose("widget-carburant", 338, 158, VueCarburant(e: .init(date: Date(), stations: s), lignes: 2))
