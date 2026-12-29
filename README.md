@@ -93,3 +93,7 @@ La licence MIT couvre le code. Les données gardent leurs propres licences.
 ## Sources
 
 OpenStreetMap (ODbL), OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Géoplateforme (BD Forêt, BD TOPO, photographies, itinéraires, adresses), API Géo (communes), INPN, SoilGrids (ISRIC, CC BY 4.0), prix-carburants.gouv.fr, IRVE via ODRÉ, Transitous, FOSSGIS, Open-Meteo (CC BY 4.0), GBIF, Météo-France, INRAE, Global Forest Change, extraits OpenStreetMap France, Bison Futé, DiaLog, avis Mangrove (CC BY 4.0), contrôles d'hygiène Alim'confiance (Licence Ouverte), icônes Maki (CC0).
+
+## Types de lieux
+
+Les types de commerces, artisans, bureaux et soins viennent du catalogue de l'éditeur d'OpenStreetMap, [id-tagging-schema](https://github.com/openstreetmap/id-tagging-schema) (licence ISC, © ses contributeurs), avec des noms français raccourcis (`outils/types.py`).
