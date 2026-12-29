@@ -644,6 +644,8 @@ shop=wholesale|commerce|Commerce de gros|warehouse|commerce de gros lot entrepô
 shop=wigs|commerce|Perruques|shop|perruque postiche extensions de cheveux magasin perruques
 shop=window_blind|commerce|Stores et volets|shop|store rideau volet magasin de vente stores
 shop=wine|commerce|Caviste|alcohol-shop|caviste vin
+amenity=language_school|service|École de langues|school|anglais langue cours
+club=sport|loisir|Club de sport|pitch|association sportive
 healthcare=nurse|sante|Infirmier, cabinet infirmier|doctor|infirmiere soins
 craft=builder|commerce|Maçon, entreprise du bâtiment|hardware|macon maconnerie gros oeuvre construction renovation`.split('\n').map(l=>l.split('|')),TYS=`amenity=studio|studio=audio|service|Studio d'enregistrement|commercial|mixage enregistrement audio studio d'enregistrement
 amenity=studio|studio=radio|service|Station de radio|commercial|studio de radio fm d'enregistrement am po go studios station
@@ -665,13 +667,13 @@ shop=clothes|clothes=workwear|commerce|Vêtements de travail|shop|magasin vêtem
 shop=hairdresser|hairdresser=barber|commerce|Barbier|shop|barbe coiffeur barbier`.split('\n').map(l=>l.split('|')),TYM={},TYT={};
 
 const TYN=new Set([...TYC.map(x=>x[0]),...TYS.map(x=>x[1])].filter(k=>!T[k]));for(const[k,g,n,i,m]of TYC){T[k]??=[g,n,i];TYT[k]=m}for(const[k,p,g,n,i]of TYS){T[p]??=[g,n,i];(TYM[k]??=[]).push(p.split('='))}T['shop=deli'][1]='Épicerie fine';
-const KEYS=['amenity','railway','highway','tourism','historic','leisure','natural','emergency','shop','healthcare','craft','office'],nomme=t=>t.name||t.brand||t.operator;
+const KEYS=['amenity','railway','highway','tourism','historic','leisure','natural','emergency','shop','healthcare','craft','office','club'],nomme=t=>t.name||t.brand||t.operator;
 function classify(t){
  if(/^(private|no)$/.test(t.access||'')&&!t.shop&&t.amenity!=='school')return;
  if(t.amenity==='social_facility'&&/^(ambulatory_care|home_help|home_care)/.test(t.social_facility||''))return T['social_facility=ambulatory_care'];if(t.shop==='beauty'&&/(^|;) ?spa/.test(t.beauty||''))return T['beauty=spa'];
- for(const k of KEYS){const v=(t[k]||'').split(';')[0];if(v&&T[k+'='+v]){if(k==='tourism'&&v==='information'&&!t.name||(k==='office'||k==='craft')&&!nomme(t))return;for(const[a,b]of TYM[k+'='+v]||[])if((t[a]||'').split(';').includes(b))return T[a+'='+b];return T[k+'='+v]}}
+ for(const k of KEYS){const v=(t[k]||'').split(';')[0];if(v&&T[k+'='+v]){if(k==='tourism'&&v==='information'&&!t.name||(k==='office'||k==='craft'||k==='club')&&!nomme(t))return;for(const[a,b]of TYM[k+'='+v]||[])if((t[a]||'').split(';').includes(b))return T[a+'='+b];return T[k+'='+v]}}
  if(t.shop&&!/^(no|vacant)$/.test(t.shop))return['commerce','Commerce','shop'];
- if(t.healthcare)return T['service_h=x'];if(t.craft&&nomme(t)&&t.craft!=='no')return['commerce','Artisan','hardware'];if(t.office&&nomme(t)&&!/^(no|vacant)$/.test(t.office))return['service','Bureau','commercial'];
+ if(t.healthcare)return T['service_h=x'];if(t.club&&nomme(t)&&t.club!=='no')return['loisir','Club','building'];if(t.craft&&nomme(t)&&t.craft!=='no')return['commerce','Artisan','hardware'];if(t.office&&nomme(t)&&!/^(no|vacant)$/.test(t.office))return['service','Bureau','commercial'];
  if(t.historic&&t.name)return['voir','Lieu historique','historic'];
 }
 const vals=k=>Object.keys(T).filter(x=>x.startsWith(k+'=')).map(x=>x.slice(k.length+1)).join('|');
@@ -787,7 +789,7 @@ const pois=new Map(),got={14:new Set(),10:new Set()};
 const lon2x=(l,z)=>Math.floor((l+180)/360*2**z),lat2y=(l,z)=>{const r=l*Math.PI/180;return Math.floor((1-Math.asinh(Math.tan(r))/Math.PI)/2*2**z)};
 const x2lon=(x,z)=>x/2**z*360-180,y2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
 const FARQ='nwr[amenity~"^(fuel|charging_station|bus_station)$"];nwr[railway~"^(station|halt)$"];';
-const ALLQ=()=>['amenity','tourism','leisure','natural','railway'].map(k=>`nwr[${k}~"^(${vals(k)})$"];`).join('')+'nwr[shop];nwr[historic];nwr[healthcare];nwr[office][name];nwr[craft][name];node[highway=bus_stop];node[emergency=defibrillator];';
+const ALLQ=()=>['amenity','tourism','leisure','natural','railway'].map(k=>`nwr[${k}~"^(${vals(k)})$"];`).join('')+'nwr[shop];nwr[historic];nwr[healthcare];nwr[office][name];nwr[craft][name];nwr[club][name];node[highway=bus_stop];node[emergency=defibrillator];';
 let busy=false,span=3,failed=false;
 function nextRect(z){
  const b=map.getBounds(),x0=lon2x(b.getWest(),z),x1=lon2x(b.getEast(),z),y0=lat2y(b.getNorth(),z),y1=lat2y(b.getSouth(),z),c=map.getCenter(),cx=lon2x(c.lng,z),cy=lat2y(c.lat,z);
@@ -1208,7 +1210,7 @@ const ficheReg=e=>{showPoint(e.ll,e.n,e.s);center(e.ll,17)};
 function showRech(){const r=rech,B=(t,f)=>{const b=el('button',{className:'btn',type:'button'},t);b.onclick=f;return b};
  const moi=B('Autour de moi',()=>{moi.textContent='Position…';navigator.geolocation?.getCurrentPosition(p=>chercher({...r,ville:'',lieu:'',ref:[p.coords.longitude,p.coords.latitude]}),()=>{moi.textContent='Position indisponible'},{timeout:10000,maximumAge:60000})}),ici=B('Dans cette zone',()=>chercher({...r,ville:'',lieu:'',ref:vue().toArray()}));
  const U=el('ul',{className:'rows'},...r.L.map(([d,p])=>{const i=el('i',{className:'dot'},icon(p.ic));i.style.background=GROUPS[p.g][1];const o=window.opening_hours?ouvert(p):undefined,v=p.fx&&prix(p),x=[v?`${FUELS[opt.fuel]} ${eur(v)}`:'',o===true?'Ouvert':o===false?'Fermé':'',p.n?p.label:''].filter(Boolean).join(', ');const b=el('button',{type:'button'},i,el('span',{},p.n||p.label,x?el('small',{},x):null),el('em',{},km(d)));b.onclick=()=>{showPoi(p);center(p.ll,16)};return el('li',{},b)}));
- cur=null;open('rech',r.titre,r.reg?.length?`Autour ${r.lieu?deV(r.lieu):'du point recherché'}`:r.L.length?`${r.L.length} résultat${r.L.length>1?'s':''} autour ${r.lieu?deV(r.lieu):'du point recherché'}`:'',r.etat?el('p',{role:'status'},r.etat):null,el('div',{className:'acts'},moi,ici,r.ko?B('Réessayer',()=>chercher({...r,ville:''})):null),U,...(r.reg?.length?[el('ul',{className:'rows'},...r.reg.map(e=>{const b=el('button',{type:'button'},el('span',{},e.n,el('small',{},e.s)),el('em',{},km(e.d)));b.onclick=()=>ficheReg(e);return el('li',{},b)})),el('p',{className:'note'},'Trouvé au registre officiel des entreprises, pas encore dans OpenStreetMap. L\'adresse peut être ancienne : vérifiez avant de vous déplacer.')]:[]),...(!r.L.length&&!r.reg?.length&&!/…$/.test(r.etat)&&r.ail?.length?[el('h3',{},'Ailleurs'),el('ul',{className:'rows'},...r.ail.map(h=>{const b=el('button',{type:'button'},el('span',{},h.n,el('small',{},h.s)));b.onclick=()=>h.go();return el('li',{},b)}))]:[]))}
+ cur=null;open('rech',r.titre,r.reg?.length?`Autour ${r.lieu?deV(r.lieu):'du point recherché'}`:r.L.length?`${r.L.length} résultat${r.L.length>1?'s':''} autour ${r.lieu?deV(r.lieu):'du point recherché'}`:'',r.etat?el('p',{role:'status'},r.etat):null,el('div',{className:'acts'},moi,ici,r.ko?B('Réessayer',()=>chercher({...r,ville:''})):null),U,...(r.reg?.length?[el('ul',{className:'rows'},...r.reg.map(e=>{const b=el('button',{type:'button'},el('span',{},e.n,el('small',{},e.s)),el('em',{},km(e.d)));b.onclick=()=>ficheReg(e);return el('li',{},b)})),el('p',{className:'note'},'Trouvé au registre officiel des entreprises, pas parmi les lieux affichés par La Carte. L\'adresse peut être ancienne : vérifiez avant de vous déplacer.')]:[]),...(!r.L.length&&!r.reg?.length&&!/…$/.test(r.etat)&&r.ail?.length?[el('h3',{},'Ailleurs'),el('ul',{className:'rows'},...r.ail.map(h=>{const b=el('button',{type:'button'},el('span',{},h.n,el('small',{},h.s)));b.onclick=()=>h.go();return el('li',{},b)}))]:[]))}
 
 /* ---------- Avis : base ouverte Mangrove (CC BY 4.0) et lien vers Google ---------- */
 const MG='https://api.mangrove.reviews',AVIS=['commerce','resto','dodo','loisir','voir','fuel'];
@@ -2004,7 +2006,7 @@ function telInt(s){s=net(s);const n=s.replace(/[\s.\-()/]/g,'').replace(/^00/,'+
 const siteInt=s=>{s=net(s);if(!s)return'';if(!/^https?:\/\//i.test(s))s='https://'+s;try{const u=new URL(s);return/\.[a-z]{2,}$/i.test(u.hostname)?s:null}catch{return null}};
 
 /* ---------- Formulaires ---------- */
-const FERMABLE=['shop','amenity','tourism','leisure','office','craft','healthcare'],champ1=(t,...k)=>k.find(x=>t[x])||k[0];
+const FERMABLE=['shop','amenity','tourism','leisure','office','craft','healthcare','club'],champ1=(t,...k)=>k.find(x=>t[x])||k[0];
 function osmCompte(ctx,quoi){erreur(quoi,'Les corrections vont dans OpenStreetMap, la carte libre que La Carte utilise. Il faut un compte gratuit : vos changements sont publics, sous votre pseudo.',bou('Se connecter à OpenStreetMap',()=>osmConnecte(ctx),'btn go'),bou('Retour',()=>{const p=ctx.i&&pois.get(ctx.t[0]+ctx.i);ctx.a==='gi'?listeG():p?showPoi(p):close()}));sheet.append(el('p',{className:'note'},'Votre mot de passe est demandé par openstreetmap.org, jamais par La Carte.'))}
 const km1=d=>d<1000?Math.max(1,Math.round(d))+' m':km(d);
 /* menu « Corriger ce lieu » */
@@ -2045,7 +2047,7 @@ function noter(c){if(!osmJ)return osmCompte(c,'Signaler un problème');const x=e
 let pose=null;function poseFin(){pose?.remove();pose=null;if(GI)GI.cree=null}
 /* abandon d'un ajout : retour à l'import Google s'il en vient */
 const finAjout=()=>{const g=GI?.cree;poseFin();g?listeG():close()};
-const AJ=()=>Object.entries(T).filter(([k])=>/^(shop|amenity|tourism|leisure|emergency|craft|office|healthcare)=/.test(k)&&k!=='office=personal_service'&&!/=(yes|\*)$/.test(k)&&!/^(leisure=(nature_reserve|park|garden)|amenity=(university|parking_space))/.test(k));
+const AJ=()=>Object.entries(T).filter(([k])=>/^(shop|amenity|tourism|leisure|emergency|craft|office|healthcare|club)=/.test(k)&&k!=='office=personal_service'&&!/=(yes|\*)$/.test(k)&&!/^(leisure=(nature_reserve|park|garden)|amenity=(university|parking_space))/.test(k));
 /* types à étiquette de précision : nom proposé, étiquettes, autres mots qui y mènent */
 const AJP=[['office=personal_service','Aide à domicile : ménage, jardin, garde d\'enfants',{},'services a la personne aide menagere bricolage'],['amenity=social_facility','Aide à domicile : personnes âgées ou handicapées',{social_facility:'ambulatory_care'},'soins a domicile services a la personne auxiliaire de vie ssiad saad admr'],['shop=beauty','Centre de bien-être, spa',{beauty:'spa'},'bien etre relaxation detente hammam'],...TYS.map(([k,p,,n,,m])=>[k,n,Object.fromEntries([p.split('=')]),norm(m)])];
 /* mots courants qui ne sont pas des types d'OpenStreetMap : cuisine, et types à proposer */

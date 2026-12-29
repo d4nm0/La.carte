@@ -21,14 +21,14 @@ for k in('amenity','tourism','leisure','natural','railway'):
         for l in m[1].split('\n'):VAL[k].add(l.split('|')[0].strip())
 for k,v in re.findall(r'^(?:.*`)?(amenity|leisure)=([\w-]+)\|',SRC,re.M):VAL[k].add(v)
 assert len(VAL['amenity'])>40 and 'fuel' in VAL['amenity'] and 'station' in VAL['railway'],VAL
-CLES=('amenity','tourism','leisure','natural','railway','shop','historic','healthcare','highway','emergency','traffic_calming','hazard','office','craft')
+CLES=('amenity','tourism','leisure','natural','railway','shop','historic','healthcare','highway','emergency','traffic_calming','hazard','office','craft','club')
 # étiquettes utiles aux fiches ; le reste est laissé de côté
-GARDE=re.compile(r'^(name|brand|operator|network|ref|ref:FR:prix-carburants|access|opening_hours|phone|contact:(phone|mobile|website|housenumber|street|postcode|city)|website|url|cuisine|wheelchair|fee|capacity|description|addr:(housenumber|street|postcode|city)|socket:.*|charging_station:output|amenity|tourism|leisure|natural|railway|shop|historic|healthcare|highway|emergency|office|craft|beauty|social_facility|studio|clothes|hairdresser|healthcare:speciality)$')
+GARDE=re.compile(r'^(name|brand|operator|network|ref|ref:FR:prix-carburants|access|opening_hours|phone|contact:(phone|mobile|website|housenumber|street|postcode|city)|website|url|cuisine|wheelchair|fee|capacity|description|addr:(housenumber|street|postcode|city)|socket:.*|charging_station:output|amenity|tourism|leisure|natural|railway|shop|historic|healthcare|highway|emergency|office|craft|club|beauty|social_facility|studio|clothes|hairdresser|healthcare:speciality)$')
 def voulu(t):
     if t.get('access') in('private','no') and 'shop' not in t and t.get('amenity')!='school':return False
     for k in('amenity','tourism','leisure','natural','railway'):
         if (t.get(k) or '').split(';')[0] in VAL[k]:return True
-    return bool(t.get('shop') or t.get('healthcare') or ((t.get('office') or t.get('craft')) and t.get('office') not in('no','vacant') and t.get('craft')!='no' and (t.get('name') or t.get('brand') or t.get('operator'))) or (t.get('historic') and t.get('name')) or t.get('highway')=='bus_stop' or t.get('emergency')=='defibrillator')
+    return bool(t.get('shop') or t.get('healthcare') or ((t.get('office') or t.get('craft') or t.get('club')) and t.get('club')!='no' and t.get('office') not in('no','vacant') and t.get('craft')!='no' and (t.get('name') or t.get('brand') or t.get('operator'))) or (t.get('historic') and t.get('name')) or t.get('highway')=='bus_stop' or t.get('emergency')=='defibrillator')
 # ce qui compte au volant : r ralentisseur, c rétrécissement, p passage à niveau, d autre danger signalé
 DANGERS={'animal_crossing':'Passage d\'animaux','children':'Enfants','school_zone':'École','curve':'Virage dangereux','curves':'Virages dangereux','dangerous_curve':'Virage dangereux','falling_rocks':'Chutes de pierres','landslide':'Chutes de pierres','slippery':'Chaussée glissante','slippery_road':'Chaussée glissante','ice':'Verglas fréquent','flooding':'Route inondable','side_winds':'Vent latéral','dangerous_junction':'Carrefour dangereux','low_flying_aircraft':'Avions à basse altitude'}
 def danger(t):
