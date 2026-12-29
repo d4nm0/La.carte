@@ -1,0 +1,39 @@
+# Lieux changés dans OpenStreetMap depuis la dernière copie, publiés chaque heure sur la branche « recents » (un seul commit, remplacé à chaque fois)
+name: Changements récents
+on:
+  schedule:
+    - cron: '9 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: recents
+jobs:
+  recents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium numpy
+      - name: Copies actuelles
+        run: for b in donnees canada; do git clone -q --depth 1 -b $b "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/$b"; done
+      - uses: actions/cache@v4
+        with:
+          path: osc
+          key: osc-1-${{ github.run_id }}
+          restore-keys: osc-1-
+      - run: python outils/recents.py osc "$RUNNER_TEMP/recents" donnees="$RUNNER_TEMP/donnees" canada="$RUNNER_TEMP/canada"
+      - name: Publier
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/recents"
+          echo "Données © contributeurs OpenStreetMap, licence ODbL : https://www.openstreetmap.org/copyright." > LICENCE.txt
+          git init -q -b recents
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Changements jusqu'au $(date -u +%FT%H:%MZ)"
+          git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" recents

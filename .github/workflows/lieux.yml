@@ -17,7 +17,7 @@ jobs:
       - name: Garder les tâches actives (GitHub arrête les tâches planifiées d'un dépôt sans activité depuis 60 jours)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: for f in lieux bornes trafic complements enseignes canada; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/$f.yml/enable" || true; done
+        run: for f in lieux bornes trafic complements enseignes canada recents; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/$f.yml/enable" || true; done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -37,3 +37,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Lieux du $(date -I)"
           git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" donnees
+      - name: Relancer les changements récents sur cette copie neuve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run recents.yml -R "$GITHUB_REPOSITORY" || true

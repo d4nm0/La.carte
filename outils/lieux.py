@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Copie des lieux d'OpenStreetMap pour La.carte, découpée en tuiles web compressées.
-lieux.py SORTIE [region...]   télécharge chaque extrait régional d'OpenStreetMap France et le traite.
+lieux.py SORTIE [region...]   télécharge chaque extrait régional (Geofabrik, sinon OpenStreetMap France) et le traite.
+Les extraits d'OpenStreetMap France ont parfois plusieurs semaines : index.json note l'heure des données les plus anciennes (« osm »),
+et recents.py ajoute chaque heure ce qui a changé depuis.
 Sortie : 12/x-y.json.gz (tous les lieux), 9/x-y.json.gz (carburant, bornes, gares), index.json."""
 import collections,datetime as dt,gzip,json,math,os,re,sys,tempfile,time,urllib.request
 import osmium
 # EXTRAITS=north-america/canada : même copie pour un autre pays
-BASE='https://download.openstreetmap.fr/extracts/'+os.environ.get('EXTRAITS','europe/france')+'/{}-latest.osm.pbf'
+PAYS=os.environ.get('EXTRAITS','europe/france')
+SOURCES=[lambda r:f'https://download.geofabrik.de/{PAYS}/{r.replace("_","-")}-latest.osm.pbf',lambda r:f'https://download.openstreetmap.fr/extracts/{PAYS}/{r}-latest.osm.pbf']
+DATES={}
 REGIONS='alsace aquitaine auvergne basse_normandie bourgogne bretagne centre champagne_ardenne corse franche_comte haute_normandie ile_de_france languedoc_roussillon limousin lorraine midi_pyrenees nord_pas_de_calais pays_de_la_loire picardie poitou_charentes provence_alpes_cote_d_azur rhone_alpes'.split()
 # catégories connues de l'application (extraites de index.html)
 SRC=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'),encoding='utf-8').read()
@@ -82,14 +86,17 @@ def principal(sortie,regions):
                 fd,loc=tempfile.mkstemp(suffix='.osm.pbf');os.close(fd)
                 for essai in range(4):
                     try:
-                        q=urllib.request.Request(BASE.format(r),headers={'User-Agent':'La.carte/1.0 (https://github.com/d4nm0/La.carte)'})
+                        # les trois premiers essais chez Geofabrik, refait chaque jour ; le dernier chez OpenStreetMap France
+                        q=urllib.request.Request(SOURCES[essai>2](r),headers={'User-Agent':'La.carte/1.0 (https://github.com/d4nm0/La.carte)'})
                         with urllib.request.urlopen(q,timeout=120) as a,open(loc,'wb') as b:
                             while c:=a.read(1<<20):b.write(c)
+                        h=osmium.io.Reader(loc);DATES[r]=h.header().get('osmosis_replication_timestamp') or h.header().get('timestamp');h.close()
                         break
-                    except OSError:
+                    except (OSError,RuntimeError) as e:
+                        print(r,'essai',essai+1,':',e,flush=True)
                         if essai==3:raise
                         time.sleep(20)
-            t1=time.time();n=traite(loc,T,vus);print(f'{r} : {n} lieux, {t1-t0:.0f} s + {time.time()-t1:.0f} s',flush=True)
+            t1=time.time();n=traite(loc,T,vus);print(f'{r} : {n} lieux, données du {DATES.get(r)}, {t1-t0:.0f} s + {time.time()-t1:.0f} s',flush=True)
         except Exception as e:print(r,': ÉCHEC',type(e).__name__,e,flush=True);echec.append(r)
         finally:
             if loc!=r and loc and os.path.exists(loc):os.unlink(loc)
@@ -98,6 +105,7 @@ def principal(sortie,regions):
         os.makedirs(f'{sortie}/{z}',exist_ok=True)
         for (x,y),l in T[z].items():
             with open(f'{sortie}/{z}/{x}-{y}.json.gz','wb') as f:f.write(gzip.compress(json.dumps(l,ensure_ascii=False,separators=(',',':')).encode(),9,mtime=0))
-    json.dump({'fait':dt.date.today().isoformat(),'lieux':sum(i>0 for _,i in vus),'12':sorted(f'{x}-{y}' for x,y in T[12]),'9':sorted(f'{x}-{y}' for x,y in T[9]),'s':sorted(f'{x}-{y}' for x,y in T['s'])},open(f'{sortie}/index.json','w'),separators=(',',':'))
+    D=[d for d in DATES.values() if d]
+    json.dump({'fait':dt.date.today().isoformat(),'v':int(time.time()),'osm':min(D) if D else None,'lieux':sum(i>0 for _,i in vus),'12':sorted(f'{x}-{y}' for x,y in T[12]),'9':sorted(f'{x}-{y}' for x,y in T[9]),'s':sorted(f'{x}-{y}' for x,y in T['s'])},open(f'{sortie}/index.json','w'),separators=(',',':'))
     n=collections.Counter(e[0] for l in T['s'].values() for e in l);print(len(vus),'éléments au total, au volant :',dict(n))
 if __name__=='__main__':principal(sys.argv[1],sys.argv[2:] or REGIONS)

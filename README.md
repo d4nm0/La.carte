@@ -59,6 +59,7 @@ Le calcul se fait dans le téléphone : consommation selon la vitesse, le relief
 | Tâche | Rythme | Résultat |
 |---|---|---|
 | `lieux.yml` | chaque nuit | Copie des lieux d'OpenStreetMap pour la France métropolitaine, sur la branche `donnees` |
+| `recents.yml` | chaque heure | Lieux ajoutés, changés ou fermés dans OpenStreetMap depuis ces copies (France et Canada), sur la branche `recents` |
 | `canada.yml` | chaque lundi | Même copie pour le Canada (dix provinces et le Yukon), sur la branche `canada` |
 | `trafic.yml` | toutes les 10 minutes demandées, souvent moins en pratique | Travaux, routes coupées, bouchons et accidents (Bison Futé, autoroutes à péage, DiaLog), stations de mesure, sur la branche `trafic` |
 
