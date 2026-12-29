@@ -49,7 +49,7 @@ def principal(cache,sortie,bases):
     fin=int(E['sequenceNumber']);tf=dt.datetime.fromisoformat(E['timestamp'].replace('\\','').replace('Z','+00:00'));I={n:json.load(open(d+'/index.json')) for n,d in bases.items()}
     # vieille copie sans heure connue : on remonte de trois jours
     deb={n:dt.datetime.fromisoformat((j.get('osm') or j['fait']+'T00:00:00Z').replace('Z','+00:00'))-dt.timedelta(hours=1 if j.get('osm') else 72) for n,j in I.items()}
-    H={n:max(fin-24*30,fin-int((tf-d).total_seconds()//3600)) for n,d in deb.items()};S=range(min(H.values()),fin+1)
+    H={n:max(fin-24*8,fin-int((tf-d).total_seconds()//3600)) for n,d in deb.items()};S=range(min(H.values()),fin+1)
     with cf.ProcessPoolExecutor(4) as x:list(x.map(heure,[cache]*len(S),S))
     for f in glob.glob(cache+'/*.npz'):
         if int(os.path.basename(f).split('.')[0])<S[0]:os.unlink(f)
