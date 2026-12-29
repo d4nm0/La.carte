@@ -1,0 +1,16 @@
+name: Fiche App Store
+# Remplit le brouillon chez Apple. L'envoi en validation reste à faire à la main.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  fiche:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests
+      - env: { CLE: '${{ secrets.APPLE_CLE }}', CLE_ID: '${{ secrets.APPLE_CLE_ID }}', EMETTEUR: '${{ secrets.APPLE_EMETTEUR }}' }
+        run: python3 ios/cle.py
+      - run: python3 ios/Vitrine/remplit.py
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/cle.p8"
