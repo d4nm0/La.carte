@@ -33,11 +33,15 @@ def naf():
     return {l.split(' ')[0]:{l.split(' ')[1].split('=')[1],*l.split(' ')[2:]} for l in s.split('|')}
 def tuile(lo,la,z):return int((lo+180)/360*2**z),int((1-math.asinh(math.tan(math.radians(la)))/math.pi)/2*2**z)
 def manquants(z,NAF):
-    E=[];p=fin=1
-    while p<=fin:
-        j=js('https://recherche-entreprises.api.gouv.fr/search?'+urllib.parse.urlencode({**{k:v for k,v in z.items() if k!='nom'},'activite_principale':','.join(NAF),'etat_administratif':'A','per_page':25,'page':p,'minimal':'true','include':'matching_etablissements','limite_matching_etablissements':100}))
-        fin=min(400,j['total_pages']);p+=1;time.sleep(.2)
-        E+=[(r,m) for r in j['results'] for m in r['matching_etablissements'] or [] if m['etat_administratif']=='A' and m['activite_principale'] in NAF and re.match(r'-?\d',m['latitude'] or '')]
+    E=[];F=[list(NAF)]
+    # le registre ne donne jamais plus de 10 000 entreprises par demande : au-delà, les activités sont partagées en deux
+    while F:
+        A=F.pop();p=fin=1
+        while p<=fin:
+            j=js('https://recherche-entreprises.api.gouv.fr/search?'+urllib.parse.urlencode({**{k:v for k,v in z.items() if k!='nom'},'activite_principale':','.join(A),'etat_administratif':'A','per_page':25,'page':p,'minimal':'true','include':'matching_etablissements','limite_matching_etablissements':100}))
+            if p==1 and j['total_results']>=10000 and len(A)>1:F+=[A[:len(A)//2],A[len(A)//2:]];break
+            fin=min(400,j['total_pages']);p+=1;time.sleep(.2)
+            E+=[(r,m) for r in j['results'] for m in r['matching_etablissements'] or [] if m['etat_administratif']=='A' and m['activite_principale'] in NAF and re.match(r'-?\d',m['latitude'] or '')]
     X={w for _,m in E for w in re.split(r'[^a-z0-9]+',nn(m['libelle_commune']))};T={tuile(float(m['longitude'])+a,float(m['latitude'])+b,12) for _,m in E for a in(-.006,.006) for b in(-.004,.004)}
     G=collections.defaultdict(list);K=('shop','amenity','tourism','leisure','office','craft','healthcare');cl=lambda x,y:(math.floor(x/.006),math.floor(y/.004))
     for x,y in T:
