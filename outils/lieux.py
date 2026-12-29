@@ -78,6 +78,25 @@ def traite(f,T,vus):
             p=milieu(o)
             if p:pose('w',o.id,p,t)
     return n
+def date_de(f):
+    h=osmium.io.Reader(f);d=h.header().get('osmosis_replication_timestamp') or h.header().get('timestamp');h.close();return d or None
+def telecharge(r,loc):
+    """Geofabrik, refait chaque jour ; si le fichier manque ou a plus de 3 jours, celui d'OpenStreetMap France quand il est plus récent"""
+    date=None;erreur=None
+    for u in SOURCES:
+        f=loc+'.essai'
+        for essai in range(3):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u(r),headers={'User-Agent':'La.carte/1.0 (https://github.com/d4nm0/La.carte)'}),timeout=120) as a,open(f,'wb') as b:
+                    while c:=a.read(1<<20):b.write(c)
+                d=date_de(f) or '2000-01-01T00:00:00Z'
+                if date is None or d>date:os.replace(f,loc);date=d
+                break
+            except (OSError,RuntimeError) as e:erreur=e;print(r,'essai',essai+1,':',e,flush=True);time.sleep(20)
+        if os.path.exists(f):os.unlink(f)
+        if date and date>(dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=3)).isoformat():break
+    if date is None:raise erreur
+    return date
 def principal(sortie,regions):
     T={12:collections.defaultdict(list),9:collections.defaultdict(list),'s':collections.defaultdict(list)};vus=set();echec=[]
     for r in regions:
@@ -85,18 +104,7 @@ def principal(sortie,regions):
         try:
             if not loc:
                 fd,loc=tempfile.mkstemp(suffix='.osm.pbf');os.close(fd)
-                for essai in range(4):
-                    try:
-                        # les trois premiers essais chez Geofabrik, refait chaque jour ; le dernier chez OpenStreetMap France
-                        q=urllib.request.Request(SOURCES[essai>2](r),headers={'User-Agent':'La.carte/1.0 (https://github.com/d4nm0/La.carte)'})
-                        with urllib.request.urlopen(q,timeout=120) as a,open(loc,'wb') as b:
-                            while c:=a.read(1<<20):b.write(c)
-                        h=osmium.io.Reader(loc);DATES[r]=h.header().get('osmosis_replication_timestamp') or h.header().get('timestamp');h.close()
-                        break
-                    except (OSError,RuntimeError) as e:
-                        print(r,'essai',essai+1,':',e,flush=True)
-                        if essai==3:raise
-                        time.sleep(20)
+                DATES[r]=telecharge(r,loc)
             t1=time.time();n=traite(loc,T,vus);print(f'{r} : {n} lieux, données du {DATES.get(r)}, {t1-t0:.0f} s + {time.time()-t1:.0f} s',flush=True)
         except Exception as e:print(r,': ÉCHEC',type(e).__name__,e,flush=True);echec.append(r)
         finally:
