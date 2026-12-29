@@ -817,7 +817,7 @@ let rech=null,rN=0;const deV=v=>(/^[aeiouyhéèêîï]/i.test(v)?'d\'':'de ')+v;
 function finRech(){rN++;rech=null;map.getSource('rech').setData(empty)}
 const regex=s=>[...norm(s)].map(c=>({a:'[aàâä]',e:'[eéèêë]',i:'[iîï]',o:'[oôö]',u:'[uùûü]',c:'[cç]',' ':'.{0,3}'}[c]||(/[a-z0-9]/.test(c)?c:'.'))).join('');
 /* C : catégorie, ou nom libre. Élargit le rayon jusqu'à trouver assez de lieux */
-async function chercher({cat,nom,ouv,ville,ref}){
+async function chercher({cat,nom,ouv,ville,ref,loin}){
  const me=++rN;map.getSource('rech').setData(empty);const titre=cat?cat.n+(ouv?' : ouvert maintenant':''):'« '+nom+' »';rech={titre,cat,nom,ouv,L:[],etat:'Recherche en cours…',ref:ref||map.getCenter().toArray(),lieu:''};showRech();
  try{
   if(ville&&horsF(rech.ref)){const m=await monde(ville,rech.ref).catch(()=>[]);if(me!==rN)return;const f=m.find(x=>x.ville)||m[0];if(!f){rech.etat='Je ne trouve pas « '+ville+' ».';return showRech()}rech.ref=f.ll;rech.lieu=f.n}else if(ville){const j=await(await fetch('https://data.geopf.fr/geocodage/search?'+new URLSearchParams({q:ville,limit:1,type:'municipality'}),{signal:AbortSignal.timeout(12000)})).json(),f=j.features?.[0];if(me!==rN)return;if(!f){rech.etat='Je ne trouve pas la commune « '+ville+' ».';return showRech()}rech.ref=f.geometry.coordinates;rech.lieu=f.properties.label||f.properties.name}
@@ -825,7 +825,7 @@ async function chercher({cat,nom,ouv,ville,ref}){
   const c=rech.ref,at=`${c[1].toFixed(5)},${c[0].toFixed(5)}`,ok=p=>cat?cat.k.some(k=>{const[a,b]=k.split('=');return(p.t[a]||'').split(';').includes(b)})||(p.g===cat.g&&p.label===cat.n):new RegExp(regex(nom),'i').test([p.t.name,p.t.brand,p.t.operator].join(' '));
   const okT=cat?t=>cat.k.some(k=>{const[a,b]=k.split('=');return(t[a]||'').split(';').includes(b)}):t=>Math.min(ressemble(nom,t.name||''),ressemble(nom,t.brand||''))<9,note=p=>cat?0:Math.min(ressemble(nom,p.t.name||''),ressemble(nom,p.t.brand||''));
   let copie=true;const loinC=cat&&['fuel','charge'].includes(cat.g)||cat?.k[0]==='railway=station';
-  for(const R of cat?[1500,6000,20000]:[8000,20000]){let P;try{P=copie&&await autourCopie(c,R,okT,loinC?9:12);if(P&&cat?.g==='charge')try{P=await irveAutour(c,R)}catch(e){console.warn(e)}if(P&&PLUSK.includes(cat?.k[0]))try{P=await plusAutour(c,R,cat.k[0])}catch(e){console.warn(e)}}catch(e){console.warn(e);copie=false;break}if(me!==rN)return;
+  for(const R of cat?[1500,6000,20000]:loin?[8000,20000,45000]:[8000,20000]){let P;try{P=copie&&await autourCopie(c,R,okT,loinC?9:12);if(P&&cat?.g==='charge')try{P=await irveAutour(c,R)}catch(e){console.warn(e)}if(P&&PLUSK.includes(cat?.k[0]))try{P=await plusAutour(c,R,cat.k[0])}catch(e){console.warn(e)}}catch(e){console.warn(e);copie=false;break}if(me!==rN)return;
    let L=P.map(p=>[dist(c,p.ll),p]).filter(x=>!ouv||ouvert(x[1])===true);if(!cat){const m=L.reduce((a,x)=>Math.min(a,note(x[1])),9);L=L.filter(x=>note(x[1])<=m+.4)}L=L.sort((a,b)=>a[0]-b[0]).slice(0,40);rech.L=L;rech.R=R;if(L.length>=(cat?5:1))break;rech.etat='J\'élargis la recherche…';showRech()}
   if(!copie){
   for(const R of cat?[1500,6000,20000]:[4000,20000]){
@@ -1555,11 +1555,11 @@ geo.on('error',e=>{if(!geoAuto)return;geoNormal();if(e.code!==1)say(moiG?'GPS en
 const geoLache=()=>{if(geoAuto){geoAuto=false;geoDiscret=true}};map.on('movestart',e=>{if(e.originalEvent||view)geoLache()});$('q').addEventListener('focus',geoLache);
 /* en arrière-plan : GPS coupé au bout d'une minute pour la batterie. Au retour, on reprend comme on était : suivi, ou carte immobile */
 function geoNote(){geoSuivi=geo._watchState==='ACTIVE_LOCK'||geo._watchState==='ACTIVE_ERROR'?'suivi':geoOn()?'fond':'';store.set('sortie',{t:Date.now(),s:geoSuivi})}
-document.addEventListener('visibilitychange',()=>{clearTimeout(geoT);if(document.hidden){if(geoParti)return;geoParti=Date.now();geoNote();if(!nav)geoT=setTimeout(()=>{if(document.hidden&&!nav)geoStop(true)},60000);return}
+document.addEventListener('visibilitychange',()=>{/* voiture : l'écran change souvent de forme, on garde le GPS */if(VOIT)return;clearTimeout(geoT);if(document.hidden){if(geoParti)return;geoParti=Date.now();geoNote();if(!nav)geoT=setTimeout(()=>{if(document.hidden&&!nav)geoStop(true)},60000);return}
  if(nav||!geoParti)return;const d=Date.now()-geoParti;geoParti=0;if(d<60000&&geoOn()||!geoSuivi)return;geoStop(true);geoOuvre(geoSuivi!=='suivi'||!!view||!street.hidden)});
 addEventListener('pagehide',()=>{if(!geoParti)geoNote()});
 {/* une fiche ou un trajet affiché ne doit pas être chassé de l'écran par la mise à jour de la position, sauf si on appuie sur le bouton */
-const suit=geo._updateCamera;let veut=false;if(suit){geo._updateCamera=p=>{if((geoDiscret||view||!street.hidden)&&!veut)return;veut=false;suit(p)};document.addEventListener('click',e=>{if(!e.target.closest?.('.maplibregl-ctrl-geolocate')||!e.isTrusted)return;geoAuto=geoDiscret=false;veut=true;
+const suit=geo._updateCamera;let veut=false;if(suit){geo._updateCamera=p=>{if(VOIT)return;if((geoDiscret||view||!street.hidden)&&!veut)return;veut=false;suit(p)};document.addEventListener('click',e=>{if(!e.target.closest?.('.maplibregl-ctrl-geolocate')||!e.isTrusted)return;geoAuto=geoDiscret=false;veut=true;
  /* déjà suivi : le bouton recentre, il n'efface plus le point */
  if(geoOn()&&moi){e.stopPropagation();e.preventDefault();veut=false;if(/^BACKGROUND/.test(geo._watchState)){geo._watchState='ACTIVE_LOCK';const b=geo._geolocateButton.classList;b.remove('maplibregl-ctrl-geolocate-background','maplibregl-ctrl-geolocate-background-error');b.add('maplibregl-ctrl-geolocate-active')}map.easeTo({center:moi.ll,zoom:Math.max(map.getZoom(),15),duration:500},{geolocateSource:true})}},true)}
 /* une mesure bien plus floue que la précédente, reçue juste après, fait sauter le point : on l'ignore */
@@ -1571,7 +1571,7 @@ let capE=null,capG=0,capB=0;const capMet=d=>{const o=geo._dotElement;if(!o)retur
 function cap(c){if(c.heading!=null&&!isNaN(c.heading)&&c.speed>1.2){capG=Date.now();capMet(c.heading)}}
 addEventListener('deviceorientationabsolute',e=>{const n=Date.now();if(e.alpha==null||nav||document.hidden||!geoOn()||n-capG<4000||n-capB<120||Math.abs(e.beta)>70)return;capB=n;capMet((360-e.alpha+(screen.orientation?.angle||0))%360)});
 /* réouverture après un arrêt complet : dans la demi-heure, on reprend là où on était */
-const sortie=store.get('sortie',null),geoReprend=()=>geoOuvre(!!sortie&&Date.now()-sortie.t<COURT&&sortie.s==='fond');
+const sortie=store.get('sortie',null),geoReprend=()=>geoOuvre(VOIT||!!sortie&&Date.now()-sortie.t<COURT&&sortie.s==='fond');
 
 /* ---------- Contribuer à OpenStreetMap ---------- */
 const OSM='https://www.openstreetmap.org',OAPI='https://api.openstreetmap.org/api/0.6/',OID='dZ_8AnA6XWGHAVRI2dV1wOU9fK8vM-vK0XXRniqcX38',ODR='read_prefs write_api write_notes';
@@ -1701,14 +1701,27 @@ const vMarge=()=>({top:VM.t+24,bottom:VM.b+24,left:VM.l+24,right:VM.r+24});
 function vFleche(m){const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.scale(2,2);x.strokeStyle=x.fillStyle='#fff';x.lineWidth=5;for(const e of fleche(m).children){if(e.tagName==='text'){x.font='700 20px system-ui,sans-serif';x.textAlign='center';x.fillText(e.textContent,24,31);continue}x.save();const r=/rotate\((-?[\d.]+)/.exec(e.getAttribute('transform')||'');if(r){x.translate(24,24);x.rotate(r[1]*Math.PI/180);x.translate(-24,-24)}const P=new Path2D(e.getAttribute('d'));e.getAttribute('fill')==='none'?x.stroke(P):x.fill(P);x.restore()}return c.toDataURL('image/png').split(',')[1]}
 function vEtape(x,etat){if(!VOIT||!nav)return;const k=x.m.ty+'/'+(x.m.ex||''),i=k===vFl?null:vFleche(x.m);vFl=k;const ab=/prenez la (.+?)\.?$/.exec(x.m.t)?.[1]||x.m.rue||'';dire('vetape',{m:Math.round(x.d||0),t:x.m.t,ct:ab.length<x.m.t.length?ab:'',rue:x.m.rue||'',ty:x.m.ty,ex:x.m.ex||0,rs:Math.round(x.reste||0),rd:Math.round(x.rd||0),n:nav.n,av:etat||'',i,fin:!x.reste})}
 function vTraj(){if(!VOIT||!rt.R.length)return;const tps=x=>(x.ve?.t??x.du)+(x.ret||0),bref=Math.min(...rt.R.map(tps));dire('vtraj',{etat:'ok',n:rt.n,i:rt.i,R:rt.R.slice(0,3).map(x=>({s:Math.round(tps(x)),m:Math.round(x.di),t:[tps(x)===bref?'Le plus rapide':'',x.sec?'':x.peage?'péage':'sans péage',x.ve&&!x.ve.ko&&x.ve.nb?x.ve.nb+' recharge'+(x.ve.nb>1?'s':''):'',x.ret>60?duree(x.ret)+' de ralentissements':''].filter(Boolean).join(', '),ko:!!x.ve?.ko}))})}
-const vLieu=(n,s,ll,c,g)=>({n:String(n||'Lieu').slice(0,80),s:String(s||'').slice(0,80),ll,c,g:g||VPA[c]||VPA.adr});
+const vLieu=(n,s,ll,c,g)=>({n:String(n||'Lieu').replace(/^(.+) \(\1\)$/,'$1').slice(0,80),s:String(s||'').slice(0,80),ll,c,g:g||VPA[c]||VPA.adr});
 /* pastilles de couleur, les mêmes que sur la carte ; chacune n'est envoyée qu'une fois */
 const VPA={maison:'#5a657c:home',travail:'#5a657c:commercial',recent:'#5a657c:watch',fav:'#a86a00:star',adr:'#1c684e:marker'},vVu=new Set();
 function vPast(L){const I={};for(const{g}of L){if(vVu.has(g))continue;vVu.add(g);const[co,ic]=g.split(':'),S=112,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle=co;x.beginPath();x.arc(56,56,54,0,7);x.fill();x.translate(24.5,24.5);x.scale(4.2,4.2);x.fillStyle='#fff';x.fill(new Path2D(ICONS[ic]||ICONS.marker));I[g]=c.toDataURL('image/png').split(',')[1]}return I}
-function vLieux(){const c=rt.from||nav?.q||map.getCenter().toArray(),L=[...Object.keys(FIXE).filter(k=>fixe[k]).map(k=>vLieu(FIXE[k],fixe[k].n,fixe[k].ll,k)),...store.get('recents',[]).filter(m=>m.ll).slice(0,4).map(m=>vLieu(m.n,m.s,m.ll,'recent')),...store.get('fav',[]).map(f=>[dist(c,f.ll),f]).sort((a,b)=>a[0]-b[0]).slice(0,20).map(([,f])=>vLieu(f.n,f.note||f.sub,f.ll,'fav'))].map(x=>({...x,d:Math.round(dist(c,x.ll))}));vHits=L;dire('vlieux',{L,I:vPast(L)})}
+/* hors guidage, la carte suit la voiture, au milieu de la partie visible. Déplacée à la main, elle revient d'elle-même */
+let vSuit=true,vZ=15,vRet=0;const vMoi=()=>moi&&Date.now()-moi.t<12*36e5?moi.ll:null,vIci=()=>nav?.q||vMoi()||map.getCenter().toArray();
+function vCentre(d=700){const ll=vMoi();if(!VOIT||nav||!vSuit||!ll||view==='route'&&rt.R.length)return;map.easeTo({center:ll,zoom:vZ,bearing:0,pitch:0,offset:[(VM.l-VM.r)/2,(VM.t-VM.b)/2],duration:d},{geolocateSource:true})}
+function vLibre(){if(nav){nav.suit=false;return}vSuit=false;clearTimeout(vRet);vRet=setTimeout(()=>{vSuit=true;vCentre()},20000)}
+if(VOIT){geo.on('geolocate',()=>vCentre());if(vMoi())map.jumpTo({center:vMoi(),zoom:vZ});setInterval(()=>{if(!nav&&!geoOn())geoOuvre(true)},8000)}
+function vLieux(){const c=rt.from||vIci(),L=[...Object.keys(FIXE).filter(k=>fixe[k]).map(k=>vLieu(FIXE[k],fixe[k].n,fixe[k].ll,k)),...store.get('recents',[]).filter(m=>m.ll).slice(0,4).map(m=>vLieu(m.n,m.s,m.ll,'recent')),...store.get('fav',[]).map(f=>[dist(c,f.ll),f]).sort((a,b)=>a[0]-b[0]).slice(0,20).map(([,f])=>vLieu(f.n,f.note||f.sub,f.ll,'fav'))].map(x=>({...x,d:Math.round(dist(c,x.ll))}));vHits=L;dire('vlieux',{L,I:vPast(L)})}
 /* recherche : adresse, enseigne ou envie (« station essence », « boulangerie ouverte ») */
-async function vCherche(t,id){const j=++vJeton,fin=L=>{if(j!==vJeton)return;vHits=L;const c=nav?.q||map.getCenter().toArray();L=L.slice(0,20).map(x=>({...x,d:Math.round(dist(c,x.ll))}));dire('vres',{id,L,I:vPast(L)})},R=()=>(rech?.L||[]).map(([,p])=>vLieu(p.n||p.label,[prix(p)?eur(prix(p)):'',p.n?p.label:''].filter(Boolean).join(', '),p.ll,p.g,GROUPS[p.g][1]+':'+p.ic));
- try{const c=nav?.q;if(c)map.jumpTo({center:c});const X=comprendre(t),ville=X.C.length&&!X.ville&&(await communes(t,map.getCenter().toArray()).catch(()=>[])).some(v=>v.exact&&v.pop>2e4);if(X.C.length&&!ville){await chercher({cat:X.C[0],ouv:X.ouv,ville:X.ville});return fin(R())}q.value=t;await suggest();sug.hidden=true;const L=hits.filter(h=>h.mem?.ll).map(h=>vLieu(h.n,h.s,h.mem.ll,'adr'));if(L.length)return fin(L);await chercher({nom:t});fin(R())}catch(e){console.warn(e);if(j===vJeton)dire('vres',{id,L:[],m:'La recherche ne répond pas.'})}finally{map.getSource('rech').setData(empty)}}
+/* « super u amilly », « gare de montargis » : ce qu'on cherche, puis où */
+async function vVille(t,c){const M=t.trim().split(/\s+/),J=await Promise.all([1,2,3,4,5].filter(n=>n<M.length).map(async n=>{const v=M.slice(-n).join(' '),r=M.slice(0,-n).join(' ').replace(/\s+(de|du|des|à|a|en|d')$/i,'');if(r.length<3||norm(v).length<3)return null;const e=(await communes(v,c).catch(()=>[])).find(x=>x.exact);return e&&{r,v:e.n}}));return J.filter(Boolean).at(-1)}
+async function vCherche(t,id){const j=++vJeton,fin=L=>{if(j!==vJeton)return;vHits=L;const c=vIci();L=L.slice(0,20).map(x=>({...x,d:Math.round(dist(c,x.ll))}));dire('vres',{id,L,I:vPast(L)})},R=()=>(rech?.L||[]).filter(([,p])=>/d[ée]fib/i.test(t)||!/^Défib/.test(p.label)).map(([,p])=>vLieu(p.n||p.label,[prix(p)?eur(prix(p)):'',p.n?p.label:''].filter(Boolean).join(', '),p.ll,p.g,GROUPS[p.g][1]+':'+p.ic));
+ try{const c=vIci();map.jumpTo({center:c});const X=comprendre(t),ville=X.C.length&&!X.ville&&(await communes(t,map.getCenter().toArray()).catch(()=>[])).some(v=>v.exact&&v.pop>2e4);if(X.C.length&&!ville){await chercher({cat:X.C[0],ouv:X.ouv,ville:X.ville});return fin(R())}q.value=t;const k=norm(t),W=k.split(' '),num=/^\d/.test(t);
+  /* adresses et enseignes proches cherchées ensemble : un commerce à côté passe avant une rue du même nom à 300 km */
+  const delai=n=>new Promise(f=>setTimeout(f,n)),E=num?null:chercher({nom:t,ref:c,loin:true}).then(R,()=>[]),Vi=num||W.length<2?null:Promise.race([vVille(t,c),delai(3000)]);await Promise.race([suggest(),delai(4000)]);sug.hidden=true;const A=hits.filter(h=>h.mem?.ll),tout=h=>W.every(w=>norm(h.n+' '+h.s).includes(w)),L=h=>vLieu(h.n,h.s,h.mem.ll,'adr');
+  if(num||W.length>1&&A[0]&&tout(A[0])&&(dist(c,A[0].mem.ll)<6e4||norm(A[0].s).split(' ').some(w=>w.length>2&&/[a-z]/.test(w)&&W.includes(w))))if(A.length&&!/^gare\b/i.test(t))return fin(A.map(L));
+  let S=(await E||[]).slice(0,12);if(j!==vJeton)return;const vi=await Vi;if(vi&&!S.length){const y=comprendre(vi.r);await chercher({...(y.C.length?{cat:y.C[0],ouv:y.ouv}:{nom:vi.r}),ville:vi.v});S=R().slice(0,12)}
+  const V=A.filter(h=>norm(h.n)===k&&/^Commune/.test(h.s)),d=h=>dist(c,h.mem.ll),r=A.filter(h=>!V.includes(h)&&!S.some(x=>dist(x.ll,h.mem.ll)<60)).sort((a,b)=>d(a)-d(b)),pres=r.filter(h=>d(h)<6e4);
+  fin([...V.map(L),...S,...(S.length||V.length||pres.length?pres:r.filter(tout)).map(L)])}catch(e){console.warn(e);if(j===vJeton)dire('vres',{id,L:[],m:'La recherche ne répond pas.'})}finally{map.getSource('rech').setData(empty)}}
 function vVa(ll,n,s=''){if(nav)arreter();rt.mode='car';rt.from=null;vEtat('calcul');if(!Object.values(FIXE).includes(n))retenir({mem:{n,s,ll}});routeVers(ll,n)}
 /* conduite simulée, demandée par Google pour ses essais : aucun GPS */
 function vSimule(){clearInterval(vSim);let at=0;vSim=setInterval(()=>{if(!nav||nav.fini){clearInterval(vSim);vSim=0;return}const D=nav.D,C=nav.r.co,l=nav.r.cd?.lim.find(l=>l.at<=at&&l.fin>at),v=(l?l.v:50)/3.6;at=Math.min(nav.L,at+v);let i=1;while(i<D.length-1&&D[i]<at)i++;const k=(at-D[i-1])/Math.max(.01,D[i]-D[i-1]);position({timestamp:Date.now(),coords:{longitude:C[i-1][0]+(C[i][0]-C[i-1][0])*k,latitude:C[i-1][1]+(C[i][1]-C[i-1][1])*k,accuracy:5,speed:v,heading:null}})},1000)}
@@ -1716,12 +1729,12 @@ function voitRecu(m){switch(m.f){
  case'lieux':return vLieux();case'cherche':return vCherche(String(m.t||''),m.id);case'prend':{const x=vHits[m.i];if(x)vVa(x.ll,x.n,x.s);return}
  case'va':return vVa([+m.lon,+m.lat],m.n||'Destination');case'choix':if(rt.R[m.i]&&rt.i!==m.i){rt.i=m.i;rt.R[m.i].ve?.est?veFinit(++rt.seq):montreRoute()}return;
  case'demarre':if(rt.R[rt.i]&&!rt.R[rt.i].ve?.ko){vFl='';demarrer();if(m.essai)vSimule()}return;case'essai':if(nav)vSimule();return;
- case'arrete':clearInterval(vSim);vSim=0;if(nav)arreter();else{effaceRoute();rt.seq++;rt.R=[];view=null}return;
+ case'arrete':clearInterval(vSim);vSim=0;if(nav)arreter();else{effaceRoute();rt.seq++;rt.R=[];view=null}vSuit=true;setTimeout(vCentre,300);return;
  case'voix':voix=!!m.v;if(!voix)dire('tais',{});return;
- case'zoom':if(nav)nav.suit=false;map.easeTo({zoom:map.getZoom()+m.z,duration:200});return;case'pan':if(nav)nav.suit=false;map.panBy([m.x,m.y],{duration:0});return;
- case'echelle':if(nav)nav.suit=false;map.easeTo({zoom:map.getZoom()+Math.log2(m.s),around:map.unproject([m.x,m.y]),duration:0});return;
- case'recentre':if(nav){nav.suit=true;suivre()}else{geoStop();geoOuvre()}return;
- case'marges':Object.assign(VM,{l:m.l,t:m.t,r:m.r,b:m.b});{const S=document.documentElement.style;S.setProperty('--vl',VM.l+'px');S.setProperty('--vb',VM.b+'px');S.setProperty('--vr',VM.r+'px')}if(nav)suivre();else if(rt.R[rt.i]&&view==='route')cadre(rt.R[rt.i].co);return;
+ case'zoom':vZ=Math.max(5,Math.min(19,map.getZoom()+m.z));if(!nav&&vSuit)return vCentre(200);vLibre();map.easeTo({zoom:vZ,duration:200});return;case'pan':vLibre();map.panBy([m.x,m.y],{duration:0});return;
+ case'echelle':vLibre();vZ=map.getZoom()+Math.log2(m.s);map.easeTo({zoom:map.getZoom()+Math.log2(m.s),around:map.unproject([m.x,m.y]),duration:0});return;
+ case'recentre':if(nav){nav.suit=true;suivre()}else{clearTimeout(vRet);vSuit=true;vZ=15;if(!geoOn())geoOuvre(true);vCentre()}return;
+ case'marges':Object.assign(VM,{l:m.l,t:m.t,r:m.r,b:m.b});{const S=document.documentElement.style;S.setProperty('--vl',VM.l+'px');S.setProperty('--vb',VM.b+'px');S.setProperty('--vr',VM.r+'px')}if(nav)suivre();else if(rt.R[rt.i]&&view==='route')cadre(rt.R[rt.i].co);else vCentre(0);return;
  case'nuit':return vNuit(!!m.v)}}
 /* jour et nuit sans recharger : mêmes couleurs que sur le téléphone, le guidage continue */
 let vN=!!NUIT;function vNuit(n){if(n===vN)return;vN=n;const D=document.documentElement.dataset;n?D.nuit='':delete D.nuit;for(const l of BASE[n?'nuit':'jour'])if(map.getLayer(l.id))for(const p in l.paint||{})if(/color$|^raster-/.test(p))map.setPaintProperty(l.id,p,l.paint[p]);else if(p==='fill-pattern')map.setPaintProperty(l.id,'fill-opacity',l.paint['fill-opacity']??1);
