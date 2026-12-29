@@ -84,7 +84,7 @@ def telecharge(r,loc):
     """Geofabrik, refait chaque jour ; si le fichier manque ou a plus de 3 jours, celui d'OpenStreetMap France quand il est plus récent"""
     date=None;erreur=None
     for u in SOURCES:
-        f=loc+'.essai'
+        f=loc.replace('.osm.pbf','-essai.osm.pbf')
         for essai in range(3):
             try:
                 with urllib.request.urlopen(urllib.request.Request(u(r),headers={'User-Agent':'La.carte/1.0 (https://github.com/d4nm0/La.carte)'}),timeout=120) as a,open(f,'wb') as b:
