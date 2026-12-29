@@ -1,0 +1,23 @@
+name: Captures App Store
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  captures:
+    runs-on: macos-26-intel
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ tel: iPhone 17 Pro, nom: moyen }, { tel: iPhone 17 Pro Max, nom: grand }] }
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo systemsetup -settimezone Europe/Paris; brew install xcodegen && xcodegen
+      - name: Compilation
+        run: |
+          set -o pipefail
+          xcodebuild build -project LaCarte.xcodeproj -scheme LaCarte -destination "platform=iOS Simulator,name=${{ matrix.tel }}" -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO 2>&1 | grep -E "error:|BUILD" | sort -u
+      - run: ./Vitrine/captures.sh "${{ matrix.tel }}" ${{ matrix.nom }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'vitrine-${{ matrix.nom }}', path: ios/captures }

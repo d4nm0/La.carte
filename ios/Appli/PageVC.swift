@@ -54,6 +54,15 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
                 self?.guidage.evalue?("(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Démarrer le guidage'));b?.click();return!!b})()") { if $0 as? Bool == true { m.invalidate() } }
             }
         }
+        // captures pour l'App Store : met la page dans l'état voulu (Vitrine/scenes.js)
+        if let j = ProcessInfo.processInfo.environment["ESSAI_JS"] {
+            var lance = false
+            Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] m in
+                self?.guidage.evalue?(lance ? "window.__pret||null" : "window.__carte?1:null") { r in
+                    if lance, let t = r as? String { journal("scène prête : \(t)"); m.invalidate() } else if !lance, r != nil { lance = true; self?.guidage.evalue?(j + ";1") { _ in } }
+                }
+            }
+        }
         #endif
         web.load(URLRequest(url: depart))
     }
