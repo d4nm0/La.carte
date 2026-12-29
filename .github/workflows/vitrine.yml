@@ -1,5 +1,8 @@
 name: Captures App Store
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      sans_guidage: { description: Sans les écrans de guidage, type: boolean, default: false }
 permissions:
   contents: read
 jobs:
@@ -17,7 +20,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project LaCarte.xcodeproj -scheme LaCarte -destination "platform=iOS Simulator,name=${{ matrix.tel }}" -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO 2>&1 | grep -E "error:|BUILD" | sort -u
-      - run: ./Vitrine/captures.sh "${{ matrix.tel }}" ${{ matrix.nom }}
+      - run: ./Vitrine/captures.sh "${{ matrix.tel }}" ${{ matrix.nom }} ${{ inputs.sans_guidage && 'oui' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'vitrine-${{ matrix.nom }}', path: ios/captures }

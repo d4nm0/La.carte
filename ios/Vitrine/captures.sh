@@ -14,6 +14,7 @@ s launch $APP; sleep 60; s terminate $APP   # premier démarrage : garde les tui
 for S in commerces fiche carburant electrique transports; do
   marque; SIMCTL_CHILD_ESSAI_JS="$(sed "s/__SCENE__/$S/" scenes.js)" s launch $APP; attend "scène prête" 110; tail -1 $L | sed 's/.*carte\] //'; photo $S; s terminate $APP; sleep 2
 done
+if [ -n "$3" ]; then kill $J; exit 0; fi   # troisième argument : sans le guidage
 P=$(python3 trajet.py $D 47.9120,1.9235)
 for M in light dark; do
   s ui appearance $M; s location set $D; marque

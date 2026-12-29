@@ -58,8 +58,8 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
         if let j = ProcessInfo.processInfo.environment["ESSAI_JS"] {
             var lance = false
             Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] m in
-                self?.guidage.evalue?(lance ? "window.__pret||null" : "window.__carte?1:null") { r in
-                    if lance, let t = r as? String { journal("scène prête : \(t)"); m.invalidate() } else if !lance, r != nil { lance = true; self?.guidage.evalue?(j + ";1") { _ in } }
+                self?.guidage.evalue?(lance ? "window.__pret||null" : "!!window.__carte") { r in
+                    if lance, let t = r as? String { journal("scène prête : \(t)"); m.invalidate() } else if !lance, r as? Bool == true { lance = true; self?.guidage.evalue?(j + ";1") { _ in } }
                 }
             }
         }
