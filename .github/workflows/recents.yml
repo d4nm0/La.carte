@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: recents
 jobs:
@@ -37,3 +38,18 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Changements jusqu'au $(date -u +%FT%H:%MZ)"
           git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" recents
+      - name: Contrôler l'âge de la copie de la France (relancée au-delà de 3 jours, alerte au-delà de 6)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - "$RUNNER_TEMP/donnees/index.json" <<'PY' > "$RUNNER_TEMP/age"
+          import json,sys,datetime as dt
+          j=json.load(open(sys.argv[1]));d=dt.datetime.fromisoformat((j.get('osm') or j['fait']+'T00:00:00Z').replace('Z','+00:00'))
+          print(int((dt.datetime.now(dt.timezone.utc)-d).total_seconds()//3600))
+          PY
+          a=$(cat "$RUNNER_TEMP/age"); echo "données de base : $a h"
+          if [ "$a" -gt 72 ]; then
+            t=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lieux.yml/runs?per_page=1" -q '.workflow_runs[0].created_at')
+            [ $(( $(date +%s) - $(date -d "$t" +%s) )) -gt 28800 ] && gh workflow run lieux.yml -R "$GITHUB_REPOSITORY"
+          fi
+          if [ "$a" -gt 144 ]; then echo "::error::Copie des lieux trop vieille : $a h"; exit 1; fi
