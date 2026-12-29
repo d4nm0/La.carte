@@ -96,4 +96,4 @@ OpenStreetMap (ODbL), OpenFreeMap, CyclOSM, Waymarked Trails, Panoramax, IGN Gé
 
 ## Types de lieux
 
-Les types de commerces, artisans, bureaux et soins viennent du catalogue de l'éditeur d'OpenStreetMap, [id-tagging-schema](https://github.com/openstreetmap/id-tagging-schema) (licence ISC, © ses contributeurs), avec des noms français raccourcis (`outils/types.py`).
+Les types de commerces, artisans, bureaux et soins viennent du catalogue de l'éditeur d'OpenStreetMap, [id-tagging-schema](https://github.com/openstreetmap/id-tagging-schema) (licence ISC, © ses contributeurs), avec des noms français raccourcis (`outils/catalogue.py`).
