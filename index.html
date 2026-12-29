@@ -1709,7 +1709,7 @@ function vPast(L){const I={};for(const{g}of L){if(vVu.has(g))continue;vVu.add(g)
 let vSuit=true,vZ=15,vRet=0;const vMoi=()=>moi&&Date.now()-moi.t<12*36e5?moi.ll:null,vIci=()=>nav?.q||vMoi()||map.getCenter().toArray();
 function vCentre(d=700){const ll=vMoi();if(!VOIT||nav||!vSuit||!ll||view==='route'&&rt.R.length)return;map.easeTo({center:ll,zoom:vZ,bearing:0,pitch:0,offset:[(VM.l-VM.r)/2,(VM.t-VM.b)/2],duration:d},{geolocateSource:true})}
 function vLibre(){if(nav){nav.suit=false;return}vSuit=false;clearTimeout(vRet);vRet=setTimeout(()=>{vSuit=true;vCentre()},20000)}
-if(VOIT){geo.on('geolocate',()=>vCentre());if(vMoi())map.jumpTo({center:vMoi(),zoom:vZ});setInterval(()=>{if(!nav&&!geoOn())geoOuvre(true)},8000)}
+if(VOIT){geo.on('geolocate',()=>vCentre());setInterval(()=>{if(!nav&&!geoOn())geoOuvre(true)},8000)}
 function vLieux(){const c=rt.from||vIci(),L=[...Object.keys(FIXE).filter(k=>fixe[k]).map(k=>vLieu(FIXE[k],fixe[k].n,fixe[k].ll,k)),...store.get('recents',[]).filter(m=>m.ll).slice(0,4).map(m=>vLieu(m.n,m.s,m.ll,'recent')),...store.get('fav',[]).map(f=>[dist(c,f.ll),f]).sort((a,b)=>a[0]-b[0]).slice(0,20).map(([,f])=>vLieu(f.n,f.note||f.sub,f.ll,'fav'))].map(x=>({...x,d:Math.round(dist(c,x.ll))}));vHits=L;dire('vlieux',{L,I:vPast(L)})}
 /* recherche : adresse, enseigne ou envie (« station essence », « boulangerie ouverte ») */
 /* « super u amilly », « gare de montargis » : ce qu'on cherche, puis où */
@@ -2195,7 +2195,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!street.hidden)$('sX').cl
 if(opt.open)ohLib().then(()=>refresh()).catch(()=>{opt.open=false;syncOuv();refresh()});if(!navigator.onLine)horsLigne();
 window.__carte={geo,evTrajet,retardT,dirT:()=>({DI,TR0,VI,ST}),vifMaj,ohEcrit,ohLit,litJour,ecritJour,telInt,siteInt,nav:()=>nav,TR:()=>TR,comprendre,ressemble,envoyer,alimQ,rapprocher,estAlim,fuels:()=>fuels,irve:()=>irve,rt,favs:()=>favs,sorties:()=>sorties,showPoint,routeVers,depart,sKm:()=>sKm,map,pois,showPoi,get champi(){return champi}};
 majFixe();sync();ranger();if(cp.on)cpToggle(true);else cpVis();add(Object.entries(MM).filter(([,m])=>m.n).map(([k,m])=>({type:{n:'node',w:'way',r:'relation'}[k[0]],id:+k.slice(1),lon:m.ll[0],lat:m.ll[1],tags:m.t})));copieIndex().then(I=>{let n=0;for(const k in MM)if(Date.parse(I.fait)>MM[k].d+864e5){delete MM[k];n++}if(n)garde('osmM',MM)}).catch(()=>{});
-osmRetour(S0)||surHash(H0)||ouvrirLien();if(!H0&&!/[?&](lieu|point|cherche|aller|envie|ouvre|code|error)=/.test(S0))geoReprend();demenage();setTimeout(avisMaj,6000);globalThis.__wMaj=wMaj;wMaj();if(VOIT){opt.trafic=true;apply();dire('vpret',{})}
+osmRetour(S0)||surHash(H0)||ouvrirLien();if(!H0&&!/[?&](lieu|point|cherche|aller|envie|ouvre|code|error)=/.test(S0))geoReprend();demenage();setTimeout(avisMaj,6000);globalThis.__wMaj=wMaj;wMaj();if(VOIT){opt.trafic=true;apply();dire('vpret',{});try{vCentre(0)}catch(e){console.warn(e)}}
 })();
 </script>
 </body>
