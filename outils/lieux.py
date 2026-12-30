@@ -97,6 +97,8 @@ def telecharge(r,loc):
         if date and date>(dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=3)).isoformat():break
     if date is None:raise erreur
     return date
+# heure des données de la copie en ligne : on ne la remplace jamais par plus vieux (Geofabrik est parfois injoignable depuis la machine de GitHub)
+AVANT=os.environ.get('AVANT') or None
 def principal(sortie,regions):
     T={12:collections.defaultdict(list),9:collections.defaultdict(list),'s':collections.defaultdict(list)};vus=set();echec=[]
     for r in regions:
@@ -105,6 +107,7 @@ def principal(sortie,regions):
             if not loc:
                 fd,loc=tempfile.mkstemp(suffix='.osm.pbf');os.close(fd)
                 DATES[r]=telecharge(r,loc)
+            if AVANT and DATES.get(r) and DATES[r]<AVANT:sys.exit(f"{r} : données du {DATES[r]}, plus vieilles que la copie en ligne ({AVANT}). Copie précédente conservée.")
             t1=time.time();n=traite(loc,T,vus);print(f'{r} : {n} lieux, données du {DATES.get(r)}, {t1-t0:.0f} s + {time.time()-t1:.0f} s',flush=True)
         except Exception as e:print(r,': ÉCHEC',type(e).__name__,e,flush=True);echec.append(r)
         finally:
