@@ -68,7 +68,8 @@ async def photo(g):
     except Exception as e:raise Rate(f'la photo ne s\'ouvre pas ({type(e).__name__})')
     finally:g.remove_listener('dialog',f)
 async def prix(g,f,nom):
-    await g.evaluate("k=>{for(const b of document.querySelectorAll('.chip[data-g]'))if((b.getAttribute('aria-pressed')==='true')!==(b.dataset.g===k))b.click()}",f);await g.evaluate("m=>__carte.map.jumpTo({center:m,zoom:12.6})",MTG)
+    # les accolades comptent : sans elles, Playwright recopie tout l'objet carte (deux minutes chez GitHub)
+    await g.evaluate("k=>{for(const b of document.querySelectorAll('.chip[data-g]'))if((b.getAttribute('aria-pressed')==='true')!==(b.dataset.g===k))b.click()}",f);await g.evaluate("m=>{__carte.map.jumpTo({center:m,zoom:12.6})}",MTG)
     try:await g.wait_for_function("__carte.map.queryRenderedFeatures({layers:['prix']}).length>1",timeout=40000)
     except Exception:raise Rate(f'aucun prix de {nom} affiché autour de Montargis')
     return await g.evaluate("__carte.map.queryRenderedFeatures({layers:['prix']}).slice(0,3).map(f=>f.properties.pr).join(', ')")
