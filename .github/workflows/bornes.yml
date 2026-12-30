@@ -22,7 +22,7 @@ jobs:
           JETON: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP/bornes"
-          echo "Base nationale IRVE, transport.data.gouv.fr, Licence Ouverte 2.0" > LICENCE.txt
+          echo "Base nationale IRVE et registre des tarifs QualiCharge, transport.data.gouv.fr, Licence Ouverte 2.0" > LICENCE.txt
           git init -q -b bornes
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,8 +1,9 @@
 """Prépare les bornes de recharge de France pour la carte, à partir de la base nationale IRVE
 (transport.data.gouv.fr, Licence Ouverte 2.0) : une tuile z9 par zone, et un fichier des seules bornes rapides.
-Une station : [lon, lat, nom, enseigne, exploitant, adresse, horaires, réservé, tarif, gratuit, carte bancaire, mise à jour, [[kW, prises, [identifiants]], …], e-mail de l'exploitant, commune déclarée si le point en est à plus d'un kilomètre, 1 si La Carte a corrigé la position (2 : à la rue près), position officielle]
+Une station : [lon, lat, nom, enseigne, exploitant, adresse, horaires, réservé, tarif, gratuit, carte bancaire, mise à jour, [[kW, prises, [identifiants], tarif si connu (voir tarifs.py)], …], e-mail de l'exploitant, commune déclarée si le point en est à plus d'un kilomètre, 1 si La Carte a corrigé la position (2 : à la rue près), position officielle]
 prises : 1 domestique, 2 type 2, 4 combo CCS, 8 CHAdeMO"""
 import collections,csv,datetime as dt,gzip,json,math,os,re,sys,time,urllib.request
+import tarifs
 URL='https://www.data.gouv.fr/api/1/datasets/r/4ca78c71-4ea4-475d-bd3a-d4aef88f7bf8'
 def lit(src):
     if os.path.exists(src):return src
@@ -31,8 +32,20 @@ def loin(c,x,y):
     """Commune déclarée, si le point est à plus d'un kilomètre de ses limites."""
     if not c:return ''
     return c[0] if math.hypot(max(c[1]-x,0,x-c[3])*math.cos(math.radians(y)),max(c[2]-y,0,y-c[4]))*111.3>1 else ''
-def principal(sortie,src=URL):
-    COM=communes();PLUS={};COR=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bornes-corrections.json'),encoding='utf-8'));cor=set();S={};vus=set();n=rej=0;C=collections.Counter()
+def lit_tarifs(src):
+    f=src or tarifs.telecharge('tarifs.csv')
+    if f:
+        P,C=tarifs.registre(f);print('registre des tarifs :',len(P),'points de charge',dict(C),flush=True)
+        if len(P)>20000:return P
+    # registre muet : la copie en ligne, avec ses prix, vaut mieux qu'une copie sans, pendant quelques jours
+    try:
+        with urllib.request.urlopen('https://raw.githubusercontent.com/d4nm0/La.carte/bornes/index.json',timeout=60) as r:j=json.load(r)
+        if j.get('prix') and (dt.date.today()-dt.date.fromisoformat(j['fait'])).days<5:sys.exit('Registre des tarifs indisponible : copie précédente conservée.')
+    except (OSError,ValueError) as x:print(x)
+    return {}
+def principal(sortie,src=URL,srct=None):
+    TAR=lit_tarifs(srct);nt=collections.Counter()
+    COM=communes();PLUS={};COR=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bornes-corrections.json'),encoding='utf-8'));cor=set();S={};G=collections.defaultdict(collections.Counter);vus=set();n=rej=0;C=collections.Counter()
     for r in csv.DictReader(open(lit(src),encoding='utf-8')):
         n+=1;i=ASC(r['id_pdc_itinerance'])
         try:lon,lat=float(r['consolidated_longitude']),float(r['consolidated_latitude'])
@@ -53,7 +66,9 @@ def principal(sortie,src=URL):
         if not s:s=S[k]=[round(lon,5),round(lat,5),P(r['nom_station'],70),P(r['nom_enseigne'],50),P(r['nom_operateur'],50),P(r['adresse_station'],110),P(r['horaires'],80),res,P(r['tarification'],160),int(V(r['gratuit'])),int(V(r['paiement_cb'])),P(r['date_maj'],10),{}]
         if k not in PLUS:PLUS[k]=[c if re.fullmatch(r'[\w.+-]+@[\w-]+(\.[\w-]+)+',c:=P(r.get('contact_operateur'),80)) else '',loin(COM.get(ASC(r.get('code_insee_commune'))),lon,lat)]+([c1,o['de']] if c1 else [])
         s[12].setdefault((round(kw,1),m),[]).append(i if i.startswith('FR') else '')
-    L=[s[:12]+[[[a,b,[x for x in ids if x] if any(ids) else len(ids)] for (a,b),ids in sorted(s[12].items(),reverse=True)]]+PLUS[k] for k,s in S.items()]
+        t=tarifs.choisit(TAR.get(i),None if V(r['gratuit']) else tarifs.lis_texte(r['tarification'],P(r['date_maj'],10)));nt['sans' if not t else 'texte' if t[2] else 'registre']+=1
+        if t:G[k,round(kw,1),m][json.dumps(t,ensure_ascii=False)]+=1
+    L=[s[:12]+[[[a,b,[x for x in ids if x] if any(ids) else len(ids)]+([json.loads(G[k,a,b].most_common(1)[0][0])] if (k,a,b) in G else []) for (a,b),ids in sorted(s[12].items(),reverse=True)]]+PLUS[k] for k,s in S.items()]
     if len(L)<30000:sys.exit(f'Seulement {len(L)} stations : copie précédente conservée.')
     T=collections.defaultdict(list)
     for s in L:
@@ -67,6 +82,6 @@ def principal(sortie,src=URL):
         g=[q for q in s[12] if q[0]>=43 and q[1]&12]
         if g and not s[7] and s[0]>-6:R.append(s[:12]+[g])
     q=ecrit('rapides.json.gz',R)
-    json.dump({'fait':dt.date.today().isoformat(),'v':int(time.time()),'stations':len(L),'points':len(vus),'rapides':len(R),'9':sorted(f'{x}-{y}' for x,y in T)},open(sortie+'/index.json','w'),separators=(',',':'))
-    print(n,'lignes',rej,'écartées',len(L),'stations',len(T),'tuiles',t//1000,'ko ;',len(R),'rapides',q//1000,'ko');print(C.most_common(6));print('corrections utilisées',sorted(cor),'; devenues inutiles',sorted(set(COR)-cor-{'_'}))
+    json.dump({'fait':dt.date.today().isoformat(),'v':int(time.time()),'stations':len(L),'points':len(vus),'rapides':len(R),'prix':nt['registre']+nt['texte'],'9':sorted(f'{x}-{y}' for x,y in T)},open(sortie+'/index.json','w'),separators=(',',':'))
+    print(n,'lignes',rej,'écartées',len(L),'stations',len(T),'tuiles',t//1000,'ko ;',len(R),'rapides',q//1000,'ko');print(C.most_common(6));print('prix du kWh :',dict(nt),';',sum(any(len(g)>3 for g in s[12]) for s in L),'stations ; rapides',sum(any(len(g)>3 for g in s[12]) for s in R));print('corrections utilisées',sorted(cor),'; devenues inutiles',sorted(set(COR)-cor-{'_'}))
 if __name__=='__main__':principal(*sys.argv[1:])
