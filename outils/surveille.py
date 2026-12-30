@@ -70,9 +70,11 @@ async def photo(g):
 async def prix(g,f,nom):
     # les accolades comptent : sans elles, Playwright recopie tout l'objet carte (deux minutes chez GitHub)
     await g.evaluate("k=>{for(const b of document.querySelectorAll('.chip[data-g]'))if((b.getAttribute('aria-pressed')==='true')!==(b.dataset.g===k))b.click()}",f);await g.evaluate("m=>{__carte.map.jumpTo({center:m,zoom:12.6})}",MTG)
-    try:await g.wait_for_function("__carte.map.queryRenderedFeatures({layers:['prix']}).length>1",timeout=40000)
+    # les étiquettes doivent être du bon type : juste après le changement de filtre, les anciennes sont encore dessinées
+    lus="__carte.map.queryRenderedFeatures({layers:['prix']}).map(f=>f.properties.pr||'').filter(x=>/^\\d,\\d+ €/.test(x)&&/kWh/.test(x)===%s)"%('true' if f=='charge' else 'false')
+    try:await g.wait_for_function(lus+'.length>1',timeout=40000)
     except Exception:raise Rate(f'aucun prix de {nom} affiché autour de Montargis')
-    return await g.evaluate("__carte.map.queryRenderedFeatures({layers:['prix']}).slice(0,3).map(f=>f.properties.pr).join(', ')")
+    return await g.evaluate(lus+".slice(0,3).join(', ')")
 async def carburant(g):return await prix(g,'fuel','carburant')
 async def recharge(g):return await prix(g,'charge','recharge')
 async def erreurs(g):
