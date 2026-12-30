@@ -1,5 +1,5 @@
 // Fonctionnement hors réseau : garde l'application et les tuiles déjà vues, sans rien télécharger d'avance.
-const APP='carte-app-56',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5,PANO=36e5; // traces Panoramax : une heure, comme le demande leur serveur
+const APP='carte-app-57',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5,PANO=36e5; // traces Panoramax : une heure, comme le demande leur serveur
 const vie=u=>/api\.panoramax\.xyz\/api\/map/.test(u)?PANO:VIE;
 const LIBS=['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css','https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js','https://cdn.jsdelivr.net/npm/opening_hours@3.16.0/build/opening_hours.js'];
 const LOCAL=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png','logo.svg','qr.js'];
@@ -15,6 +15,11 @@ const delai=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(j,ms,Error('de
 // zones téléchargées par l'utilisateur, jamais effacées par le ménage
 async function zone(k){for(const n of await caches.keys())if(n.startsWith('carte-zone-')){const m=await(await caches.open(n)).match(k);if(m)return m}}
 async function reseauDabord(req,k,ms){const c=await caches.open(APP),net=fetch(req).then(r=>{if(r.ok)c.put(k,r.clone());return r});net.catch(()=>{});const m=await c.match(k)||await zone(k);if(!m)return net;try{const r=await delai(net,ms);return r.ok?r:m}catch{return m}}
+// ouverture rapide : la copie de moins de max est servie tout de suite et refaite en arrière-plan ; plus vieille, le réseau d'abord
+async function vif(e,k,max,suite){const c=await caches.open(APP),m=await c.match(k),net=async()=>{const r=await fetch(e.request.mode==='navigate'?new Request(e.request.url.split('#')[0],{cache:'no-cache'}):e.request);if(!r.ok)return r;const h=new Headers(r.headers);h.set('x-t',String(Date.now()));h.delete('content-encoding');h.delete('content-length');const t=await r.clone().text();await c.put(k,new Response(t,{headers:h}));if(suite&&m&&await vieux!==t)await suite(e);return r};
+ const vieux=suite&&m?m.clone().text():null;if(m&&Date.now()-(+m.headers.get('x-t')||0)<max){e.waitUntil(net().catch(()=>{}));return m}
+ const p=net();p.catch(()=>{});if(!m)return p;try{const r=await delai(p,4000);return r.ok?r:m}catch{return m}}
+const previens=async e=>{for(let i=0;i<20;i++){const c=e.resultingClientId&&await self.clients.get(e.resultingClientId);if(c)return c.postMessage({k:'neuf'});await new Promise(r=>setTimeout(r,500))}};
 let n=0;
 async function tuile(req){const c=await caches.open(TUILES),k=cle(req.url),m=await c.match(k)||await zone(k),v=version(req.url);if(m&&(v?m.headers.get('x-v')===v:Date.now()-(+m.headers.get('x-t')||0)<vie(req.url)))return m;
  const lit=async()=>{const r=await fetch(req);if(r.status===200){const b=await r.clone().blob();const h=new Headers({'content-type':r.headers.get('content-type')||'application/octet-stream','x-t':String(Date.now()),'x-v':v});c.put(k,new Response(b,{headers:h})).catch(()=>{});if(++n%200===0)menage(c)}return r};
@@ -23,7 +28,8 @@ async function tuile(req){const c=await caches.open(TUILES),k=cle(req.url),m=awa
 async function champi(r){const c=await caches.open('champignons-1'),m=await c.match(r.url);if(m)return m;const x=await fetch(r);if(x.ok){const b=x.clone(),t=r.url.replace(/-\w+\.json$/,'-');for(const k of await c.keys())if(k.url.startsWith(t))await c.delete(k);await c.put(r.url,b)}return x}
 async function menage(c){const K=await c.keys();for(const k of K.slice(0,Math.max(0,K.length-MAX)))await c.delete(k)}
 self.addEventListener('fetch',e=>{const r=e.request,u=r.url;if(r.method!=='GET'||u.endsWith('/demenage-appli')||/\/(La-Carte\.apk|application\.json|\w+\.html)([?#]|$)/.test(u.replace(/index\.html/,'')))return;
- if(r.mode==='navigate'&&u.startsWith(self.registration.scope))return e.respondWith(reseauDabord(r,'./',4000));
+ if(r.mode==='navigate'&&u.startsWith(self.registration.scope))return e.respondWith(vif(e,'./',7*864e5,previens));
+ if(/openfreemap\.org\/(styles\/|planet$)/.test(u))return e.respondWith(vif(e,u,864e5));
  if(u.startsWith(self.registration.scope+'champignons/'))return e.respondWith(champi(r));
  if(u.startsWith(self.registration.scope))return e.respondWith(reseauDabord(r,u.split('?')[0],4000));
  if(LIBS.includes(u))return e.respondWith(caches.match(u).then(m=>m||fetch(r)));
