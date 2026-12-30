@@ -67,8 +67,9 @@ label.r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px 
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin:10px 0}.seg button{height:44px;border-radius:11px;font-weight:600;font-size:15px;color:var(--mut)}.seg [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #1c274033}
 .leg{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin:12px 0}.leg i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#ffd23f,#ee6a1f,#af183c,#8c083a)}
 .warn{background:#fff1d6;border-radius:12px;padding:11px 14px;font-size:14px;margin:12px 0}.num{background:#a3183c;color:#fff;font-style:normal;font-weight:700;font-size:14px}
-#street{position:absolute;z-index:9;top:0;left:0;right:0;height:52%;background:#111;display:flex;flex-direction:column;padding-top:var(--t)}
-#street iframe{background:#fff;flex:1;border:0;width:100%}#street div{display:flex;align-items:center;gap:6px;color:#fff;padding:0 6px 0 16px;font-size:15px}#street p{color:#fff;margin:auto;text-align:center;padding:16px}#street a,#sR{color:#ffc79c;padding:10px 6px}#sR{margin-left:auto;text-decoration:underline}
+#street{position:absolute;z-index:9;top:0;left:0;right:0;height:56%;background:#111;display:flex;flex-direction:column;padding-top:var(--t)}
+#street iframe{background:#fff;flex:1;border:0;width:100%}#street div{display:flex;align-items:center;gap:6px;color:#fff;padding:0 6px 0 16px;font-size:15px}#street p{color:#fff;margin:auto;text-align:center;padding:16px}#street a,#sR{color:#ffc79c;padding:10px 6px}#sR{margin-left:auto;text-decoration:underline}#sD{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sT{order:9;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;flex:none;scrollbar-width:none}#sT[hidden]{display:none}#sT button{position:relative;flex:none;width:116px;height:66px;border-radius:12px;overflow:hidden;background:#2b2f3a;color:#fff;padding:0;border:2px solid transparent}#sT [aria-pressed=true]{border-color:#ff9a4d}#sT img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#sT span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 4px;text-align:left;font-size:13px;font-weight:600;line-height:1.2;background:linear-gradient(#0000,#000c)}#sT i{position:absolute;top:4px;right:4px;font-style:normal;font-size:11px;font-weight:600;background:#000a;border-radius:6px;padding:1px 5px}
 #fatal{position:absolute;inset:0;z-index:20;background:var(--bg);padding:18vh 26px;font-size:17px}#fatal h1{font-size:26px;margin:0 0 10px}
 .maplibregl-ctrl-bottom-right{bottom:calc(20px + var(--b))}.maplibregl-ctrl-group button{width:42px;height:42px}
 @media(min-width:760px){.sheet{left:12px;right:auto;width:390px;top:calc(122px + var(--t));bottom:90px;max-height:none;height:max-content;max-height:calc(100% - 220px);border-radius:16px;padding-bottom:18px}
@@ -81,7 +82,7 @@ label.r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px 
 .gh{position:absolute;top:calc(10px + var(--t));left:10px;right:10px;max-width:520px;display:flex;gap:14px;align-items:center;background:#1c684e;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 3px 14px #0006}#gF{flex:none;width:58px;height:58px}#gF svg{width:100%;height:100%}#gD{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}#gT{margin:2px 0 0;font-size:18px;line-height:1.25;overflow-wrap:anywhere}#gE{display:block;color:#ffd9a0;font-size:14px}#gE:empty{display:none}
 .gb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;background:var(--bg);padding:12px 14px calc(14px + var(--b));box-shadow:0 -3px 14px #0004}.gb>div{flex:1;min-width:0}.gb b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.gb span{font-size:14px;color:var(--mut)}.quit{background:#b3261e;color:#fff}#gR{right:12px;left:auto;bottom:calc(100px + var(--b))}#gS{position:absolute;left:12px;bottom:calc(100px + var(--b));background:var(--bg);border-radius:14px;padding:8px 12px;font-weight:700;box-shadow:0 2px 8px #0004}#gS:empty{display:none}#gS.trop{background:#b3261e;color:#fff}#gL{position:absolute;left:12px;bottom:calc(148px + var(--b));width:62px;height:62px;box-sizing:border-box;border-radius:50%;border:7px solid #c21f2c;background:#fff;color:#16181d;display:grid;place-items:center;font-weight:800;font-size:23px;box-shadow:0 2px 8px #0004}#gL[hidden]{display:none}
 @media(min-width:760px){.gb{left:10px;right:auto;width:520px;bottom:14px;border-radius:18px;padding-bottom:12px}}
-@media(max-width:759px){.rue .sheet,.rue .top{display:none}.rue #map{top:52%}}
+@media(max-width:759px){.rue .sheet,.rue .top{display:none}.rue #map{top:56%}}
 @media(min-width:760px){.champi .sheet{max-height:calc(100% - 280px)}.rue #map{right:50%}.rue .top{right:50%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :root[data-nuit]{color-scheme:dark;--ink:#e8ecf5;--mut:#a3adc2;--line:#333c50;--bg:#1a2030;--soft:#272f42;--pri:#8fd3a8}
@@ -100,7 +101,7 @@ label.r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px 
 <button id="bList" class="fab">Liste</button><button id="bLay" class="fab">Réglages</button>
 <button id="bCh" class="fab" hidden></button>
 <section id="sheet" class="sheet" aria-live="polite" hidden></section>
-<section id="street" aria-label="Photo de rue Panoramax" hidden><div>Panoramax<button id="sR" type="button">Recharger</button><a id="sOpen" target="_blank" rel="noopener">Plein écran</a><button id="sX" class="ico" aria-label="Fermer la photo"><svg viewBox="0 0 24 24"><path d="M5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12z"/></svg></button></div></section>
+<section id="street" aria-label="Photo de rue Panoramax" hidden><div><b id="sD">Panoramax</b><button id="sR" type="button">Recharger</button><a id="sOpen" target="_blank" rel="noopener">Plein écran</a><button id="sX" class="ico" aria-label="Fermer la photo"><svg viewBox="0 0 24 24"><path d="M5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12z"/></svg></button></div><nav id="sT" aria-label="Autres dates au même endroit" hidden></nav></section>
 <section id="gui" aria-label="Guidage" hidden><div class="gh"><span id="gF"></span><div><b id="gD"></b><p id="gT"></p><small id="gE" role="status"></small></div></div><button id="gR" class="fab" hidden>Recentrer</button><span id="gS"></span><span id="gL" role="img" aria-label="Limitation de vitesse" hidden></span><div class="gb"><div><b id="gA"></b><span id="gM"></span></div><button id="gV" class="btn"></button><button id="gX" class="btn quit">Quitter</button></div></section>
 <div id="fatal" hidden><h1>La carte n'a pas pu se charger</h1><p>Cette page a besoin d'Internet pour récupérer les données. Si vous la voyez dans un aperçu, téléchargez le fichier et ouvrez-le dans Chrome, Firefox ou Safari, ou mettez-la en ligne.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
@@ -736,8 +737,12 @@ line('douce',['all',['in',['get','class'],['literal',['path','track','pedestrian
 
 map.addSource('pano',{type:'vector',tiles:['https://api.panoramax.xyz/api/map/{z}/{x}/{y}.mvt'],minzoom:9,maxzoom:15,attribution:'<a href="https://panoramax.fr">Panoramax</a>'});
 const pc=GROUPS.pano[1];
-map.addLayer({id:'pano-seq',type:'line',source:'pano','source-layer':'sequences',minzoom:10,layout:{'line-cap':'round'},paint:{'line-color':pc,'line-opacity':['interpolate',['linear'],['zoom'],10,.12,12,.45,13.5,.6],'line-width':['interpolate',['linear'],['zoom'],10,.6,14,2,18,3]}},labels);
-map.addLayer({id:'pano-pic',type:'circle',source:'pano','source-layer':'pictures',minzoom:16,paint:{'circle-color':pc,'circle-stroke-color':'#fff','circle-stroke-width':1,'circle-radius':['interpolate',['linear'],['zoom'],16,2.5,17.5,5,20,9]}},labels);
+map.addLayer({id:'pano-seq',type:'line',source:'pano','source-layer':'sequences',minzoom:10,layout:{'line-cap':'round'},paint:{'line-color':pc,'line-opacity':['interpolate',['linear'],['zoom'],10,.12,12,.45,13.5,.6,14.9,.6,15,0],'line-width':['interpolate',['linear'],['zoom'],10,.6,14,2,18,3]}},labels);
+/* dès le zoom 15, les tracés sont triés ici (panoTri) : un seul par rue, le plus récent */
+map.addLayer({id:'pano-src',type:'line',source:'pano','source-layer':'sequences',minzoom:14,layout:{visibility:'none'},paint:{'line-opacity':0}},labels);
+for(const s of['panoU','panoP'])map.addSource(s,{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+map.addLayer({id:'pano-un',type:'line',source:'panoU',minzoom:15,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':pc,'line-opacity':.7,'line-width':['interpolate',['linear'],['zoom'],15,2.2,18,3.5]}},labels);
+map.addLayer({id:'pano-pic',type:'circle',source:'panoP',minzoom:16,paint:{'circle-color':pc,'circle-stroke-color':'#fff','circle-stroke-width':1,'circle-radius':['interpolate',['linear'],['zoom'],16,2.5,17.5,5,20,9]}},labels);
 const empty={type:'FeatureCollection',features:[]};
 for(const s of['route','poi','sel'])map.addSource(s,{type:'geojson',data:empty});
 map.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':6,'line-opacity':.8}},labels);
@@ -756,7 +761,7 @@ function apply(){
  for(const[l,b]of[['dotN',NEAR],['poiN',NEAR],['dotF',FAR],['poiF',FAR]])map.setFilter(l,['all',b,f]);
  const v=(l,b)=>map.setLayoutProperty(l,'visibility',b?'visible':'none');
  v('douce',on.has('douce'));v('lanes',on.has('douce'));v('chemin',on.has('chemin'));
- for(const l of['pano-seq','pano-pic'])v(l,on.has('pano'));
+ for(const l of['pano-seq','pano-un','pano-pic'])v(l,on.has('pano'));
  if(map.getLayer('sans'))v('sans',opt.sans);if(map.getLayer('prix'))v('prix',on.has('fuel'));if(map.getLayer('trafic')){v('trafic',opt.trafic);v('traficL',opt.trafic);if(map.getLayer('flux')){v('bouchL',opt.trafic);v('flux',opt.trafic)}if(opt.trafic)setTimeout(vifMaj)}v('sat',opt.sat);v('velo',opt.velo);v('rando',opt.rando);
  store.set('on',[...on]);store.set('opt',opt);
 }
@@ -922,20 +927,59 @@ $('bList').onclick=()=>view==='list'?close():showList();$('bLay').onclick=()=>vi
 
 /* ---------- Panoramax ---------- */
 const street=$('street');let stN=0;const clearStreet=()=>{stN++;street.querySelectorAll('iframe,p').forEach(x=>x.remove())};
-function openStreet(id,ll){const u='https://api.panoramax.xyz/fr/index?focus=pic&pic='+encodeURIComponent(id);clearStreet();const n=++stN,msg=el('p',{},'Chargement de la photo…');street.append(msg);
+function openStreet(id,ll,choix){const u='https://api.panoramax.xyz/fr/index?focus=pic&pic='+encodeURIComponent(id);clearStreet();const n=++stN,msg=el('p',{},'Chargement de la photo…');street.append(msg);
  (async()=>{let ok=true;for(let i=0;i<4;i++){try{const r=await fetch(u,{signal:AbortSignal.timeout(8000)});r.body?.cancel();ok=r.ok}catch(e){ok=e.name!=='TimeoutError'}if(ok||n!==stN)break;await wait(900)}
-  if(n!==stN)return;if(!ok){const b=el('button',{className:'btn',type:'button'},'Réessayer');b.onclick=()=>openStreet(id);return msg.replaceChildren('Panoramax ne répond pas pour le moment. ',b)}
-  msg.replaceWith(el('iframe',{src:u,title:'Photo de rue Panoramax',allow:'fullscreen; gyroscope; accelerometer'}))})();$('sOpen').href=u;$('sR').onclick=()=>openStreet(id);street.hidden=false;document.body.classList.add('rue');map.resize();if(ll){select(ll);center(ll,16)}}
-$('sX').onclick=()=>{clearStreet();street.hidden=true;document.body.classList.remove('rue');map.resize();if(cur){select(cur.ll);center(cur.ll)}else map.getSource('sel').setData(empty)};
+  if(n!==stN)return;if(!ok){const b=el('button',{className:'btn',type:'button'},'Réessayer');b.onclick=()=>openStreet(id,null,'même');return msg.replaceChildren('Panoramax ne répond pas pour le moment. ',b)}
+  msg.replaceWith(el('iframe',{src:u,title:'Photo de rue Panoramax',allow:'fullscreen; gyroscope; accelerometer'}))})();$('sOpen').href=u;$('sR').onclick=()=>openStreet(id,null,'même');street.hidden=false;document.body.classList.add('rue');map.setLayoutProperty('pano-src','visibility','visible');
+ if(!choix){pnF=null;$('sT').hidden=true;$('sT').replaceChildren();$('sD').textContent='Panoramax'}map.resize();if(ll){select(ll);center(ll,16);if(!choix)panoDates(id,ll)}}
+$('sX').onclick=()=>{clearStreet();street.hidden=true;document.body.classList.remove('rue');map.setLayoutProperty('pano-src','visibility','none');pnF=null;map.resize();panoTri();if(cur){select(cur.ll);center(cur.ll)}else map.getSource('sel').setData(empty)};
+
+/* un seul tracé par rue : le plus récent, ou celui de la date choisie (pnF). Tout vient des tuiles déjà reçues, sans autre demande au serveur */
+let pnF=null,pnSig='',pnN=0;
+const pnLire=c=>map.querySourceFeatures('pano',{sourceLayer:c}),pnPret=async()=>{for(let i=0;i<40;i++){await wait(200);if(map.getZoom()>=15&&!map.isMoving()&&map.isSourceLoaded('pano')&&(i>14||pnLire('sequences').length))return}};
+function panoTri(){
+ if(!on.has('pano')||map.getZoom()<15||!map.isSourceLoaded('pano'))return;
+ const B=map.getBounds(),N=32768,tx=l=>Math.floor((l+180)/360*N),ty=l=>Math.floor((1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*N),sig=[tx(B.getWest()),tx(B.getEast()),ty(B.getNorth()),ty(B.getSouth()),pnF,map.getZoom()>=15.5].join();
+ if(sig===pnSig)return;pnSig=sig;
+ const o=map.getCenter(),X=111320*Math.cos(o.lat*Math.PI/180),Y=111320,R=15,cle=(i,j)=>(i+5e4)*1e5+j+5e4;
+ const mets=(G,p)=>{const k=cle(Math.floor(p[0]/R),Math.floor(p[1]/R)),a=G.get(k);a?a.push(p):G.set(k,[p])},pres=(G,x,y,f)=>{const i=Math.floor(x/R),j=Math.floor(y/R);for(let a=i-1;a<i+2;a++)for(let b=j-1;b<j+2;b++){const L=G.get(cle(a,b));if(L)for(const p of L)if(f(p,Math.hypot(p[0]-x,p[1]-y)))return true}return false};
+ const S=new Map(),auj=new Date().toLocaleDateString('sv-SE');for(const f of pnLire('sequences')){const p=f.properties;let s=S.get(p.id);if(!s)S.set(p.id,s={id:p.id,d:p.date&&p.date<=auj?p.date:'',m:[]});s.m.push(f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.type==='MultiLineString'?f.geometry.coordinates:[])}
+ const G=new Map(),U=[],T=[...S.values()].sort((a,b)=>(b.id===pnF)-(a.id===pnF)||b.d.localeCompare(a.d)||(a.id<b.id?-1:1));
+ T.forEach((s,q)=>{const M=new Map(),K=[];let t=0;
+  s.m.forEach((F,n)=>{for(const L of F){const A=[];t+=1e3;
+   for(let i=0;i<L.length;i++){const x=(L[i][0]-o.lng)*X,y=(L[i][1]-o.lat)*Y;if(!i){A.push([x,y,t]);continue}const[a,b]=A[A.length-1],l=Math.hypot(x-a,y-b),c=Math.max(1,Math.ceil(l/4));for(let k=1;k<=c;k++){t+=l/c;A.push([a+(x-a)*k/c,b+(y-b)*k/c,t])}}
+   /* 1 : une trace plus récente passe déjà là ; 2 : même trace, reçue deux fois au bord de deux tuiles */
+   const c=A.map(p=>{let e=pres(M,p[0],p[1],(z,d)=>z[3]!==n&&d<2)?2:pres(G,p[0],p[1],(z,d)=>d<R)||pres(M,p[0],p[1],(z,d)=>z[3]===n&&d<R*.7&&p[2]-z[2]>70)?1:0;p[3]=n;mets(M,p);return e});
+   const suites=()=>{const Z=[];for(let i=0;i<c.length;){let j=i;while(j<c.length&&c[j]===c[i])j++;Z.push([i,j]);i=j}return Z},lg=([i,j])=>A[j-1][2]-A[i][2];
+   for(const z of suites())if(c[z[0]]===1&&z[0]>0&&z[1]<c.length&&!c[z[0]-1]&&!c[z[1]]&&lg(z)<45)c.fill(0,z[0],z[1]); /* simple croisement */
+   for(const z of suites())if(!c[z[0]]&&(z[0]>0&&c[z[0]-1]===1||z[1]<c.length&&c[z[1]]===1)&&lg(z)<30)c.fill(1,z[0],z[1]); /* écart de GPS */
+   for(const[i,j]of suites())if(!c[i]&&j-i>1){const m=A.slice(i,j);K.push(...m);U.push({type:'Feature',properties:{id:s.id,d:s.d},geometry:{type:'LineString',coordinates:m.map(p=>[o.lng+p[0]/X,o.lat+p[1]/Y])}})}}});
+  for(const p of K)mets(G,[p[0],p[1],q])});
+ const reste=new Set(U.map(f=>f.properties.id)),rang=new Map(T.map((s,q)=>[s.id,q]).filter(x=>reste.has(x[0]))),vu=new Set(),P=[];
+ if(map.getZoom()>=15.5)for(const f of pnLire('pictures')){const p=f.properties,q=rang.get(p.first_sequence);if(q===undefined||vu.has(p.id))continue;vu.add(p.id);const[a,b]=f.geometry.coordinates;if(pres(G,(a-o.lng)*X,(b-o.lat)*Y,(z,d)=>z[2]===q&&d<3))P.push({type:'Feature',properties:{id:p.id},geometry:{type:'Point',coordinates:[a,b]}})}
+ map.getSource('panoU').setData({type:'FeatureCollection',features:U});map.getSource('panoP').setData({type:'FeatureCollection',features:P})}
+map.on('sourcedata',e=>{if(e.sourceId==='pano'&&e.tile){pnSig='';if(!map.isMoving())panoTri()}});map.on('idle',panoTri);
+
+/* photos autour d'un point, avec la date de leur tracé */
+function panoAutour(ll,r){const D=new Map(pnLire('sequences').map(f=>[f.properties.id,f.properties.date||''])),V=new Map();for(const f of pnLire('pictures')){const p=f.properties,d=dist(ll,f.geometry.coordinates);if(d<r)V.set(p.id,{id:p.id,ll:f.geometry.coordinates,q:p.first_sequence,d:D.get(p.first_sequence)||String(p.ts||'').slice(0,10),m:d,r:p.type==='equirectangular'})}return[...V.values()]}
+/* bande de dates sous la photo */
+async function panoDates(id,ll){const n=++pnN;await pnPret();if(n!==pnN||street.hidden)return;
+ const V=panoAutour(ll,20),moi=V.find(p=>p.id===id);if(!moi)return;const J=new Map([[moi.d,moi]]),val=p=>p.m+(p.r?0:9);for(const p of V)if(p.d&&p.d!==moi.d&&(!J.has(p.d)||val(p)<val(J.get(p.d))))J.set(p.d,p);
+ const L=[...J.values()].sort((a,b)=>b.d.localeCompare(a.d)),mois=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{month:'short',year:'numeric'}),nb={};for(const p of L)nb[mois(p.d)]=(nb[mois(p.d)]||0)+1;
+ const nom=d=>nb[mois(d)]>1?new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):mois(d),titre=p=>$('sD').textContent=new Date(p.d+'T12:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+ if(!moi.d)return;titre(moi);if(L.length<2)return;const T=$('sT');T.replaceChildren(...L.map((p,i)=>{const b=el('button',{type:'button','aria-pressed':String(p===moi),'aria-label':'Photo du '+new Date(p.d+'T12:00').toLocaleDateString('fr-FR')},el('img',{alt:'',loading:'lazy',src:`https://api.panoramax.xyz/api/pictures/${p.id}/thumb.jpg`}),p.r?el('i',{},'360°'):null,el('span',{},nom(p.d)));
+  b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true')return;for(const x of T.children)x.setAttribute('aria-pressed',String(x===b));titre(p);pnF=i?p.q:null;openStreet(p.id,p.ll,'date');panoTri()};return b}));
+ T.hidden=false;const s=T.querySelector('[aria-pressed=true]');T.scrollLeft=s.offsetLeft-12}
 async function streetNear(ll,btn){
  const txt=btn.textContent;btn.disabled=true;btn.textContent='Recherche…';
- try{if(on.has('pano')){center(ll,16.2);await Promise.race([map.once('idle'),wait(6000)]);
-   const N=map.querySourceFeatures('pano',{sourceLayer:'pictures'}).map(f=>[dist(ll,f.geometry.coordinates),f]).filter(x=>x[0]<150).sort((a,b)=>a[0]-b[0])[0]?.[1];
-   if(N){openStreet(N.properties.id,N.geometry.coordinates);btn.textContent=txt;btn.disabled=false;return}}
+ /* la plus récente parmi les photos les plus proches */
+ const choisis=L=>{const m=Math.min(...L.map(p=>p.m));return L.filter(p=>p.m<=m+12).sort((a,b)=>b.d.localeCompare(a.d)||a.m-b.m)[0]};
+ try{if(on.has('pano')){center(ll,16.2);await pnPret();
+   const N=choisis(panoAutour(ll,150));if(N){openStreet(N.id,N.ll);btn.textContent=txt;btn.disabled=false;return}}
   let F=[];for(const m of[40,150]){const dy=m/111320,dx=dy/Math.cos(ll[1]*Math.PI/180);const u='https://api.panoramax.xyz/api/search?limit=100&bbox='+[ll[0]-dx,ll[1]-dy,ll[0]+dx,ll[1]+dy].map(n=>n.toFixed(6));
    const go=()=>fetch(u,{signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw 0;return r});const r=await go().catch(()=>wait(1000).then(go));F=(await r.json()).features;if(F.length)break}
   if(!F.length){btn.textContent='Pas de photo à moins de 150 m';return}
-  F.sort((a,b)=>dist(ll,a.geometry.coordinates)-dist(ll,b.geometry.coordinates));openStreet(F[0].id,F[0].geometry.coordinates);btn.textContent=txt;btn.disabled=false
+  const N=choisis(F.map(f=>({id:f.id,ll:f.geometry.coordinates,m:dist(ll,f.geometry.coordinates),d:String(f.properties?.datetime||'').slice(0,10)})));openStreet(N.id,N.ll);btn.textContent=txt;btn.disabled=false
  }catch{btn.textContent='Panoramax ne répond pas, réessayer';btn.disabled=false}}
 
 /* ---------- Application Android : voix, position, partage et fichiers passent par elle ---------- */
