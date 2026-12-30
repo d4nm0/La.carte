@@ -91,7 +91,7 @@ label.r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :root[data-nuit]{color-scheme:dark;--ink:#e8ecf5;--mut:#a3adc2;--line:#333c50;--bg:#1a2030;--soft:#272f42;--pri:#8fd3a8}
 [data-nuit] body{background:#12161f}[data-nuit] #stat,[data-nuit] .hl .top::before{background:#e8ecf5;color:#1a2030}[data-nuit] .btn.go{background:#25835a}[data-nuit] .warn{background:#40330f}[data-nuit] .ok,[data-nuit] .rt{color:#6fd08c}[data-nuit] .ko{color:#ff9a92}[data-nuit] .mo{color:#ffbe6b}[data-nuit] .et5 .p,[data-nuit] .choix label.p{color:#ffb03b}
-[data-nuit] .maplibregl-ctrl-group{background:#1a2030}[data-nuit] .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}[data-nuit] .maplibregl-ctrl-attrib{background:#1a2030cc;color:#c4cbdb}[data-nuit] .maplibregl-ctrl-attrib a{color:#c4cbdb}[data-nuit] .chip i{background:#59647c}
+[data-nuit] .maplibregl-ctrl-group{background:#1a2030}[data-nuit] .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}[data-nuit] .maplibregl-ctrl-attrib{background:#1a2030cc;color:#c4cbdb}[data-nuit] .maplibregl-ctrl-attrib a{color:#c4cbdb}[data-nuit] .chip:not([aria-pressed=true]) i{background:#59647c}[data-nuit] :is(.search,.chip,.fab,.maplibregl-ctrl-group){background:#2a3347;box-shadow:0 0 0 1px #56627e,0 3px 12px #000a}[data-nuit] .search input::placeholder{color:#b4bed2;opacity:1}[data-nuit] .chip:not([aria-pressed=true]){color:#c0c9dc}[data-nuit] .maplibregl-ctrl-group button+button{border-top-color:#56627e}
 </style>
 <script>try{const w=/[?&]voiture=(\w+)/.exec(location.search),t=w?w[1]:JSON.parse(localStorage.getItem('carte.opt')||'{}').theme||'auto';if(w)document.documentElement.dataset.voiture='';if(t==='nuit'||t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.nuit=''}catch{}</script>
 </head>
@@ -701,7 +701,7 @@ const NUIT='nuit'in document.documentElement.dataset,HALO=NUIT?'#141925':'#fff',
 function assombrit(L){
  const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),som=(c,k)=>{const h=/^hsla?\(/.test(c);cv.fillStyle='#010203';cv.fillStyle=c;if(cv.fillStyle==='#010203')return c;const s=cv.fillStyle;let r,g,b,a=1;if(s[0]==='#')[r,g,b]=[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));else[r,g,b,a]=s.match(/[\d.]+/g).map(Number);r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let H=0,S=0;if(d){S=l>.5?d/(2-M-m):d/(M+m);H=60*(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)}if(k==='fond'&&(S<.12||H>15&&H<72)){H=222;S=.32}const L=k==='text'?.62+.3*(1-l):k==='halo'?.1:.11+.34*Math.pow(1-l,.8)+(k==='line'?.07:0);return`hsla(${H.toFixed(0)},${(S*(k==='text'?40:45)).toFixed(0)}%,${(L*100).toFixed(1)}%,${a})`},rec=(v,k)=>typeof v==='string'?som(v,k):Array.isArray(v)?v.map((x,i)=>i===0&&typeof x==='string'&&!/^(#|rgb|hsl)/.test(x)?x:typeof x==='string'&&!/^(#|rgb|hsl)/.test(x)&&!/^(white|black|gr[ae]y)$/.test(x)?x:rec(x,k)):v&&typeof v==='object'?{...v,...(v.stops?{stops:v.stops.map(([z,x])=>[z,rec(x,k)])}:{})}:v;
  for(const l of L){for(const p in l.paint||{})if(/color$/.test(p))l.paint[p]=rec(l.paint[p],/halo/.test(p)?'halo':/^(text|icon)/.test(p)?'text':/^line/.test(p)?'line':'fond');if(l.id==='planIGN')l.paint=pIGN(true);else if(l.type==='raster')l.paint={...l.paint,'raster-brightness-max':.25,'raster-saturation':-.6}}return L}
-const BASE=VOIT?{jour:structuredClone(style.layers),nuit:assombrit(structuredClone(style.layers))}:null;if(VOIT)for(const l of [...BASE.nuit,...(NUIT?style.layers:[])])if(l.paint?.['fill-pattern'])l.paint['fill-opacity']=.1;if(NUIT)assombrit(style.layers);
+const BASE=VOIT?{jour:structuredClone(style.layers),nuit:assombrit(structuredClone(style.layers))}:null;if(VOIT)for(const l of [...BASE.nuit,...(NUIT?style.layers:[])])if(l.paint?.['fill-pattern'])l.paint['fill-opacity']=.1;if(NUIT){assombrit(style.layers);/* hachures des zones piétonnes : dessinées en clair, elles éblouissent la nuit */if(!VOIT)for(const l of style.layers)if(l.paint?.['fill-pattern'])l.paint['fill-opacity']=.09}
 const H0=location.hash,S0=location.search;if(/^#(transfert=|vie-privee|import-google)/.test(H0))history.replaceState(null,'',location.pathname+location.search);
 const MM=store.get('osmM',{});
 const map=new maplibregl.Map({container:'map',style,center:[2.7327,47.9977],zoom:14.6,maxZoom:20,hash:true,attributionControl:false,...(location.hash?{}:store.get('view',{}))});
@@ -835,7 +835,7 @@ function add(E){
  fusionne();lier();if(view==='list')showList()}
 let bas=0;
 function refresh(){const b=map.getBounds(),V=[...pois.values()].filter(p=>visible(p,b));bas=0;let basB=0;const PB=new Map();for(const p of V){const v=p.fx&&prix(p);if(v&&b.contains(p.ll)&&(!bas||v<bas))bas=v;const k=prixB(p);if(k){PB.set(p,k);if(b.contains(p.ll)&&(!basB||k<basB))basB=k}}
- map.getSource('poi').setData({type:'FeatureCollection',features:V.map(p=>{const v=p.fx?prix(p):0,k=PB.get(p);return{type:'Feature',geometry:{type:'Point',coordinates:p.ll},properties:{id:p.id,g:p.g,n:p.n,c:GROUPS[p.g][1],img:p.g+':'+p.ic,far:p.far,p:(p.far?0:p.g==='pratique'?6:p.g==='service'?3:2)+(p.n?0:2),...(v?{pr:eur(v),pv:v,bst:v===bas?1:0}:k?{pr:eurK(k)+'/kWh',pv:k,bst:k===basB?1:0}:{}),...(p.vls?{vl:String(p.vls.v)}:{})}}})})}
+ map.getSource('poi').setData({type:'FeatureCollection',features:V.map(p=>{const v=p.fx?prix(p):0,k=PB.get(p);return{type:'Feature',geometry:{type:'Point',coordinates:p.ll},properties:{id:p.id,g:p.g,n:p.n,c:GROUPS[p.g][1],img:p.g+':'+p.ic,far:p.far,p:(p.far?0:p.g==='pratique'?6:p.g==='service'?3:2)+(p.n?0:2),...(v?{pr:eur(v),pv:v,bst:v===bas?1:0}:p.fx&&enRupture(p.fx,opt.fuel,60)?{pr:'En rupture',pv:99,bst:2}:k?{pr:eurK(k)+'/kWh',pv:k,bst:k===basB?1:0}:{}),...(p.vls?{vl:String(p.vls.v)}:{})}}})})}
 
 /* ---------- Fiches ---------- */
 const sheet=$('sheet');let view=null,cur=null;
@@ -880,7 +880,7 @@ async function prices(p,box){
   if(!r){r=await get({where:`within_distance(geom,${P},250m)`,order_by:`distance(geom,${P})`});near=!!r}
   if(cur!==p)return;const G=el('div',{className:'prix'});let maj='';
   if(r)for(const[k,n]of[['gazole','Gazole'],['e10','SP95-E10'],['sp95','SP95'],['sp98','SP98'],['e85','E85'],['gplc','GPLc']])if(r[k+'_prix']){G.append(el('div',{},el('b',{},Number(r[k+'_prix']).toFixed(3).replace('.',',')+' €'),n));if(r[k+'_maj']>maj)maj=r[k+'_maj']}
-  box.replaceChildren(...(G.children.length?[G,el('p',{className:'note'},`Prix déclarés par la station, mis à jour le ${new Date(maj).toLocaleDateString('fr-FR')}`+(near?`. Station officielle la plus proche : ${r.adresse}, ${r.ville}`:'')+'. Source : prix-carburants.gouv.fr')]:[el('p',{className:'note'},'Aucun prix publié pour cette station.')]))
+  box.replaceChildren(...rupFiche(r),...(G.children.length?[G,el('p',{className:'note'},`Prix déclarés par la station, mis à jour le ${new Date(maj).toLocaleDateString('fr-FR')}`+(near?`. Station officielle la plus proche : ${r.adresse}, ${r.ville}`:'')+'. Source : prix-carburants.gouv.fr')]:[el('p',{className:'note'},'Aucun prix publié pour cette station.')]))
  }catch{if(cur===p)box.replaceChildren(el('p',{className:'note'},'Prix indisponibles pour le moment.'))}}
 const RT={bus:'Bus',tram:'Tram',train:'Train',subway:'Métro',light_rail:'Tram-train',trolleybus:'Trolleybus',coach:'Car',ferry:'Bateau'};
 async function lines(p,box){
@@ -924,7 +924,7 @@ function showLayers(){
  el('h3',{},'Lieux'),el('p',{id:'cpI',className:'note'},'Lieux d\'OpenStreetMap, mis à jour plusieurs fois par jour.'),(()=>{const b=el('button',{className:'btn',type:'button'},'Relire cette zone en direct');b.onclick=()=>{const B=map.getBounds();for(const[k,p]of pois)if(p.oid&&B.contains(p.ll))pois.delete(k);const z=map.getZoom()>=13.5?14:10;got[14].clear();got[10].clear();for(const c of cellules(z))IDB.del(z+'/'+c);direct=true;lier();failed=false;close();Promise.resolve(pump()).finally(()=>{const t=setInterval(()=>{if(!busy){clearInterval(t);direct=false}},500)})};return b})(),
  el('h3',{},'Carburant affiché sur la carte'),choixFuel(()=>{}),
  el('h3',{},'Bornes de recharge'),sel('kS','kw',[[0,'Toutes'],[7,'7 kW et plus'],[22,'22 kW et plus'],[50,'50 kW et plus (rapide)'],[150,'150 kW et plus (très rapide)']],'Puissance'),sel('pS','plug',[['','Toutes'],...Object.entries(PR)],'Prise'),
- el('h3',{},'Application'),el('div',{className:'acts'},bou('Revoir la présentation',()=>{close();bienvenue()})),blocApk(),...widReg(),APPLI?null:ins,...(ZOK?[el('h3',{},'Hors réseau'),el('div',{className:'acts'},bou('Cartes hors réseau',()=>showZones(2))),el('p',{className:'note'},'Téléchargez un secteur avant de partir. Les zones déjà ouvertes restent aussi disponibles un certain temps.')]:[]),
+ el('h3',{},'Application'),el('div',{className:'acts'},bou('Un souci avec l\'appli ?',souci),bou('Revoir la présentation',()=>{close();bienvenue()})),blocApk(),...widReg(),APPLI?null:ins,...(ZOK?[el('h3',{},'Hors réseau'),el('div',{className:'acts'},bou('Cartes hors réseau',()=>showZones(2))),el('p',{className:'note'},'Téléchargez un secteur avant de partir. Les zones déjà ouvertes restent aussi disponibles un certain temps.')]:[]),
  el('h3',{},'OpenStreetMap'),...osmReg(),el('div',{className:'acts'},bou('Commerces à vérifier ici',()=>showVerif(true))),
  el('h3',{},'Mes données'),el('p',{className:'note'},'Tout reste sur cet appareil, sans compte.'),el('div',{className:'acts'},bou('Transférer vers un autre appareil',showTransfert),bou('Importer depuis Google Maps',()=>showGoogle()),bou('Vie privée',showVie)),
  el('h3',{},'Couleurs des tracés'),el('dl',{},...[['douce','Pistes cyclables, voies vertes, rues piétonnes. En transparence, les bandes et rues cyclables'],['chemin','Sentiers, chemins agricoles et forestiers'],['pano','Rues photographiées sur Panoramax']].flatMap(([g,x])=>{const d=el('dt',{},GROUPS[g][0]);d.style.cssText=`color:${GROUPS[g][1]};font-weight:700`;return[d,el('dd',{},x)]})),
@@ -1038,13 +1038,13 @@ const dedans=(Z,b)=>Z&&Z.contains(b.getSouthWest())&&Z.contains(b.getNorthEast()
 const marge=b=>{const a=b.getSouthWest(),c=b.getNorthEast(),x=(c.lng-a.lng)*.3,y=(c.lat-a.lat)*.3;return new maplibregl.LngLatBounds([a.lng-x,a.lat-y],[c.lng+x,c.lat+y])};
 let fuels=[],zF,zI,irve=[],fB=false,iB=false;
 async function chargeFuel(){const b=map.getBounds();if(fB||!on.has('fuel')||map.getZoom()<9.5||dedans(zF,b))return;fB=true;const z=marge(b);
- try{const r=await fetch('https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/exports/json?'+new URLSearchParams({where:`in_bbox(geom,${z.getSouth()},${z.getWest()},${z.getNorth()},${z.getEast()})`,select:'id,geom,adresse,ville,cp,horaires_automate_24_24,'+Object.keys(FUELS).flatMap(k=>[k+'_prix',k+'_maj']).join()}),{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;
-  fuels=(await r.json()).filter(f=>f.geom);zF=z;reussi('fuel');lier()}catch{relance('fuel',chargeFuel)}fB=false}
+ try{const r=await fetch('https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/exports/json?'+new URLSearchParams({where:`in_bbox(geom,${z.getSouth()},${z.getWest()},${z.getNorth()},${z.getEast()})`,select:'id,geom,adresse,ville,cp,horaires_automate_24_24,'+Object.keys(FUELS).flatMap(k=>[k+'_prix',k+'_maj',k+'_rupture_type',k+'_rupture_debut']).join()}),{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;
+  fuels=(await r.json()).filter(f=>f.geom);zF=z;reussi('fuel');lier();/* la carte a pu bouger pendant la lecture */setTimeout(chargeFuel)}catch{relance('fuel',chargeFuel)}fB=false}
 
 /* ---------- Bornes : fichier national IRVE ---------- */
 const PR={ef:'Prise domestique','2':'Type 2',ccs:'Combo CCS',chademo:'CHAdeMO'};
 async function chargeIrve(){const b=map.getBounds();if(iB||!on.has('charge')||map.getZoom()<10.5||dedans(zI,b))return;iB=true;const z=marge(b);
- try{await irveZone(z);zI=z;reussi('irve');lier()}catch(e){console.warn(e);relance('irve',chargeIrve)}iB=false}
+ try{await irveZone(z);zI=z;reussi('irve');lier();setTimeout(chargeIrve)}catch(e){console.warn(e);relance('irve',chargeIrve)}iB=false}
 /* bornes officielles autour d'un point, pour la recherche */
 async function irveAutour(c,R){const dy=R/111320,dx=dy/Math.cos(c[1]*Math.PI/180),z=new maplibregl.LngLatBounds([c[0]-dx,c[1]-dy],[c[0]+dx,c[1]+dy]);if(!dedans(zI,z)){await irveZone(z);zI=z;lier()}return[...pois.values()].filter(p=>p.g==='charge'&&(p.oid||p.ir?.e.condition_acces!=='Accès réservé')&&dist(c,p.ll)<=R)}
 async function irveZone(z){const L=[];for(let x=lon2x(z.getWest(),9);x<=lon2x(z.getEast(),9);x++)for(let y=lat2y(z.getNorth(),9);y<=lat2y(z.getSouth(),9);y++)L.push(x+'-'+y);
@@ -1073,8 +1073,11 @@ function lier(){
  for(const[,s]of irve.map(s=>[jq(s),s]).sort((a,b)=>a[0]-b[0])){const sr=reseauIr(s),p=pres(C,s.ll,70,p=>!autreReseau(reseauDe(p),sr,false)&&!(p.ir&&autreReseau(p.ir.rs,sr,dist(p.ir.ll,s.ll)>25)));if(p){if(!p.ir)p.ir={...s,rs:sr,pr:new Set(s.pr)};else{p.ir.kw=Math.max(p.ir.kw,s.kw);p.ir.nb+=s.nb;p.ir.ids=[...p.ir.ids,...s.ids];p.ir.tar=[...p.ir.tar,...s.tar];s.pr.forEach(x=>p.ir.pr.add(x))}}
   else C.push(cree('i:'+s.ll.map(x=>x.toFixed(4)),s.ll,'charge','Borne de recharge','charging-station',/\/|^\w{12,}$/.test(s.e.nom_station||'')?s.e.nom_enseigne||'':s.e.nom_station||s.e.nom_enseigne||'',{ir:{...s,rs:sr,pr:new Set(s.pr)}}))}
  refresh()}
+/* rupture passagère déclarée par la station ; « definitive » veut dire que ce carburant n'y est plus vendu */
+const enRupture=(r,k,j=1e4)=>r[k+'_rupture_type']==='temporaire'&&!r[k+'_prix']&&Date.now()-Date.parse(r[k+'_rupture_debut']||0)<j*864e5;
+function rupFiche(r){if(!r)return[];const L=Object.keys(FUELS).filter(k=>enRupture(r,k)).map(k=>{const d=new Date(r[k+'_rupture_debut']);return FUELS[k]+(isNaN(d)?'':` (depuis le ${d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})})`)});return L.length?[el('p',{className:'warn'},'En rupture : '+L.join(', ')+'.')]:[]}
 const prix=p=>p.fx?.[opt.fuel+'_prix']||0,eur=v=>Number(v).toFixed(3).replace('.',',')+' €';
-map.addLayer({id:'prix',type:'symbol',source:'poi',minzoom:9.5,filter:['has','pr'],layout:{'text-field':['get','pr'],'text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,1.75],'text-anchor':'top','symbol-sort-key':['get','pv'],'text-padding':1},paint:{'text-color':['case',['==',['get','bst'],1],'#0b6b2f',['==',['get','g'],'charge'],'#33405c','#8f1b26'],'text-halo-color':['case',['==',['get','bst'],1],'#c9f5d6','#fff'],'text-halo-width':2.4}});
+map.addLayer({id:'prix',type:'symbol',source:'poi',minzoom:9.5,filter:['has','pr'],layout:{'text-field':['get','pr'],'text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,1.75],'text-anchor':'top','symbol-sort-key':['get','pv'],'text-padding':1},paint:{'text-color':['case',['==',['get','bst'],1],'#0b6b2f',['==',['get','bst'],2],'#4a5468',['==',['get','g'],'charge'],'#33405c','#8f1b26'],'text-halo-color':['case',['==',['get','bst'],1],'#c9f5d6','#fff'],'text-halo-width':2.4}});
 
 /* ---------- Horaires : API Transitous (service associatif, usage non commercial et code ouvert) ---------- */
 const jourIso=d=>d.toLocaleDateString('sv-SE'),FER=/RAIL|^SUBURBAN$/;
@@ -1097,7 +1100,7 @@ async function departs(p,box,date){
    ...(suite&&U.length?[el('div',{className:'acts'},plus)]:[]),
    el('p',{className:'note'},'En vert : temps réel. Les autres heures sont théoriques. ',src.size?'Réseaux : '+[...src].slice(0,6).join(', ')+'. ':'',el('a',{href:'https://transitous.org/sources/',target:'_blank',rel:'noopener'},'Données Transitous')))};
  try{await page();dessine()}catch(e){console.warn(e);if(cur!==p)return;const b=el('button',{type:'button',className:'btn'},'Réessayer');b.onclick=()=>departs(p,box,date);box.replaceChildren(note(navigator.onLine?'Les horaires ne répondent pas pour le moment.':'Les horaires demandent une connexion Internet.'),el('div',{className:'acts'},b))}}
-const clair=(b,c)=>{const n=parseInt(c.slice(1),16);if(((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150)b.style.color='#1c2740'};
+const clair=(b,c)=>{const n=parseInt(c.slice(1),16),f=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,L=.2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255);b.style.color=1.05/(L+.05)>=(L+.05)/.0713?'#fff':'#1c2740'};
 
 /* ---------- Favoris et carnet ---------- */
 let favs=store.get('fav',[]),sorties=store.get('sorties',[]);const favK=(ll,id)=>id||ll.map(x=>x.toFixed(5)).join();
@@ -2692,6 +2695,18 @@ function bienvenue(){$('bv')?.remove();let i=0;const W=el('section',{id:'bv'});W
  document.body.append(W);va(0)}
 /* la carte s'ouvre avec la copie gardée ; une version plus récente vient d'arriver en arrière-plan */
 if(!VOIT)navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.k==='neuf')setTimeout(()=>{if(!nav&&!view&&!$('bv')&&street.hidden)say('Nouvelle version prête : toucher pour recharger',9000,()=>location.reload())},3500)});
+
+/* ---------- « Un souci avec l'appli ? » : un mail prérempli, que la personne relit et envoie elle-même ---------- */
+const VSITE='60',PEPINS=[];
+/* dernières erreurs, sans coordonnées ni adresse : elles restent dans la page tant que la personne n'écrit pas */
+const pepin=m=>{m=String(m||'').replace(/https?:\/\/[^\s'")]+/g,u=>{try{return new URL(u).host}catch{return'…'}}).replace(/-?\d+[.,]\d{3,}/g,'…').slice(0,140);if(m&&PEPINS.at(-1)?.m!==m){PEPINS.push({t:Date.now(),m});if(PEPINS.length>5)PEPINS.shift()}};
+addEventListener('error',e=>pepin(e.message));addEventListener('unhandledrejection',e=>pepin(e.reason?.message||e.reason));
+async function monAppareil(){const u=navigator.userAgent,v=+(/LaCarte\/(\d+)/.exec(u)?.[1]||0);const ip=/iPhone OS ([\d_]+)/.exec(u),an=/Android ([\d.]+); ?([^;)]+)/.exec(u);let d=ip?'iPhone, iOS '+ip[1].replace(/_/g,'.'):an?`${an[2].replace(/ Build.*$/,'').trim()}, Android ${an[1]}`:u.replace(/^Mozilla\/5\.0 /,'').slice(0,110);
+ try{const h=await navigator.userAgentData?.getHighEntropyValues(['model','platformVersion','platform']);if(h?.model)d=`${h.model}, ${h.platform} ${h.platformVersion.split('.')[0]}`}catch{}
+ const web=/Chrome\/(\d+)/.exec(u)?.[1];return[`Carte : version ${VSITE}`,APPLI?`Appli ${IOS?'iPhone':'Android'} : version ${v||'inconnue'}${/ Play/.test(u)?' (Play Store)':''}`:'Depuis le site, sans l\'appli',`Appareil : ${d}`,...(web&&!IOS?[`Moteur web : ${web}`]:[]),`Écran : ${innerWidth} × ${innerHeight}, mode ${NUIT?'nuit':'jour'}`,`Connexion : ${navigator.onLine?navigator.connection?.effectiveType||'oui':'hors réseau'}`,`Heure : ${new Date().toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}`,...(PEPINS.length?['Dernières erreurs :',...PEPINS.map(e=>`- ${hmn(new Date(e.t))} ${e.m}`)]:[])].join('\n')}
+async function souci(){const I=await monAppareil(),a=['dan','tousco.org'].join('@'),x=el('textarea',{id:'scT',rows:5,maxLength:1500,placeholder:'Exemple : la photo de la rue ne s\'ouvre pas quand je touche un restaurant'}),corps=()=>`${x.value.trim()||'(décrivez ici ce qui ne va pas)'}\n\n\n--- Pour nous aider à corriger ---\n${I}`;
+ const env=bou('Écrire le mail',()=>{const l=el('a',{href:`mailto:${a}?subject=${encodeURIComponent('La Carte : un souci avec l\'appli')}&body=${encodeURIComponent(corps())}`});document.body.append(l);l.click();l.remove()},'btn go'),cop=bou('Copier',async()=>{try{await navigator.clipboard.writeText(corps());cop.textContent='Copié'}catch{cop.textContent='Copie impossible'}});
+ open('souci','Un souci avec l\'appli ?','Votre message part par mail, et rien ne part sans vous',el('label',{className:'lab',htmlFor:'scT'},'Que s\'est-il passé ?'),x,el('div',{className:'acts'},env,cop),el('p',{className:'note'},'Pas d\'appli de mail ? Touchez Copier, puis collez le texte dans un message à '+a+'.'),el('details',{className:'dep'},el('summary',{},el('span',{},'Informations jointes')),el('p',{className:'note',style:'white-space:pre-line'},I+'\n\nVotre position, vos favoris et vos trajets ne sont pas joints.')),el('p',{className:'note'},'Un commerce est faux ou manque ? Touchez-le sur la carte, puis « Modifier ce lieu ».'))}
 
 
 /* ---------- Clics ---------- */

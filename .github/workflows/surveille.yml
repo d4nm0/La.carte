@@ -1,0 +1,40 @@
+name: Contrôle quotidien de l'appli
+# Ouvre La Carte comme un téléphone et vérifie recherche, trajets, bus, photos, prix et fraîcheur des copies.
+# En cas de panne confirmée, ouvre un ticket assigné au propriétaire du dépôt : GitHub lui envoie un mail.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: "Simuler une panne pour vérifier que le mail d'alerte arrive"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  issues: write
+concurrency: surveille
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Navigateur
+        run: |
+          pip install -q playwright==1.49.1
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Contrôle
+        if: ${{ !inputs.essai }}
+        run: python outils/surveille.py bilan.json
+        continue-on-error: true
+      - name: Panne simulée
+        if: ${{ inputs.essai }}
+        run: echo '{"r":[{"n":"Essai de l alerte","ok":false,"d":"ceci est un essai, l appli marche"}]}' > bilan.json
+      - name: Alerte
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python outils/alerte.py bilan.json
