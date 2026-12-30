@@ -71,7 +71,7 @@ async def prix(g,f,nom):
     # les accolades comptent : sans elles, Playwright recopie tout l'objet carte (deux minutes chez GitHub)
     await g.evaluate("k=>{for(const b of document.querySelectorAll('.chip[data-g]'))if((b.getAttribute('aria-pressed')==='true')!==(b.dataset.g===k))b.click()}",f);await g.evaluate("m=>{__carte.map.jumpTo({center:m,zoom:12.6})}",MTG)
     # les étiquettes doivent être du bon type : juste après le changement de filtre, les anciennes sont encore dessinées
-    lus="__carte.map.queryRenderedFeatures({layers:['prix']}).map(f=>f.properties.pr||'').filter(x=>/^\\d,\\d+ €/.test(x)&&/kWh/.test(x)===%s)"%('true' if f=='charge' else 'false')
+    lus="__carte.map.queryRenderedFeatures({layers:['prix']}).map(f=>f.properties.pr||'').filter(x=>/^\\d,\\d+\\s€/.test(x)&&/kWh/.test(x)===%s)"%('true' if f=='charge' else 'false')
     try:await g.wait_for_function(lus+'.length>1',timeout=40000)
     except Exception:raise Rate(f'aucun prix de {nom} affiché autour de Montargis')
     return await g.evaluate(lus+".slice(0,3).join(', ')")
@@ -97,6 +97,7 @@ async def tour(site,noms=None):
         b=await p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
         c=await b.new_context(viewport={'width':390,'height':844},locale='fr-FR',timezone_id='Europe/Paris',is_mobile=True,has_touch=True,service_workers='block')
         await c.add_init_script("""try{localStorage['carte.modes']??='1';localStorage['carte.on']??='["commerce","resto","sante","service","transit"]'}catch{}""")
+        for m in filter(None,os.environ.get('COUPE','').split()):await c.route(re.compile(m),lambda r:r.abort())  # essai : COUPE='economie.gouv' simule une source en panne
         g=await c.new_page();g.pepins=[];hote=site.split('/')[2]
         # seulement les erreurs de La Carte, pas celles de la visionneuse intégrée
         g.on('pageerror',lambda e:hote in (e.stack or '') and g.pepins.append(e.message[:120]))
