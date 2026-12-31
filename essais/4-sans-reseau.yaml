@@ -1,0 +1,14 @@
+appId: org.tousco.lacarte
+name: Rouvrir la carte sans réseau
+---
+- runFlow: commun/ouvre.yaml
+- waitForAnimationToEnd:
+    timeout: 15000
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Réglages"
+    timeout: 40000
+- takeScreenshot: captures/4-sans-reseau
+- setAirplaneMode: disabled

@@ -1,0 +1,15 @@
+appId: org.tousco.lacarte
+name: Exemple de panne : chercher sans réseau
+tags:
+  - exemple
+---
+# scénario qui échoue exprès, pour voir à quoi ressemble une panne
+- runFlow: commun/ouvre.yaml
+- setAirplaneMode: enabled
+- tapOn:
+    id: "q"
+- inputText: "boulangerie a orleans"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ".*résultats autour d.Orléans.*"
+    timeout: 25000

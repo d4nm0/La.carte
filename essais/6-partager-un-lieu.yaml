@@ -1,0 +1,22 @@
+appId: org.tousco.lacarte
+name: Partager l'adresse d'un commerce
+---
+- runFlow: commun/ouvre.yaml
+- tapOn:
+    id: "q"
+- inputText: "boulangerie"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ".*résultats autour.*"
+    timeout: 40000
+- tapOn: "Chez Khrystel et Bruno.*"
+- extendedWaitUntil:
+    visible: "Partager"
+    timeout: 15000
+- tapOn: "Partager"
+# la fenêtre de partage d'Android, avec le nom, l'adresse et le lien
+- extendedWaitUntil:
+    visible: ".*carte.tousco.org.*"
+    timeout: 20000
+- takeScreenshot: captures/6-partage
+- pressKey: Back

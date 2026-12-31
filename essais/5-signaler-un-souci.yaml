@@ -1,0 +1,18 @@
+appId: org.tousco.lacarte
+name: Préparer un mail avec « Un souci avec l'appli ? »
+---
+- runFlow: commun/ouvre.yaml
+- tapOn: "Réglages"
+- scrollUntilVisible:
+    element: "Un souci avec l.appli.*"
+    direction: DOWN
+    timeout: 40000
+- tapOn: "Un souci avec l.appli.*"
+- extendedWaitUntil:
+    visible: "Écrire le mail"
+    timeout: 10000
+- tapOn:
+    id: "scT"
+- inputText: "essai automatique"
+- assertVisible: ".*dan@tousco.org.*"
+- takeScreenshot: captures/5-souci

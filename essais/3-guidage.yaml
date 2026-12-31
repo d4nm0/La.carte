@@ -1,0 +1,86 @@
+appId: org.tousco.lacarte
+name: Rouler jusqu'à la gare de Montargis
+---
+- runFlow: commun/ouvre.yaml
+- tapOn:
+    id: "q"
+- inputText: "gare de montargis"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ".*résultats autour.*"
+    timeout: 40000
+- tapOn: "Montargis.*Gare.*"
+- extendedWaitUntil:
+    visible: "Y aller"
+    timeout: 15000
+- tapOn: "Y aller"
+- extendedWaitUntil:
+    visible: "Démarrer le guidage"
+    timeout: 45000
+- startRecording: captures/3-guidage
+- tapOn: "Démarrer le guidage"
+- extendedWaitUntil:
+    visible: "Quitter"
+    timeout: 20000
+# la voiture roule vraiment sur le trajet, à 40 km/h
+- travel:
+    points:
+      - 47.99768,2.73299
+      - 47.99811,2.73308
+      - 47.99845,2.73312
+      - 47.99891,2.73326
+      - 47.99922,2.73339
+      - 47.99955,2.73353
+      - 48.00030,2.73389
+      - 48.00062,2.73404
+      - 48.00093,2.73419
+      - 48.00173,2.73454
+      - 48.00178,2.73505
+      - 48.00185,2.73556
+      - 48.00190,2.73603
+      - 48.00196,2.73659
+      - 48.00205,2.73719
+      - 48.00222,2.73805
+      - 48.00234,2.73870
+    speed: 11
+- takeScreenshot: captures/3a-guidage
+# appli en arrière-plan : la notification de guidage doit rester
+- pressKey: Home
+- swipe:
+    start: 50%,1%
+    end: 50%,80%
+- extendedWaitUntil:
+    visible: ".*La Carte.*"
+    timeout: 10000
+- takeScreenshot: captures/3b-notification
+- pressKey: Back
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Quitter"
+    timeout: 20000
+- travel:
+    points:
+      - 48.00241,2.73924
+      - 48.00267,2.73982
+      - 48.00289,2.74038
+      - 48.00310,2.74090
+      - 48.00329,2.74133
+      - 48.00347,2.74189
+      - 48.00376,2.74217
+      - 48.00405,2.74250
+      - 48.00431,2.74286
+      - 48.00487,2.74363
+      - 48.00522,2.74411
+      - 48.00619,2.74397
+      - 48.00633,2.74443
+      - 48.00672,2.74436
+      - 48.00710,2.74426
+      - 48.00710,2.74375
+      - 48.00704,2.74377
+    speed: 11
+- extendedWaitUntil:
+    visible: ".*arrivé.*"
+    timeout: 20000
+- takeScreenshot: captures/3c-arrivee
+- stopRecording

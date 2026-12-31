@@ -1,0 +1,23 @@
+appId: org.tousco.lacarte
+name: Chercher une boulangerie et préparer le trajet
+---
+- runFlow: commun/ouvre.yaml
+- tapOn:
+    id: "q"
+- inputText: "boulangerie"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ".*résultats autour.*"
+    timeout: 40000
+- takeScreenshot: captures/2a-resultats
+- tapOn: "Chez Khrystel et Bruno.*"
+- extendedWaitUntil:
+    visible: "Y aller"
+    timeout: 15000
+- takeScreenshot: captures/2b-fiche
+- tapOn: "Y aller"
+- extendedWaitUntil:
+    visible: "Démarrer le guidage"
+    timeout: 45000
+- assertVisible: ".*min.*"
+- takeScreenshot: captures/2c-trajet
