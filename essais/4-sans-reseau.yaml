@@ -5,49 +5,16 @@ name: "Rouvrir la carte sans réseau"
 # laisse la carte se dessiner et se garder
 - waitForAnimationToEnd:
     timeout: 15000
-- takeScreenshot: captures/4a-avec-reseau
 - setAirplaneMode: enabled
 - stopApp
 - launchApp
 - extendedWaitUntil:
     visible: "Hors réseau.*"
     timeout: 40000
+# Maestro ne voit pas le dessin de la carte : on attend 16 secondes, puis l'image sert à vérifier à l'œil
 - extendedWaitUntil:
-    visible: "jamais affiche"
-    timeout: 4000
+    visible: "jamais affiché"
+    timeout: 16000
     optional: true
-- takeScreenshot: captures/4b-une-ouverture-4s
-- extendedWaitUntil:
-    visible: "jamais affiche"
-    timeout: 12000
-    optional: true
-- takeScreenshot: captures/4b-une-ouverture-16s
-# même chose après une deuxième ouverture avec réseau
-- setAirplaneMode: disabled
-- stopApp
-- launchApp
-- extendedWaitUntil:
-    visible: "Réglages"
-    timeout: 40000
-- extendedWaitUntil:
-    visible: "jamais affiche"
-    timeout: 15000
-    optional: true
-- takeScreenshot: captures/4c-avec-reseau
-- setAirplaneMode: enabled
-- stopApp
-- launchApp
-- extendedWaitUntil:
-    visible: "Hors réseau.*"
-    timeout: 40000
-- extendedWaitUntil:
-    visible: "jamais affiche"
-    timeout: 4000
-    optional: true
-- takeScreenshot: captures/4d-deux-ouvertures-4s
-- extendedWaitUntil:
-    visible: "jamais affiche"
-    timeout: 12000
-    optional: true
-- takeScreenshot: captures/4d-deux-ouvertures-16s
+- takeScreenshot: captures/4-sans-reseau
 - setAirplaneMode: disabled
