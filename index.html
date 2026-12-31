@@ -2167,12 +2167,18 @@ function vPast(L){const I={};for(const{g}of L){if(vVu.has(g))continue;vVu.add(g)
 let vSuit=true,vZ=15,vRet=0;const vMoi=()=>moi&&Date.now()-moi.t<12*36e5?moi.ll:null,vIci=()=>nav?.q||vMoi()||map.getCenter().toArray();
 function vCentre(d=700){const ll=vMoi();if(!VOIT||nav||!vSuit||!ll||view==='route'&&rt.R.length)return;map.easeTo({center:ll,zoom:vZ,bearing:0,pitch:0,offset:[(VM.l-VM.r)/2,(VM.t-VM.b)/2],duration:d},{geolocateSource:true})}
 function vLibre(){if(nav){nav.suit=false;return}vSuit=false;clearTimeout(vRet);vRet=setTimeout(()=>{vSuit=true;vCentre()},20000)}
-if(VOIT){geo.on('geolocate',()=>vCentre());setInterval(()=>{if(!nav&&!geoOn())geoOuvre(true)},8000)}
-function vLieux(){const c=rt.from||vIci(),L=[...Object.keys(FIXE).filter(k=>fixe[k]).map(k=>vLieu(FIXE[k],fixe[k].n,fixe[k].ll,k)),...store.get('recents',[]).filter(m=>m.ll).slice(0,4).map(m=>vLieu(m.n,m.s,m.ll,'recent')),...store.get('fav',[]).map(f=>[dist(c,f.ll),f]).sort((a,b)=>a[0]-b[0]).slice(0,20).map(([,f])=>vLieu(f.n,f.note||f.sub,f.ll,'fav'))].map(x=>({...x,d:Math.round(dist(c,x.ll))}));vHits=L;dire('vlieux',{L,I:vPast(L)})}
+/* au démarrage, la dernière position retenue peut dater d'un autre endroit (le travail, la veille) : la liste est refaite dès que le GPS répond, puis en roulant */
+let vRef=null,vRefT=0,vFix=false,vVif=()=>{},vDer=[];const vPret=new Promise(f=>{vVif=f});
+function vSuitL(e){const vif=Date.now()-(e?.timestamp||Date.now())<6e4,un=vif&&!vFix;if(un){vFix=true;vVif()}if(nav||!vRef||!moi)return;if(dist(vRef,moi.ll)>100&&(un||Date.now()-vRefT>1e4))vLieux(true)}
+if(VOIT){geo.on('geolocate',e=>{vCentre();vSuitL(e)});setInterval(()=>{if(!nav&&!geoOn())geoOuvre(true)},8000)}
+function vLieux(suite){const c=nav||vMoi()?vIci():rt.from||vIci();vRef=c;vRefT=Date.now();
+ /* en roulant, seules les distances changent : Android Auto limite le nombre d'écrans différents */
+ if(suite&&vDer.length){const L=vDer.map(x=>({...x,d:Math.round(dist(c,x.ll))}));if(vHits===vDer)vHits=L;vDer=L;return dire('vlieux',{L,I:{}})}
+ const L=[...Object.keys(FIXE).filter(k=>fixe[k]).map(k=>vLieu(FIXE[k],fixe[k].n,fixe[k].ll,k)),...store.get('recents',[]).filter(m=>m.ll).slice(0,4).map(m=>vLieu(m.n,m.s,m.ll,'recent')),...store.get('fav',[]).map(f=>[dist(c,f.ll),f]).sort((a,b)=>a[0]-b[0]).slice(0,20).map(([,f])=>vLieu(f.n,f.note||f.sub,f.ll,'fav'))].map(x=>({...x,d:Math.round(dist(c,x.ll))}));vHits=vDer=L;dire('vlieux',{L,I:vPast(L)})}
 /* recherche : adresse, enseigne ou envie (« station essence », « boulangerie ouverte ») */
 /* « super u amilly », « gare de montargis » : ce qu'on cherche, puis où */
 async function vCherche(t,id){const j=++vJeton,fin=L=>{if(j!==vJeton)return;vHits=L;const c=vIci();L=L.slice(0,20).map(x=>({...x,d:Math.round(dist(c,x.ll))}));dire('vres',{id,L,I:vPast(L)})},R=()=>(rech?.L||[]).filter(([,p])=>/d[ée]fib/i.test(t)||!/^Défib/.test(p.label)).map(([,p])=>vLieu(p.n||p.label,[prixT(p),p.n?p.label:''].filter(Boolean).join(', '),p.ll,p.g,GROUPS[p.g][1]+':'+p.ic)).concat((rech?.reg||[]).map(e=>vLieu(e.n,e.s,e.ll,'adr')));
- try{const c=vIci();map.jumpTo({center:c});const X=comprendre(t),ville=X.C.length&&!X.ville&&(await communes(t,map.getCenter().toArray()).catch(()=>[])).some(v=>v.exact&&v.pop>2e4);if(X.C.length&&!ville){await chercher({cat:X.C[0],ouv:X.ouv,ville:X.ville});return fin(R())}q.value=t;const k=norm(t),W=k.split(' '),num=/^\d/.test(t);
+ try{if(!vFix&&!nav)await Promise.race([vPret,new Promise(f=>setTimeout(f,6000))]);if(j!==vJeton)return;const c=vIci();map.jumpTo({center:c});const X=comprendre(t),ville=X.C.length&&!X.ville&&(await communes(t,map.getCenter().toArray()).catch(()=>[])).some(v=>v.exact&&v.pop>2e4);if(X.C.length&&!ville){await chercher({cat:X.C[0],ouv:X.ouv,ville:X.ville});return fin(R())}q.value=t;const k=norm(t),W=k.split(' '),num=/^\d/.test(t);
   /* adresses et enseignes proches cherchées ensemble : un commerce à côté passe avant une rue du même nom à 300 km */
   const delai=n=>new Promise(f=>setTimeout(f,n)),E=num?null:chercher({nom:t,ref:c,loin:2}).then(R,()=>[]),Vi=num||W.length<2?null:Promise.race([ouVille(t,c),delai(3000)]);await Promise.race([suggest(),delai(4000)]);sug.hidden=true;const A=hits.filter(h=>h.mem?.ll),tout=h=>W.every(w=>norm(h.n+' '+h.s).includes(w)),L=h=>vLieu(h.n,h.s,h.mem.ll,'adr');
   if(num||W.length>1&&A[0]&&tout(A[0])&&(dist(c,A[0].mem.ll)<6e4||norm(A[0].s).split(' ').some(w=>w.length>2&&/[a-z]/.test(w)&&W.includes(w))))if(A.length&&!/^gare\b/i.test(t))return fin(A.map(L));
@@ -2301,7 +2307,7 @@ function demarrer(){if(!navigator.geolocation&&!APPLI)return say('La position n\
  nav={...prepare(r),k:0,dit:{},hors:0,suit:true,cap:null,via:(r.ve?.via||rt.via).map(v=>({...v})),but:rt.to,n:rt.n,mode:rt.mode,der:0,calc:0,vit:0};if(nav.mode==='car'&&!VOIT&&gar)garer(null);epure(true);rt.R=[r];rt.i=0;dessineRoute();document.body.classList.add('guide');sheet.hidden=true;gui.hidden=false;map.getSource('sel').setData(empty);map.resize();
  zTrajet(r);parle('C\'est parti. '+nav.M[0].v);veille();navEv();vifMaj();dessineGuide({d:nav.M[1]?.at??0,m:nav.M[1]||nav.M[0],reste:r.ve?.t??r.du,rd:r.di},'Recherche de votre position…');
  if(APPLI)return dire('guide',{n:nav.n,mode:nav.mode});nav.w=navigator.geolocation.watchPosition(position,e=>{if(nav)$('gE').textContent=e.code===1?'Position refusée : autorisez-la dans le navigateur.':'Signal GPS perdu…'},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
-function arreter(){if(!nav)return;clearInterval(vSim);vSim=0;if(VOIT)dire('vfin',{});dire('fin',{});if(!APPLI)navigator.geolocation.clearWatch(nav.w);nav.wl?.release?.().catch(()=>{});window.speechSynthesis?.cancel();nav=null;epure(false);rt.mode=store.get('mode','car');gui.hidden=true;document.body.classList.remove('guide');glisseFin();effaceRoute();rt.from=null;rt.via=[];rt.R=[];view=null;map.easeTo({pitch:0,bearing:0,duration:500});map.resize()}
+function arreter(){if(!nav)return;clearInterval(vSim);vSim=0;if(VOIT){if(nav.q)moi={ll:nav.q,t:Date.now()};vLieux();dire('vfin',{})}dire('fin',{});if(!APPLI)navigator.geolocation.clearWatch(nav.w);nav.wl?.release?.().catch(()=>{});window.speechSynthesis?.cancel();nav=null;epure(false);rt.mode=store.get('mode','car');gui.hidden=true;document.body.classList.remove('guide');glisseFin();effaceRoute();rt.from=null;rt.via=[];rt.R=[];view=null;map.easeTo({pitch:0,bearing:0,duration:500});map.resize()}
 function position(g){if(!nav||nav.fini)return;const c=g.coords;if(c.accuracy>120){$('gE').textContent='Signal GPS faible…';return}
  const p=[c.longitude,c.latitude],N=nav,C=N.r.co,kx=Math.cos(p[1]*Math.PI/180)*111320,ky=111320;if(c.speed!=null&&c.speed>=0)N.vit=c.speed;else if(N.p){const dt=(g.timestamp-N.t)/1e3;if(dt>.5)N.vit=N.vit*.5+dist(N.p,p)/dt*.5}
  /* recale sur le tracé, d'abord près de la dernière position connue */
@@ -2708,7 +2714,7 @@ function bienvenue(){$('bv')?.remove();let i=0;const W=el('section',{id:'bv'});W
 if(!VOIT)navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.k==='neuf')setTimeout(()=>{if(!nav&&!view&&!$('bv')&&street.hidden)say('Nouvelle version prête : toucher pour recharger',9000,()=>location.reload())},3500)});
 
 /* ---------- « Un souci avec l'appli ? » : un mail prérempli, que la personne relit et envoie elle-même ---------- */
-const VSITE='61',PEPINS=[];
+const VSITE='62',PEPINS=[];
 /* dernières erreurs, sans coordonnées ni adresse : elles restent dans la page tant que la personne n'écrit pas */
 const pepin=m=>{m=String(m||'').replace(/https?:\/\/[^\s'")]+/g,u=>{try{return new URL(u).host}catch{return'…'}}).replace(/-?\d+[.,]\d{3,}/g,'…').slice(0,140);if(m&&PEPINS.at(-1)?.m!==m){PEPINS.push({t:Date.now(),m});if(PEPINS.length>5)PEPINS.shift()}};
 addEventListener('error',e=>pepin(e.message));addEventListener('unhandledrejection',e=>pepin(e.reason?.message||e.reason));
