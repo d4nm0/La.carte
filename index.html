@@ -88,6 +88,7 @@ label.r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px 
 .ph{display:block;width:100%;padding:0;margin:0 0 12px;border:0;border-radius:14px;overflow:hidden;position:relative;background:var(--soft);animation:phA .25s}@keyframes phA{from{opacity:0}}.phi{display:block;height:148px;background-size:cover;background-position:50% 45%}.ph small{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 7px;text-align:left;color:#fff;font-size:13px;background:linear-gradient(transparent,#000a)}
 .garM{width:40px;height:40px;padding:0;border-radius:50%;background:#1c684e;border:3px solid #fff;box-shadow:0 2px 8px #0006;display:grid;place-items:center}.garM svg{width:20px;height:20px;fill:#fff}.guide .garM{display:none}
 #bv{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#0c2f2366}#bv>div{width:100%;max-width:460px;box-sizing:border-box;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 22px calc(22px + var(--b));box-shadow:0 -4px 24px #0005}@media(min-width:760px){#bv{align-items:center}#bv>div{border-radius:24px}}#bv h2{margin:18px 0 6px;font-size:26px;line-height:1.15;outline:0}#bv p{margin:0 0 10px;font-size:17px;line-height:1.4}#bv .note{font-size:14px}#bv .gros{margin-top:10px;width:100%}.bvH{display:flex;align-items:center;justify-content:space-between;min-height:44px}.bvP{display:flex;gap:7px}.bvP b{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .2s}.bvP b.on{width:24px;background:var(--pri)}.bvI{display:flex;gap:10px;padding:6px 0 0}.bvI i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.bvI svg{width:23px;height:23px;fill:#fff}.bvI .pt{width:64px;height:64px;background:#1c684e}.bvI .pt svg{width:32px;height:32px}.bvE{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 0}.bvE .btn{display:flex;align-items:center;gap:8px}.bvE i{display:grid}.bvE svg{width:17px;height:17px;fill:currentColor}
+#vl{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:calc(24px + var(--t)) 28px calc(24px + var(--b));box-sizing:border-box;background:#123d30;color:#fff;text-align:center;touch-action:none;animation:phA .25s}#vl svg{width:min(210px,52vw);display:block}.vlT{max-width:420px}#vl h2{margin:0 0 12px;font-size:27px;line-height:1.2;letter-spacing:-.3px}#vl p{margin:0;font-size:18px;line-height:1.45;color:#d5e8de}#vl button{margin-top:26px;min-height:52px;padding:0 24px;border-radius:26px;font:600 17px/1.2 inherit;font-family:inherit;background:#fff;color:#123d30;border:0}#vl .vlU{background:none;color:#fff;box-shadow:inset 0 0 0 2px #8fd3a8}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :root[data-nuit]{color-scheme:dark;--ink:#e8ecf5;--mut:#a3adc2;--line:#333c50;--bg:#1a2030;--soft:#272f42;--pri:#8fd3a8}
 [data-nuit] body{background:#12161f}[data-nuit] #stat,[data-nuit] .hl .top::before{background:#e8ecf5;color:#1a2030}[data-nuit] .btn.go{background:#25835a}[data-nuit] .warn{background:#40330f}[data-nuit] .ok,[data-nuit] .rt{color:#6fd08c}[data-nuit] .ko{color:#ff9a92}[data-nuit] .mo{color:#ffbe6b}[data-nuit] .et5 .p,[data-nuit] .choix label.p{color:#ffb03b}
@@ -996,18 +997,18 @@ async function streetNear(ll,btn){
 const APPLI=window.CarteAppli||null,IOS=!!APPLI&&/LaCarte\/\d+ iOS/.test(navigator.userAgent),dire=(a,o)=>{try{APPLI?.postMessage(JSON.stringify({a,...o}))}catch(e){console.warn(e)}};
 if(APPLI)APPLI.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
  if(m.k==='v')voitRecu(m);
- else if(m.k==='pos'){if(!vSim)position({timestamp:m.t,coords:{latitude:m.lat,longitude:m.lon,accuracy:m.pr,speed:m.vit??null,heading:m.cap??null}})}
+ else if(m.k==='pos'){if(!VOIT)vlVit([m.lon,m.lat],m.vit??null);if(!vSim)position({timestamp:m.t,coords:{latitude:m.lat,longitude:m.lon,accuracy:m.pr,speed:m.vit??null,heading:m.cap??null}})}
  else if(m.k==='gps'&&nav&&!nav.fini)$('gE').textContent=m.e;
  else if(m.k==='stop')arreter();
  /* iPhone : consigne déjà dite par le téléphone pendant que la page dormait */
  else if(m.k==='dit'&&nav&&nav.r.__id===m.id)nav.dit[m.i]=Math.max(nav.dit[m.i]||0,m.e);
- else if(m.k==='lien'){const u=new URL(m.u,location.href),h=u.hash,sp=/^#(transfert=|vie-privee)/.test(h);history.replaceState(null,'',u.pathname+u.search+(sp?'':h));osmRetour(u.search)||surHash(h)||ouvrirLien()}};
+ else if(m.k==='lien'){if(vlRecoit(m.u))return;const u=new URL(m.u,location.href),h=u.hash,sp=/^#(transfert=|vie-privee)/.test(h);history.replaceState(null,'',u.pathname+u.search+(sp?'':h));osmRetour(u.search)||surHash(h)||ouvrirLien()}};
 /* iPhone : le système endort parfois la page écran éteint, l'application garde donc le trajet et prend le relais */
 if(IOS){let n=0;const num=()=>nav.r.__id??=++n;window.__etatNav=()=>{if(!nav||nav.fini)return null;const K=Object.keys(nav.dit),i=+K.at(-1)||0;return{id:num(),i,k:nav.dit[i]||0}};
  window.__trace=()=>nav&&!nav.fini?JSON.stringify({id:num(),n:nav.n,mode:nav.mode,but:nav.but.map(Number),via:nav.via.map(v=>v.ll),opt:nav.r.opt||null,co:nav.r.co,M:nav.M.map(m=>({at:m.at,s:(m.s||0)+(m.p||0),t:m.t,v:m.v,al:m.al}))}):null}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!VOIT&&(opt.theme||'auto')==='auto'&&!nav&&sheet.hidden&&street.hidden)location.reload()});
 /* bouton retour : vrai si quelque chose a été fermé */
-window.__retour=()=>{const D=$('qrD');if(D){D.close();return true}if($('bv')){bvFin();return true}if(!street.hidden){$('sX').click();return true}if(nav)return false;if(!sug.hidden){sug.hidden=true;q.blur();return true}if(!sheet.hidden){close();return true}return false};
+window.__retour=()=>{if(vlD)return false;const D=$('qrD');if(D){D.close();return true}if($('bv')){bvFin();return true}if(!street.hidden){$('sX').click();return true}if(nav)return false;if(!sug.hidden){sug.hidden=true;q.blur();return true}if(!sheet.hidden){close();return true}return false};
 
 /* ---------- Conservation des lieux dans l'appareil (IndexedDB) ---------- */
 const IDB=(()=>{let p;const db=()=>p??=new Promise((r,j)=>{const q=indexedDB.open('carte-libre',1);q.onupgradeneeded=()=>q.result.createObjectStore('cells');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
@@ -2713,8 +2714,35 @@ function bienvenue(){$('bv')?.remove();let i=0;const W=el('section',{id:'bv'});W
 /* la carte s'ouvre avec la copie gardée ; une version plus récente vient d'arriver en arrière-plan */
 if(!VOIT)navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.k==='neuf')setTimeout(()=>{if(!nav&&!view&&!$('bv')&&street.hidden)say('Nouvelle version prête : toucher pour recharger',9000,()=>location.reload())},3500)});
 
+/* ---------- La Carte est ouverte sur l'écran de la voiture : le téléphone se met en retrait ---------- */
+/* l'écran de la voiture tient un verrou du navigateur tant qu'il vit : débranché, arrêté ou planté, le verrou tombe tout seul et le téléphone se libère */
+const VL='carte-voiture',vlC=APPLI&&navigator.locks&&typeof BroadcastChannel==='function'?new BroadcastChannel(VL):null;let vlD=null,vlVu=0,vlBouge=0,vlLibre=false,vlP=null,vlLien=null,vlDit='';
+if(VOIT&&vlC){navigator.locks.request(VL,()=>{vlC.postMessage('la');return new Promise(()=>{})}).catch(e=>console.warn(e));vlC.onmessage=e=>{if(e.data==='lieux'){recents=store.get('recents',[]);if(!nav&&vRef)vLieux()}}}
+const vlAuto=()=>vlC?.postMessage('lieux');
+/* destination envoyée dans les récents : elle apparaît en haut de la liste, dans la voiture */
+function vlEnvoie(n,ll){if(!Object.values(FIXE).includes(n)&&!favs.some(f=>f.n===n))retenir({mem:{n,s:'',ll:ll.map(Number)}});vlAuto()}
+function vlTexte(){if(!vlD)return;const g=nav&&!nav.fini,arret=!g&&Date.now()-vlBouge>3e4,k=[!!g,g&&nav.n,arret,vlLien].join('|');if(k===vlDit)return;vlDit=k;
+ const B=(t,f,c)=>{const b=el('button',{type:'button',className:c},t);b.onclick=f;return b};
+ vlD.querySelector('.vlT').replaceChildren(el('h2',{id:'vlH'},'La Carte est sur l\'écran de votre voiture'),
+  el('p',{},g?`Le guidage vers ${nav.n} continue ici, avec la voix. Pour le passer sur la voiture, touchez ${nav.n} dans la liste de son écran.`:vlLien?`${vlLien} est dans la liste, sur l'écran de la voiture.`:'Le téléphone est verrouillé pendant ce temps. Il revient tout seul quand la voiture est débranchée.'),
+  ...(g?[B('Arrêter ce guidage',()=>{arreter();vlTexte()},'btn')]:arret?[B('À l\'arrêt : utiliser le téléphone',()=>{vlLibre=true;vlOte()},'vlU')]:[]))}
+function vlPose(){if(vlD)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.activeElement?.blur?.();vlBouge=Date.now();vlDit='';vlP=null;
+ vlD=el('div',{id:'vl'},el('div',{className:'vlB'}),el('div',{className:'vlT'}));vlD.setAttribute('role','dialog');vlD.setAttribute('aria-modal','true');vlD.setAttribute('aria-labelledby','vlH');
+ vlD.firstChild.innerHTML='<svg viewBox="0 0 120 84" aria-hidden="true"><rect x="4" y="4" width="112" height="66" rx="11" fill="#0e3425" stroke="#8fd3a8" stroke-width="4"/><path d="M18 60 42 34l20 12 34-30" fill="none" stroke="#8fd3a8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M60 18c-8.300 0-15 6.500-15 14.600C45 43 60 57 60 57s15-14 15-24.400C75 24.500 68.300 18 60 18Z" fill="#fff"/><circle cx="60" cy="32.500" r="5.500" fill="#1c684e"/><path d="M44 80h32" stroke="#8fd3a8" stroke-width="5" stroke-linecap="round"/></svg>';
+ for(const e of document.body.children)if(!e.inert&&e.tagName!=='SCRIPT'){e.inert=true;e.dataset.vl=''}document.body.append(vlD);vlTexte();
+ if(nav&&!nav.fini&&nav.mode==='car'&&nav.but)vlEnvoie(nav.n,nav.but);if(!nav&&!geoOn())geoOuvre(true)}
+function vlOte(){if(!vlD)return;vlD.remove();vlD=null;document.querySelectorAll('[data-vl]').forEach(e=>{e.inert=false;delete e.dataset.vl});vlLien=null;recents=store.get('recents',[]);gar=store.get('gar',null);majGar()}
+/* la voiture roule : on le voit à la vitesse du GPS, ou à la distance entre deux positions */
+function vlVit(ll,v){const t=Date.now(),a=vlP;vlP={ll,t};if(v==null&&a&&t>a.t+500)v=dist(a.ll,ll)/((t-a.t)/1e3);if(v>2.5&&v<90){vlBouge=t;if(vlLibre&&v>4){vlLibre=false;vlVoit()}}}
+async function vlVoit(){let la=false;try{la=(await navigator.locks.query()).held.some(l=>l.name===VL)}catch{return}
+ /* l'écran de la voiture se recharge parfois (passage en mode nuit) : on attend quelques secondes avant de rendre la main */
+ if(la){vlVu=Date.now();if(!vlD&&!vlLibre)vlPose()}else if(Date.now()-vlVu>5000){vlLibre=false;vlOte()}vlTexte()}
+if(vlC&&!VOIT){vlC.onmessage=()=>vlVoit();setInterval(()=>{if(!document.hidden)vlVoit()},2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vlVoit()});geo.on('geolocate',e=>vlVit([e.coords.longitude,e.coords.latitude],e.coords.speed));vlVoit()}
+/* lien reçu d'une autre application pendant ce temps : un point part dans la liste de la voiture, le reste est ignoré */
+function vlRecoit(u){if(!vlD)return false;const P=new URL(u,location.href).searchParams,ll=(P.get('point')||'').split(',').map(Number).reverse(),n=(P.get('nom')||'Lieu reçu').slice(0,80);if(ll.length===2&&ll.every(Number.isFinite)&&Math.abs(ll[1])<=90&&Math.abs(ll[0])<=180){vlEnvoie(n,ll);vlLien=n;vlTexte();return true}return false}
+
 /* ---------- « Un souci avec l'appli ? » : un mail prérempli, que la personne relit et envoie elle-même ---------- */
-const VSITE='62',PEPINS=[];
+const VSITE='63',PEPINS=[];
 /* dernières erreurs, sans coordonnées ni adresse : elles restent dans la page tant que la personne n'écrit pas */
 const pepin=m=>{m=String(m||'').replace(/https?:\/\/[^\s'")]+/g,u=>{try{return new URL(u).host}catch{return'…'}}).replace(/-?\d+[.,]\d{3,}/g,'…').slice(0,140);if(m&&PEPINS.at(-1)?.m!==m){PEPINS.push({t:Date.now(),m});if(PEPINS.length>5)PEPINS.shift()}};
 addEventListener('error',e=>pepin(e.message));addEventListener('unhandledrejection',e=>pepin(e.reason?.message||e.reason));

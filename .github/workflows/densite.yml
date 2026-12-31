@@ -2,7 +2,7 @@ name: Un seul essai Android
 on:
   workflow_dispatch:
     inputs:
-      essai: { description: 'widgets, densite ou voiture', default: densite }
+      essai: { description: 'widgets, densite, voiture ou verrou', default: densite }
 permissions:
   contents: read
 concurrency:
