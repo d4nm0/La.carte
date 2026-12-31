@@ -11,7 +11,7 @@ def main(f):
     except Exception:R=[{'n':'Le contrôle lui-même','ok':False,'d':"le robot s'est arrêté avant la fin"}]
     K=[r for r in R if not r['ok']];T=[t for t in json.loads(gh('issue','list','-R',REPO,'--label',ET,'--state','open','--json','number,body,comments','--limit','5'))]
     cle='<!-- '+' | '.join(sorted(r['n'] for r in K))+' -->'
-    corps=f"@{QUI} Le contrôle du matin a trouvé un problème, confirmé par un second essai 10 minutes plus tard.\n\n"+'\n'.join(f"- **{r['n']}** : {r['d'].replace('@','(a)')}" for r in K)+f"\n\nLe reste fonctionne ({len(R)-len(K)} contrôles sur {len(R)}). [Voir le détail]({SUIVI})\n\nCe ticket se ferme tout seul dès que le contrôle repasse.\n{cle}"
+    corps=f"@{QUI} En panne : {', '.join(r['n'] for r in K)}. Panne confirmée par un second essai 10 minutes plus tard.\n\n"+'\n'.join(f"- **{r['n']}** : {r['d'].replace('@','(a)')}" for r in K)+f"\n\nContrôles réussis : {len(R)-len(K)} sur {len(R)}. [Voir le détail]({SUIVI})\n\nCe ticket se ferme tout seul dès que le contrôle repasse.\n{cle}"
     if K and not T:
         gh('label','create',ET,'-R',REPO,'--force','--color','1c684e','--description','Contrôle automatique du matin')
         print('ticket ouvert',gh('issue','create','-R',REPO,'--title','La Carte : '+(K[0]['n'] if len(K)==1 else f'{len(K)} contrôles')+' en panne','--label',ET,'--assignee',QUI,'--body',corps))
