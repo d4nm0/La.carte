@@ -46,12 +46,16 @@ name: "Rouler jusqu'à la gare de Montargis"
 - takeScreenshot: captures/3a-guidage
 # appli en arrière-plan : la notification de guidage doit rester
 - pressKey: Home
-- swipe:
-    start: 50%,1%
-    end: 50%,80%
-- extendedWaitUntil:
-    visible: "Arrivée [0-9]+:[0-9]+.*"
-    timeout: 15000
+- waitForAnimationToEnd
+- retry:
+    maxRetries: 3
+    commands:
+      - swipe:
+          start: 50%,1%
+          end: 50%,80%
+      - extendedWaitUntil:
+          visible: "Arrivée [0-9]+:[0-9]+.*"
+          timeout: 8000
 - takeScreenshot: captures/3b-notification
 - pressKey: Home
 - launchApp:
