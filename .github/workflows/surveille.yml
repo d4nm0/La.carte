@@ -3,7 +3,7 @@ name: Contrôle quotidien de l'appli
 # En cas de panne confirmée, ouvre un ticket assigné au propriétaire du dépôt : GitHub lui envoie un mail.
 on:
   schedule:
-    - cron: '23 5 * * *'
+    - cron: '11 0 * * *' # GitHub le lance avec 6 à 8 h de retard, donc le matin
   workflow_dispatch:
     inputs:
       essai:
