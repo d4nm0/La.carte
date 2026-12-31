@@ -1,5 +1,5 @@
 appId: org.tousco.lacarte
-name: Exemple de panne : chercher sans réseau
+name: "Exemple de panne : chercher sans réseau"
 tags:
   - exemple
 ---

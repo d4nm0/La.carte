@@ -1,5 +1,5 @@
 appId: org.tousco.lacarte
-name: Chercher une boulangerie et préparer le trajet
+name: "Chercher une boulangerie et préparer le trajet"
 ---
 - runFlow: commun/ouvre.yaml
 - tapOn:

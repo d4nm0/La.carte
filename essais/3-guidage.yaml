@@ -1,5 +1,5 @@
 appId: org.tousco.lacarte
-name: Rouler jusqu'à la gare de Montargis
+name: "Rouler jusqu'à la gare de Montargis"
 ---
 - runFlow: commun/ouvre.yaml
 - tapOn:

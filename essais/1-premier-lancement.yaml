@@ -1,5 +1,5 @@
 appId: org.tousco.lacarte
-name: Premier lancement
+name: "Premier lancement"
 ---
 - setLocation:
     latitude: 47.9977

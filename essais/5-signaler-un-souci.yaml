@@ -1,5 +1,5 @@
 appId: org.tousco.lacarte
-name: Préparer un mail avec « Un souci avec l'appli ? »
+name: "Préparer un mail avec « Un souci avec l'appli ? »"
 ---
 - runFlow: commun/ouvre.yaml
 - tapOn: "Réglages"

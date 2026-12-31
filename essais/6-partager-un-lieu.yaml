@@ -1,5 +1,5 @@
 appId: org.tousco.lacarte
-name: Partager l'adresse d'un commerce
+name: "Partager l'adresse d'un commerce"
 ---
 - runFlow: commun/ouvre.yaml
 - tapOn:

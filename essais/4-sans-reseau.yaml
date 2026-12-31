@@ -1,5 +1,5 @@
 appId: org.tousco.lacarte
-name: Rouvrir la carte sans réseau
+name: "Rouvrir la carte sans réseau"
 ---
 - runFlow: commun/ouvre.yaml
 - waitForAnimationToEnd:
