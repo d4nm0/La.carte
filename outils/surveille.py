@@ -46,7 +46,7 @@ async def trajet(g):
     await g.evaluate("m=>{__carte.rt.mode='car';__carte.rt.from=m;__carte.routeVers([1.9040,47.9020],'Orléans')}",MTG)
     try:await g.wait_for_function("__carte.rt.R[0]?.co?.length>50",timeout=60000)
     except Exception:raise Rate('aucun itinéraire Montargis-Orléans')
-    await g.wait_for_timeout(1500);t=await g.evaluate(T);veut(re.search(r'\d+ (min|h)',t),'durée absente : '+t[:90]);veut('ne répond pas' not in t,'le service habituel ne répond pas, trajet de secours utilisé');o=re.search(r'(\d+ h ?\d*|\d+ min)[^a-z]*([\d,]+ km)?',t)[0]
+    await g.wait_for_timeout(1500);t=await g.evaluate(T);l=await g.evaluate("()=>(document.querySelector('.choixr li')?.innerText||'').replace(/\\s+/g,' ')");veut(re.search(r'\d+ (min|h)',l),'durée absente : '+t[:90]);veut('ne répond pas' not in t,'le service habituel ne répond pas, trajet de secours utilisé');o=l[:80]
     # trajet à péage : le choix sans péage, le coût du carburant et la durée des quatre modes
     await g.evaluate("m=>{__carte.rt.from=m;__carte.routeVers([2.6960,48.2676],'Nemours')}",MTG)
     try:await g.wait_for_function("__carte.rt.compl&&['car','bus','foot','bike'].every(k=>document.getElementById('du_'+k)?.textContent)&&/de carburant/.test(document.querySelector('.sheet').innerText)",timeout=60000)
