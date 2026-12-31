@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       exemple: { description: "Jouer aussi l'exemple de panne", type: boolean, default: false }
+      seul: { description: "Un seul scénario, par exemple 4-sans-reseau.yaml (vide : tous)", type: string, default: '' }
 permissions:
   contents: read
 jobs:
   maestro:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
+    env: { SCENARIOS: "${{ inputs.seul && format('../essais/{0}', inputs.seul) || '' }}", MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
