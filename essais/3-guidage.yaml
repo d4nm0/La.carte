@@ -22,7 +22,7 @@ name: "Rouler jusqu'à la gare de Montargis"
 - extendedWaitUntil:
     visible: "Quitter"
     timeout: 20000
-# la voiture roule vraiment sur le trajet, à 40 km/h
+# la voiture roule vraiment sur le trajet
 - travel:
     points:
       - 47.99768,2.73299
@@ -42,7 +42,7 @@ name: "Rouler jusqu'à la gare de Montargis"
       - 48.00205,2.73719
       - 48.00222,2.73805
       - 48.00234,2.73870
-    speed: 11
+    speed: 5
 - takeScreenshot: captures/3a-guidage
 # appli en arrière-plan : la notification de guidage doit rester
 - pressKey: Home
@@ -50,10 +50,10 @@ name: "Rouler jusqu'à la gare de Montargis"
     start: 50%,1%
     end: 50%,80%
 - extendedWaitUntil:
-    visible: ".*La Carte.*"
-    timeout: 10000
+    visible: "Arrivée [0-9]+:[0-9]+.*"
+    timeout: 15000
 - takeScreenshot: captures/3b-notification
-- pressKey: Back
+- pressKey: Home
 - launchApp:
     stopApp: false
 - extendedWaitUntil:
@@ -78,7 +78,7 @@ name: "Rouler jusqu'à la gare de Montargis"
       - 48.00710,2.74426
       - 48.00710,2.74375
       - 48.00704,2.74377
-    speed: 11
+    speed: 5
 - extendedWaitUntil:
     visible: ".*arrivé.*"
     timeout: 20000

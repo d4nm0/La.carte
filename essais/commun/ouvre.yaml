@@ -1,6 +1,8 @@
 appId: org.tousco.lacarte
 ---
 # Ouvre l'appli comme neuve, position autorisée, au centre de Montargis
+# referme ce qu'un scénario précédent aurait laissé ouvert
+- pressKey: Home
 - setLocation:
     latitude: 47.9977
     longitude: 2.7327
