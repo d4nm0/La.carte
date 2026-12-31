@@ -2,10 +2,7 @@ appId: org.tousco.lacarte
 name: "Rouvrir la carte sans réseau"
 ---
 - runFlow: commun/ouvre.yaml
-- extendedWaitUntil:
-    notVisible: "jamais affiché"
-    timeout: 1000
-# laisse la carte se dessiner
+# laisse la carte se dessiner et se garder
 - waitForAnimationToEnd:
     timeout: 15000
 - takeScreenshot: captures/4a-avec-reseau
@@ -15,9 +12,16 @@ name: "Rouvrir la carte sans réseau"
 - extendedWaitUntil:
     visible: "Hors réseau.*"
     timeout: 40000
-- waitForAnimationToEnd:
-    timeout: 10000
-- takeScreenshot: captures/4b-premiere-ouverture
+- extendedWaitUntil:
+    visible: "jamais affiche"
+    timeout: 4000
+    optional: true
+- takeScreenshot: captures/4b-une-ouverture-4s
+- extendedWaitUntil:
+    visible: "jamais affiche"
+    timeout: 12000
+    optional: true
+- takeScreenshot: captures/4b-une-ouverture-16s
 # même chose après une deuxième ouverture avec réseau
 - setAirplaneMode: disabled
 - stopApp
@@ -25,14 +29,10 @@ name: "Rouvrir la carte sans réseau"
 - extendedWaitUntil:
     visible: "Réglages"
     timeout: 40000
-- repeat:
-    times: 3
-    commands:
-      - swipe:
-          start: 50%,60%
-          end: 50%,45%
-      - waitForAnimationToEnd:
-          timeout: 4000
+- extendedWaitUntil:
+    visible: "jamais affiche"
+    timeout: 15000
+    optional: true
 - takeScreenshot: captures/4c-avec-reseau
 - setAirplaneMode: enabled
 - stopApp
@@ -40,7 +40,14 @@ name: "Rouvrir la carte sans réseau"
 - extendedWaitUntil:
     visible: "Hors réseau.*"
     timeout: 40000
-- waitForAnimationToEnd:
-    timeout: 10000
-- takeScreenshot: captures/4d-deuxieme-ouverture
+- extendedWaitUntil:
+    visible: "jamais affiche"
+    timeout: 4000
+    optional: true
+- takeScreenshot: captures/4d-deux-ouvertures-4s
+- extendedWaitUntil:
+    visible: "jamais affiche"
+    timeout: 12000
+    optional: true
+- takeScreenshot: captures/4d-deux-ouvertures-16s
 - setAirplaneMode: disabled
