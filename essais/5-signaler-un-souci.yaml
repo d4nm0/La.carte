@@ -1,5 +1,5 @@
 appId: org.tousco.lacarte
-name: "Préparer un mail avec « Un souci avec l'appli ? »"
+name: "Signaler un souci par mail"
 ---
 - runFlow: commun/ouvre.yaml
 - tapOn: "Réglages"
@@ -11,8 +11,9 @@ name: "Préparer un mail avec « Un souci avec l'appli ? »"
 - extendedWaitUntil:
     visible: "Écrire le mail"
     timeout: 10000
+- assertVisible: ".*dan@tousco.org.*"
+- takeScreenshot: captures/5a-souci
 - tapOn:
     id: "scT"
 - inputText: "essai automatique"
-- assertVisible: ".*dan@tousco.org.*"
-- takeScreenshot: captures/5-souci
+- takeScreenshot: captures/5b-message
