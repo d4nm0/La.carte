@@ -52,6 +52,11 @@ async def transports(g):
     try:await g.wait_for_function("/Prochains départs|Départs du/.test(document.querySelector('.sheet').innerText)",timeout=40000)
     except Exception:raise Rate('horaires de bus : '+(await g.evaluate(T))[-120:])
     t=await g.evaluate(T);await ferme(g);return t[:50]
+async def village(g):
+    await g.evaluate("()=>{__carte.rt.mode='bus';__carte.rt.from=[2.5146,47.8893];__carte.routeVers([2.3522,48.8566],'Paris')}")
+    try:await g.wait_for_function("document.querySelectorAll('.sheet .traj').length>0",timeout=60000)
+    except Exception:raise Rate('aucun trajet Lorris-Paris : '+(await g.evaluate(T))[-160:])
+    n=await g.evaluate("document.querySelectorAll('.sheet .traj').length");await ferme(g);await g.evaluate("()=>{__carte.rt.mode='car'}");return f'{n} trajets Lorris-Paris'
 async def photo(g):
     veut(json.loads(lis('https://explore.panoramax.fr/api/search?limit=1&bbox=2.7300,47.9960,2.7360,48.0000'))['features'],'aucune photo Panoramax trouvée à Montargis');A=[]
     async def dlg(d):A.append(d.message[:80]);await d.dismiss()
@@ -80,7 +85,7 @@ async def recharge(g):return await prix(g,'charge','recharge')
 async def erreurs(g):
     veut(not g.pepins,'erreur dans la page : '+' ; '.join(g.pepins[:3]));return 'aucune'
 SANS=[('Copies de la nuit',copies),('Certificat du site',certificat)]
-PAGE=[('Ouverture de la carte',ouverture),('Lieux sur la carte',lieux),('Recherche d\'un commerce',recherche),('Recherche d\'une adresse',adresse),('Itinéraire en voiture',trajet),('Horaires de bus',transports),('Photos de rue Panoramax',photo),('Prix du carburant',carburant),('Prix de la recharge',recharge),('Erreurs de la page',erreurs)]
+PAGE=[('Ouverture de la carte',ouverture),('Lieux sur la carte',lieux),('Recherche d\'un commerce',recherche),('Recherche d\'une adresse',adresse),('Itinéraire en voiture',trajet),('Horaires de bus',transports),('Bus et train depuis un village',village),('Photos de rue Panoramax',photo),('Prix du carburant',carburant),('Prix de la recharge',recharge),('Erreurs de la page',erreurs)]
 
 async def tour(site,noms=None):
     R=[]
