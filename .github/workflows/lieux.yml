@@ -46,7 +46,7 @@ jobs:
       - name: Garder les tâches actives (GitHub arrête les tâches planifiées d'un dépôt sans activité depuis 60 jours)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: for f in lieux bornes trafic complements enseignes canada recents surveille; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/$f.yml/enable" || true; done
+        run: for f in lieux bornes trafic complements enseignes canada recents limites surveille; do gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/$f.yml/enable" || true; done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:

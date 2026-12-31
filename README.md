@@ -44,6 +44,8 @@ Secours en cas de panne : Valhalla (FOSSGIS), puis OSRM (FOSSGIS), puis IGN pour
 
 Aides à la conduite sur les trajets en voiture : limitations (étiquette `maxspeed` d'OpenStreetMap, lue par Valhalla), ralentisseurs, passages à niveau et dangers (OpenStreetMap, copie quotidienne). Les radars fixes publiés par le ministère de l'Intérieur ne servent qu'à dessiner des « zones de danger » étendues, sans jamais montrer leur emplacement (code de la route, article R413-15). Les panneaux passent toujours avant.
 
+Limitations probables : là où OpenStreetMap n'a pas de limitation (deux tiers des kilomètres en France fin 2026), `outils/limites.py` propose la plus probable, apprise sur les routes renseignées et les panneaux relevés par le ministère de l'Intérieur ([jeu de données](https://www.data.gouv.fr/datasets/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee/), Licence Ouverte 2.0). Seules celles qui restent justes à 95 % dans des zones jamais vues sont gardées, le bilan est dans `index.json`. Elles sont recalculées chaque dimanche (`.github/workflows/limites.yml`, branche `vitesses`, ODbL), toujours montrées en gris et en pointillés, sans alerte de dépassement, et ne sont jamais envoyées à OpenStreetMap.
+
 Ni compte ni serveur : favoris, carnet, voiture, maison et travail restent dans l'appareil. « Transférer vers un autre appareil » les met dans un lien (après le `#`, jamais envoyé au site) affiché en QR code ; tout est contrôlé et confirmé à la réception. Page « Vie privée » : <https://carte.tousco.org/#vie-privee>. QR code : `qr.js`, qrcode-generator de Kazuhiko Arase (MIT).
 
 ## Trajet en voiture électrique

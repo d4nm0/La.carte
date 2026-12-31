@@ -1,0 +1,50 @@
+# Limites de vitesse probables, recalculées chaque dimanche et publiées sur la branche « vitesses » (un seul commit, remplacé à chaque fois)
+name: Limites de vitesse probables
+on:
+  schedule:
+    - cron: '23 1 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: limites
+jobs:
+  limites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q osmium shapely scipy scikit-learn numpy && sudo apt-get install -y -q osmium-tool > /dev/null
+      - name: Panneaux relevés par le ministère de l'Intérieur (Licence Ouverte 2.0)
+        run: |
+          curl -sSfL --retry 3 'https://www.data.gouv.fr/api/1/datasets/donnees-de-signalisation-routiere-determinant-la-vitesse-maximale-autorisee/' | python -c "import json,sys;print(next(r['url'] for r in json.load(sys.stdin)['resources'] if r['format']=='zip'))" | xargs curl -sSfL --retry 3 -o p.zip
+          mkdir panneaux && unzip -q p.zip -d panneaux && ls panneaux | wc -l
+      - name: Routes d'OpenStreetMap (ODbL)
+        run: |
+          curl -sSfL --retry 2 -A 'La.carte/1.0 (https://github.com/d4nm0/La.carte)' -o f.pbf https://download.geofabrik.de/europe/france-latest.osm.pbf || curl -sSfL --retry 3 -o f.pbf https://download.openstreetmap.fr/extracts/europe/france-latest.osm.pbf
+          osmium tags-filter -o r.pbf f.pbf w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link,tertiary,tertiary_link,unclassified,residential,living_street,road wr/landuse=residential,commercial,retail,industrial n/place=town,city,village,hamlet n/traffic_sign; rm f.pbf
+      - name: Calcul
+        run: python outils/limites.py r.pbf panneaux "$RUNNER_TEMP/sortie"
+        env: { TMP_LIMITES: '${{ runner.temp }}/limites' }
+      - name: Contrôle (la copie en ligne est gardée si la fiabilité ou le nombre de routes baisse)
+        run: |
+          curl -sSf -o avant.json "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/vitesses/index.json" || echo '{}' > avant.json
+          python - "$RUNNER_TEMP/sortie/index.json" <<'P'
+          import json, sys
+          n = json.load(open(sys.argv[1]))['bilan']; a = json.load(open('avant.json')).get('bilan') or {}
+          f = n['france']; print(f, n['km_ajoutes'], 'km, avant', a.get('km_ajoutes'))
+          sys.exit(f['juste'] < 94 or f['trop_haut'] > 3.5 or n['km_ajoutes'] < .7 * a.get('km_ajoutes', 0))
+          P
+      - name: Publier
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/sortie"
+          echo "Calculé à partir des données © contributeurs OpenStreetMap (ODbL : https://www.openstreetmap.org/copyright) et des panneaux relevés par le ministère de l'Intérieur (Licence Ouverte 2.0). Base dérivée sous ODbL. Limites probables, non vérifiées." > LICENCE.txt
+          git init -q -b vitesses
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Limites probables du $(date -I)"
+          git push -qf "https://x-access-token:${JETON}@github.com/${GITHUB_REPOSITORY}.git" vitesses

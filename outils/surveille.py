@@ -16,7 +16,7 @@ def age(x):
 # ---------- fraîcheur des copies ----------
 async def copies(_):
     P=[];ok=[]
-    for b,k,h,n in(('donnees','osm',60,'lieux de France'),('recents','jusqu',30,'changements récents'),('bornes','fait',96,'bornes'),('complements','fait',24*12,'compléments'),('canada','osm',24*12,'Canada'),('enseignes','fait',96,'enseignes')):
+    for b,k,h,n in(('donnees','osm',60,'lieux de France'),('recents','jusqu',30,'changements récents'),('bornes','fait',96,'bornes'),('complements','fait',24*12,'compléments'),('canada','osm',24*12,'Canada'),('enseignes','fait',96,'enseignes'),('vitesses','fait',24*23,'limitations probables')):
         try:
             j=json.loads(lis(f'{DON}{b}/index.json?v={int(time.time())}'));a=age(j[k]);(P if a>h else ok).append(f'{n} : {a:.0f} h')
             if b=='donnees' and j['lieux']<2.8e6:P.append(f"seulement {j['lieux']} lieux")
