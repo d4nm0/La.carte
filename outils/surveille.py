@@ -88,10 +88,14 @@ async def prix(g,f,nom):
     return await g.evaluate(lus+".slice(0,3).join(', ')")
 async def carburant(g):return await prix(g,'fuel','carburant')
 async def recharge(g):return await prix(g,'charge','recharge')
+async def favoris(g):
+    # un favori enregistré doit être écrit dans le téléphone tout de suite, sinon il est perdu à la fermeture
+    L="JSON.parse(localStorage.getItem('carte.fav')||'[]').length";n=await g.evaluate(L);await g.evaluate("()=>__carte.showPoi([...__carte.pois.values()].find(p=>p.n))");await g.click('#sheet [aria-pressed]');await g.wait_for_timeout(400)
+    veut(await g.evaluate(L)==n+1,'un favori enregistré n\'est pas gardé');await g.click('#sheet [aria-pressed]');await g.wait_for_timeout(400);veut(await g.evaluate(L)==n,'un favori retiré reste enregistré');await ferme(g);return 'enregistré puis retiré'
 async def erreurs(g):
     veut(not g.pepins,'erreur dans la page : '+' ; '.join(g.pepins[:3]));return 'aucune'
 SANS=[('Copies de la nuit',copies),('Certificat du site',certificat)]
-PAGE=[('Ouverture de la carte',ouverture),('Lieux sur la carte',lieux),('Recherche d\'un commerce',recherche),('Recherche d\'une adresse',adresse),('Itinéraire en voiture',trajet),('Horaires de bus',transports),('Bus et train depuis un village',village),('Photos de rue Panoramax',photo),('Prix du carburant',carburant),('Prix de la recharge',recharge),('Erreurs de la page',erreurs)]
+PAGE=[('Ouverture de la carte',ouverture),('Lieux sur la carte',lieux),('Recherche d\'un commerce',recherche),('Recherche d\'une adresse',adresse),('Itinéraire en voiture',trajet),('Horaires de bus',transports),('Bus et train depuis un village',village),('Photos de rue Panoramax',photo),('Prix du carburant',carburant),('Prix de la recharge',recharge),('Favoris enregistrés',favoris),('Erreurs de la page',erreurs)]
 
 async def tour(site,noms=None):
     R=[]

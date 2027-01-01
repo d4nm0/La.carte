@@ -1544,8 +1544,8 @@ function trie(){const M=rt.mode,g=rt.R[rt.i];
  rt.R=L;rt.i=rt.choisi&&L.includes(g)?L.indexOf(g):0}
 /* même demande dans les cinq minutes : la réponse est déjà là */
 const cR=new Map(),pointsR=()=>[rt.from,...rt.via.map(v=>v.ll),rt.to],cleM=M=>JSON.stringify(M==='bus'?[rt.from,rt.to,rt.quand,rt.arr,rt.acc]:[pointsR(),rt.evite,M,M==='car'?ro:0]);
-async function garde(k,f){const c=cR.get(k);if(c&&Date.now()-c.t<3e5)return[...c.R];const R=await f();if(!R[0].sec){cR.set(k,{t:Date.now(),R});if(cR.size>16)cR.delete(cR.keys().next().value)}return[...R]}
-const trajets=M=>garde(cleM(M),()=>itineraire(pointsR(),M,!rt.via.length,rt.evite));
+async function dejaVu(k,f){const c=cR.get(k);if(c&&Date.now()-c.t<3e5)return[...c.R];const R=await f();if(!R[0].sec){cR.set(k,{t:Date.now(),R});if(cR.size>16)cR.delete(cR.keys().next().value)}return[...R]}
+const trajets=M=>dejaVu(cleM(M),()=>itineraire(pointsR(),M,!rt.via.length,rt.evite));
 /* réaffiche sans déranger : même hauteur, mêmes rubriques ouvertes ; rien si l'on est en train de saisir ou de regarder autre chose */
 function refait(q){if(q!==rt.seq||nav||view!=='route'||rt.autre||rt.pick||VOIT&&!rt.fige&&rt.C)return;const a=document.activeElement;if(a&&sheet.contains(a)&&(a.type==='number'||a.tagName==='SELECT'))return;const mot=d=>/\p{L}+/u.exec(d.querySelector('summary')?.textContent||'')?.[0],y=sheet.scrollTop,D=new Set([...sheet.querySelectorAll('details[open]')].map(mot));montreRoute();for(const d of sheet.querySelectorAll('details'))if(D.has(mot(d)))d.open=true;sheet.scrollTop=y}
 /* trajet de secours affiché : on redemande au service habituel, sauf s'il a répondu qu'aucun chemin n'existe */
@@ -1553,8 +1553,8 @@ async function reprise(q,C,f){const ok=()=>q===rt.seq&&!nav&&rt.C===C;for(const 
 /* après le premier affichage : trajet sans péage, trajet le plus court, prix du carburant ; et retour au service habituel s'il ne répondait pas */
 async function complete(q){const C=rt.C,M=rt.mode,P=pointsR(),k=cleM(M),ev=rt.evite,ok=()=>q===rt.seq&&!nav&&rt.C===C;
  if(M==='car')prixMoyen(rt.from).then(p=>{if(!ok()||!p)return;rt.px=p;refait(q)}).catch(e=>console.warn(e));
- if(C[0].sec){if(!VOIT)reprise(q,C,()=>garde(k,()=>valhalla(P,M,!rt.via.length,ev,null,15000,{},1)));return}
- const plus=async o=>{try{const[r]=await garde(k+JSON.stringify(o),()=>valhalla(P,M,false,ev,null,15000,o));if(!ok()||o.eco&&r.peage||C.some(x=>memeR(x,r)))return;C.push(habille(r,rt.via))}catch(e){console.warn(e)}};
+ if(C[0].sec){if(!VOIT)reprise(q,C,()=>dejaVu(k,()=>valhalla(P,M,!rt.via.length,ev,null,15000,{},1)));return}
+ const plus=async o=>{try{const[r]=await dejaVu(k+JSON.stringify(o),()=>valhalla(P,M,false,ev,null,15000,o));if(!ok()||o.eco&&r.peage||C.some(x=>memeR(x,r)))return;C.push(habille(r,rt.via))}catch(e){console.warn(e)}};
  if(M==='car'&&ro.peage&&C.some(x=>x.peage)){await plus({eco:1});if(!ok())return;if(!VOIT)refait(q)}
  if(!VOIT&&C[0].di<(M==='car'?8e4:15e4)){await plus({court:1});if(!ok())return}
  rt.compl=true;if(!VOIT)refait(q)}
@@ -2863,7 +2863,7 @@ if(vlC&&!VOIT){vlC.onmessage=()=>vlVoit();setInterval(()=>{if(!document.hidden)v
 function vlRecoit(u){if(!vlD)return false;const P=new URL(u,location.href).searchParams,ll=(P.get('point')||'').split(',').map(Number).reverse(),n=(P.get('nom')||'Lieu reçu').slice(0,80);if(ll.length===2&&ll.every(Number.isFinite)&&Math.abs(ll[1])<=90&&Math.abs(ll[0])<=180){vlEnvoie(n,ll);vlLien=n;vlTexte();return true}return false}
 
 /* ---------- « Un souci avec l'appli ? » : un mail prérempli, que la personne relit et envoie elle-même ---------- */
-const VSITE='67',PEPINS=[];
+const VSITE='68',PEPINS=[];
 /* dernières erreurs, sans coordonnées ni adresse : elles restent dans la page tant que la personne n'écrit pas */
 const pepin=m=>{m=String(m||'').replace(/https?:\/\/[^\s'")]+/g,u=>{try{return new URL(u).host}catch{return'…'}}).replace(/-?\d+[.,]\d{3,}/g,'…').slice(0,140);if(m&&PEPINS.at(-1)?.m!==m){PEPINS.push({t:Date.now(),m});if(PEPINS.length>5)PEPINS.shift()}};
 addEventListener('error',e=>pepin(e.message));addEventListener('unhandledrejection',e=>pepin(e.reason?.message||e.reason));
