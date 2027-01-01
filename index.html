@@ -715,6 +715,8 @@ const pIGN=n=>n?{'raster-brightness-min':.9,'raster-brightness-max':.1,'raster-s
 const lireJ=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error(u+' '+r.status);return r.json()};
 let style;try{[style]=await Promise.all([lireJ('https://tiles.openfreemap.org/styles/liberty'),lireJ('https://tiles.openfreemap.org/planet')])}catch(e){console.warn('fond',e);if(!navigator.onLine)return fatal();style=planSecours()}
 style.layers=style.layers.filter(l=>!/^poi_|^building-3d|^highway-shield-us|^road_shield_us/.test(l.id));
+/* ponts et bâtiments viennent après les flèches de sens unique dans ce style : remis avec le fond, sinon ils passent par-dessus la vue aérienne et les trajets */
+{const fond=l=>l.type!=='symbol'&&!/^boundary/.test(l.id);style.layers=[...style.layers.filter(fond),...style.layers.filter(l=>!fond(l))]}
 for(const l of style.layers)if(l.type==='symbol'&&/name/.test(JSON.stringify(l.layout?.['text-field']||'')))l.layout['text-field']=['coalesce',['get','name:fr'],['get','name']];
 const neuf=!store.get('modes',0);let on=new Set(neuf?['commerce','resto','sante','service','transit']:store.get('on',[]));store.set('modes',1);if(neuf)store.set('vu',0);
 const opt={sat:false,velo:false,rando:false,trafic:false,conduite:true,limProb:true,theme:'auto',open:false,sans:false,fuel:'gazole',kw:0,plug:'',...store.get('opt',{}),...(VOIT?{sat:false,velo:false,rando:false,sans:false,open:false,trafic:true,conduite:true}:{})};if(VOIT)on=new Set(['fuel','charge']);
@@ -2900,7 +2902,7 @@ if(vlC&&!VOIT){vlC.onmessage=()=>vlVoit();setInterval(()=>{if(!document.hidden)v
 function vlRecoit(u){if(!vlD)return false;const P=new URL(u,location.href).searchParams,ll=(P.get('point')||'').split(',').map(Number).reverse(),n=(P.get('nom')||'Lieu reçu').slice(0,80);if(ll.length===2&&ll.every(Number.isFinite)&&Math.abs(ll[1])<=90&&Math.abs(ll[0])<=180){vlEnvoie(n,ll);vlLien=n;vlTexte();return true}return false}
 
 /* ---------- « Un souci avec l'appli ? » : un mail prérempli, que la personne relit et envoie elle-même ---------- */
-const VSITE='69',PEPINS=[];
+const VSITE='70',PEPINS=[];
 /* dernières erreurs, sans coordonnées ni adresse : elles restent dans la page tant que la personne n'écrit pas */
 const pepin=m=>{m=String(m||'').replace(/https?:\/\/[^\s'")]+/g,u=>{try{return new URL(u).host}catch{return'…'}}).replace(/-?\d+[.,]\d{3,}/g,'…').slice(0,140);if(m&&PEPINS.at(-1)?.m!==m){PEPINS.push({t:Date.now(),m});if(PEPINS.length>5)PEPINS.shift()}};
 addEventListener('error',e=>pepin(e.message));addEventListener('unhandledrejection',e=>pepin(e.reason?.message||e.reason));
