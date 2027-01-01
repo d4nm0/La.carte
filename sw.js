@@ -1,5 +1,5 @@
 // Fonctionnement hors réseau : garde l'application et les tuiles déjà vues, sans rien télécharger d'avance.
-const APP='carte-app-72',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5,PANO=36e5; // traces Panoramax : une heure, comme le demande leur serveur
+const APP='carte-app-73',TUILES='carte-tuiles-1',MAX=5000,VIE=14*864e5,PANO=36e5; // traces Panoramax : une heure, comme le demande leur serveur
 const vie=u=>/api\.panoramax\.xyz\/api\/map/.test(u)?PANO:VIE;
 const LIBS=['https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css','https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js','https://cdn.jsdelivr.net/npm/opening_hours@3.16.0/build/opening_hours.js'];
 const LOCAL=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png','logo.svg','qr.js'];
