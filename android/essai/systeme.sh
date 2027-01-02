@@ -3,6 +3,8 @@
 # Les vrais écrans, affichés par le système voiture de Google (Android Automotive) dans un simulateur
 set -x; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; export PATH="$ANDROID_HOME/platform-tools:$PATH"; IMG="$1"; APK="$2"; LG="${3:-fr-FR}"; mkdir -p captures; adb(){ timeout 60 "$ANDROID_HOME/platform-tools/adb" "$@"; }; df -h / | tail -1; S=$ANDROID_HOME/cmdline-tools/latest/bin; yes | $S/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
 $S/avdmanager list device -c | grep -i auto; echo no | $S/avdmanager create avd -n voiture -k "$IMG" -d automotive_1024p_landscape --force || echo no | $S/avdmanager create avd -n voiture -k "$IMG" --force
+# la clé d'adb doit exister avant le simulateur : il ne lit l'autorisation qu'au démarrage
+K="$HOME/.android/adbkey"; [ -s "$K" ] || adb keygen "$K"; [ -s "$K.pub" ] || adb pubkey "$K" > "$K.pub"; export ADB_VENDOR_KEYS="$HOME/.android"; adb kill-server; adb start-server; ls -la "$HOME/.android"
 $ANDROID_HOME/emulator/emulator -avd voiture -no-window -gpu swiftshader_indirect -partition-size 6000 -no-metrics -noaudio -no-boot-anim -no-snapshot -change-locale $LG -memory 4096 -cores 4 > emu.txt 2>&1 &
 for i in $(seq 90); do kill -0 $! 2>/dev/null || { echo 'simulateur arrêté'; cat emu.txt | tail -40; exit 1; }; [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 4; done; sleep 60; tail -15 emu.txt
 adb shell pm list packages | grep -iE "template|vending|lacarte"; adb install -g "$APK"; adb shell settings put secure location_mode 3; adb emu geo fix 2.7327 47.9977

@@ -80,13 +80,13 @@ import XCTest
     func test5Widgets() async throws {
         let exemple = [Station(id: "1", prix: 1.612, nom: "Super U", ville: "Amilly", lat: 48, lon: 2.7, metres: 1270), Station(id: "2", prix: 1.629, nom: "Carrefour", ville: "Montargis", lat: 48, lon: 2.7, metres: 850), Station(id: "3", prix: 1.699, nom: "TotalEnergies", ville: "Villemandeur", lat: 48, lon: 2.7, metres: 3400)]
         // de vrais prix du jour pour l'image de la fiche ; l'exemple sert si le service ne répond pas
-        let vrais = (try? await Prix.lit(Reglages(#"{"maison":{"lat":47.9977,"lon":2.7327},"fuel":"gazole"}"#))) ?? []
+        let vrais = (try? await Prix.lit(Reglages(#"{"maison":{"lat":47.9977,"lon":2.7327},"fuel":"gazole","noms":[[47.978,2.76,"Total"],[47.918,2.739,"Total Access"],[47.978,2.733,"E.Leclerc"]]}"#))) ?? []
         let s = vrais.count > 2 ? vrais : exemple; print("BANC widgets", vrais.count > 2 ? "vrais prix" : "exemple")
-        func pose(_ n: String, _ w: Double, _ h: Double, _ v: some View) { let r = ImageRenderer(content: v.padding(16).frame(width: w, height: h).background(Color.fondWidget)); r.scale = 2; if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = n; a.lifetime = .keepAlways; add(a) } else { XCTFail(n) } }
+        func pose(_ n: String, _ w: Double, _ h: Double, _ v: some View) { let r = ImageRenderer(content: v.padding(16).frame(width: w, height: h).background(Color.fondWidget)); r.scale = 3; if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = n; a.lifetime = .keepAlways; add(a) } else { XCTFail(n) } }
         pose("widget-recherche", 338, 158, VueRecherche()); pose("widget-petit", 158, 158, VueRecherche(petit: true))
         pose("widget-carburant", 338, 158, VueCarburant(e: .init(date: Date(), stations: s), lignes: 2))
         pose("widget-vide", 338, 158, VueCarburant(e: .init(date: Date(), maison: false)))
-        let r = ImageRenderer(content: VueGuidage(destination: "Gare de Montargis", s: .init(distance: "350 m", consigne: "Tournez à droite dans Rue Dorée.", arrivee: "Arrivée 16:53, 12 min, 7,4 km")).frame(width: 360).background(Color.marque)); r.scale = 2
+        let r = ImageRenderer(content: VueGuidage(destination: "Gare de Montargis", s: .init(distance: "350 m", consigne: "Tournez à droite dans Rue Dorée.", arrivee: "Arrivée 16:53, 12 min, 7,4 km")).frame(width: 360).background(Color.marque)); r.scale = 3
         if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = "ecran-verrouille"; a.lifetime = .keepAlways; add(a) }
     }
 
@@ -108,9 +108,12 @@ import XCTest
         for p in pts[moitie...] { va(p.0, p.1, 12); try await Task.sleep(nanoseconds: 120_000_000) }
         let dites = Array(vc.guidage.voix.dites.dropFirst(avant)); print("BANC anglais", dites)
         XCTAssertEqual(dites.last, "You have arrived."); XCTAssertGreaterThan(dites.count, 2); XCTAssertFalse(dites.contains { $0.contains("ournez") || $0.contains("arrivé") || $0.contains("parti") })
-        func pose(_ n: String, _ w: Double, _ h: Double, _ v: some View) { let r = ImageRenderer(content: v.padding(16).frame(width: w, height: h).background(Color.fondWidget)); r.scale = 2; if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = n; a.lifetime = .keepAlways; add(a) } }
+        func pose(_ n: String, _ w: Double, _ h: Double, _ v: some View) { let r = ImageRenderer(content: v.padding(16).frame(width: w, height: h).background(Color.fondWidget)); r.scale = 3; if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = n; a.lifetime = .keepAlways; add(a) } }
         pose("en-widget-recherche", 338, 158, VueRecherche()); pose("en-widget-petit", 158, 158, VueRecherche(petit: true)); pose("en-widget-vide", 338, 158, VueCarburant(e: .init(date: Date(), maison: false)))
-        pose("en-widget-carburant", 338, 158, VueCarburant(e: .init(date: Date(), stations: [Station(id: "1", prix: 1.612, nom: "Super U", ville: "Amilly", lat: 48, lon: 2.7, metres: 1270), Station(id: "2", prix: 1.629, nom: "Carrefour", ville: "Montargis", lat: 48, lon: 2.7, metres: 850)]), lignes: 2))
+        let vrais = (try? await Prix.lit(Reglages(#"{"maison":{"lat":47.9977,"lon":2.7327},"fuel":"gazole","fuelN":"Diesel","noms":[[47.978,2.76,"Total"],[47.918,2.739,"Total Access"],[47.978,2.733,"E.Leclerc"]]}"#))) ?? []; print("BANC prix anglais", vrais.prefix(2).map { "\($0.prixTexte) \($0.nom) \($0.distance)" })
+        pose("en-widget-carburant", 338, 158, VueCarburant(e: .init(date: Date(), stations: vrais.count > 1 ? vrais : [Station(id: "1", prix: 1.612, nom: "Super U", ville: "Amilly", lat: 48, lon: 2.7, metres: 1270), Station(id: "2", prix: 1.629, nom: "Carrefour", ville: "Montargis", lat: 48, lon: 2.7, metres: 850)]), lignes: 2))
+        let r = ImageRenderer(content: VueGuidage(destination: "Montargis station", s: .init(distance: "350 m", consigne: "Turn right onto Rue Dorée.", arrivee: "Arrival 16:53, 12 min, 7.4 km")).frame(width: 360).background(Color.marque)); r.scale = 3
+        if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = "en-ecran-verrouille"; a.lifetime = .keepAlways; add(a) }
         vc.guidage.page = vraie; vc.guidage.forceArrierePlan = false; vc.guidage.patience = 3; vc.guidage.termine()
         _ = await js("localStorage.setItem('carte.opt',JSON.stringify({langue:'fr'}));location.reload();1"); try await Task.sleep(nanoseconds: 4_000_000_000); _ = await attend("window.__carte", 60); try await Task.sleep(nanoseconds: 2_000_000_000); XCTAssertFalse(Langue.anglais, "retour au français")
     }
