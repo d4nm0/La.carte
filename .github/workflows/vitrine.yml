@@ -2,6 +2,7 @@ name: Captures App Store
 on:
   workflow_dispatch:
     inputs:
+      scenes: { description: Écrans à refaire, default: commerces fiche carburant transports electrique }
       sans_guidage: { description: Sans les écrans de guidage, type: boolean, default: false }
 permissions:
   contents: read
@@ -20,7 +21,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project LaCarte.xcodeproj -scheme LaCarte -destination "platform=iOS Simulator,name=${{ matrix.tel }}" -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO 2>&1 | grep -E "error:|BUILD" | sort -u
-      - env: { LG: '${{ matrix.langue }}' }
+      - env: { LG: '${{ matrix.langue }}', SCENES: '${{ inputs.scenes }}' }
         run: ./Vitrine/captures.sh "${{ matrix.tel }}" ${{ matrix.nom }} ${{ inputs.sans_guidage && 'oui' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()

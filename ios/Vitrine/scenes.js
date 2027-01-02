@@ -17,7 +17,10 @@
       /* la voiture du trajet électrique, montré au lancement suivant */
       localStorage.setItem('carte.ve', JSON.stringify({ on: true, soc: 80, min: 15, vmax: 130, v: { n: 'Renault 5 E-Tech 52kWh 150hp', kwh: 52, c: 14.9, ac: 11, dc: 100, pr: 'c', cu: [[0, 80], [8, 100], [35, 100], [60, 68], [80, 40], [90, 20], [100, 8]] } }));
       __carte.routeVers([2.3522, 48.8566], 'Paris'); (await quand(() => bouton(/^(Transports|Transit)/))).click(); await quand(() => /→/.test($('#sheet').textContent)); await w(6000); },
-    async electrique() { __carte.routeVers([4.8357, 45.764], 'Lyon'); await quand(() => /\d (recharge|charging stop)/.test($('#sheet').textContent), 200000); await w(3000); },
+    async electrique() {
+      /* le mode de déplacement est retenu d'un trajet à l'autre : revenir à la voiture, pour le guidage aussi */
+      __carte.routeVers([4.8357, 45.764], 'Lyon'); (await quand(() => bouton(/^(Voiture|Car)(?! [ée])/))).click();
+      await quand(() => /\d (recharge|charging stop)/.test($('#sheet').textContent), 200000); await w(3000); localStorage.removeItem('carte.ve'); },
   };
   if (S[scene]) await S[scene]();
   $('#q').blur(); await w(9000); window.__pret = scene;

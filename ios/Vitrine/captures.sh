@@ -11,7 +11,7 @@ s spawn log stream --level debug --predicate 'subsystem == "org.tousco.lacarte"'
 attend() { for i in $(seq $2); do tail -n +$N $L | grep -q "$1" && return 0; sleep 2; done; echo "PAS PRÊT : $1"; }
 marque() { N=$(($(wc -l < $L) + 1)); }
 s privacy grant location $APP; sleep 3; s launch $APP; sleep 60; s terminate $APP   # premier démarrage : garde les tuiles et les lieux
-for S in commerces fiche carburant transports electrique; do
+for S in ${SCENES:-commerces fiche carburant transports electrique}; do
   marque; s privacy grant location $APP; sleep 2; SIMCTL_CHILD_ESSAI_JS="$(sed "s/__SCENE__/$S/" scenes.js)" s launch $APP; attend "scène prête" 200; tail -1 $L | sed 's/.*carte\] //'; photo $S; s terminate $APP; sleep 2
 done
 if [ -n "$3" ]; then kill $J; exit 0; fi   # troisième argument : sans le guidage
