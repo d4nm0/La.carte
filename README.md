@@ -53,6 +53,7 @@ Ni compte ni serveur : favoris, carnet, voiture, maison et travail restent dans 
 Le calcul se fait dans le téléphone : consommation selon la vitesse, le relief (IGN) et la température (Open-Meteo), courbe de recharge de la voiture, puis choix des arrêts qui donnent le trajet le plus court. Le tracé réel par les bornes est ensuite vérifié, pour écarter celles de l'autre côté de l'autoroute.
 
 - `voitures.json` : fiches issues d'[Open EV Data](https://github.com/KilowattApp/open-ev-data) (MIT avec mention), triées et complétées par `outils/voitures.py`.
+- Frontières : la copie des lieux s'arrête à la France (et au Canada). `outils/frontieres.py` calcule, carré par carré, ce qui est à cheval ou chez le voisin ; ces carrés sont lus en direct dans OpenStreetMap. Tracés : IGN Admin Express (Licence Ouverte, via [france-geojson](https://github.com/gregoiredavid/france-geojson)) et [Natural Earth](https://www.naturalearthdata.com/) (domaine public).
 - Branche `bornes` : base nationale IRVE de transport.data.gouv.fr (Licence Ouverte 2.0), refaite par `outils/bornes.py` (`.github/workflows/bornes.yml`, une fois par jour).
 - État des prises (libre, occupée, en panne) : lu en direct dans la base nationale dynamique.
 
