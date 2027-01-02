@@ -144,7 +144,7 @@ label.r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px 
 <div id="fatal" hidden><h1>La carte n'a pas pu se charger</h1><p>Cette page a besoin d'Internet pour récupérer les données. Si vous la voyez dans un aperçu, téléchargez le fichier et ouvrez-le dans Chrome, Firefox ou Safari, ou mettez-la en ligne.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script>/* langue : français, ou anglais quand le téléphone n'est pas en français. Les moteurs de recherche lisent la page française */
-let LG=(()=>{let o='auto';try{o=JSON.parse(localStorage.getItem('carte.opt')||'{}').langue||'auto'}catch{}return o==='fr'||o==='en'?o:/^fr\b/i.test(navigator.language||'fr')||['bot','crawl','spider','slurp','externalhit','preview'].some(x=>navigator.userAgent.toLowerCase().includes(x))?'fr':'en'})();if(LG==='en')document.write('<script src="en.js?v=77"><\/script>')</script>
+let LG=(()=>{let o='auto';try{o=JSON.parse(localStorage.getItem('carte.opt')||'{}').langue||'auto'}catch{}return o==='fr'||o==='en'?o:/^fr\b/i.test(navigator.language||'fr')||['bot','crawl','spider','slurp','externalhit','preview'].some(x=>navigator.userAgent.toLowerCase().includes(x))?'fr':'en'})();if(LG==='en')document.write('<script src="en.js?v=78"><\/script>')</script>
 <script>
 /* ---------- Langue : le dictionnaire anglais est dans en.js, chargé seulement quand il sert. S'il manque, la page reste en français ---------- */
 if(typeof TREN!=='function')LG='fr';const EN=LG==='en',LOC=EN?'en-GB':'fr-FR',tr=EN?TREN:s=>s;
@@ -1307,6 +1307,8 @@ async function chercher({cat,nom,ouv,ville,ref,loin,lieu='',ail}){
    const L=[...pois.values()].filter(ok).map(p=>[dist(c,p.ll),p]).filter(x=>x[0]<=R&&(!ouv||ouvert(x[1])===true)).sort((a,b)=>a[0]-b[0]).slice(0,40);
    rech.L=L;rech.R=R;if(L.length>=5)break;rech.etat='J\'élargis la recherche…';showRech()}
   }
+  /* prix officiels : la liste s'affiche sans les attendre, puis ils la complètent ; sauf si l'on a déjà ouvert autre chose */
+  if(cat?.g==='fuel'&&rech.L.length&&navigator.onLine&&!horsF(c)){rech.etat='';showRech();const dy=(rech.L.at(-1)[0]+600)/111320,dx=dy/Math.cos(c[1]*Math.PI/180);await Promise.race([prixZone([c[0]-dx,c[1]-dy,c[0]+dx,c[1]+dy]),new Promise(f=>setTimeout(f,7000))]);if(me!==rN)return;lier();if(view!=='rech')return}
   rech.etat=!navigator.onLine&&rech.L.length?'Hors réseau : recherche dans les zones gardées.':'';if(!rech.L.length)rech.etat=ouv?`Aucun lieu indiqué ouvert à moins de ${rech.R/1000} km${rech.lieu?' '+deV(rech.lieu):''}. Beaucoup de lieux n'ont pas d'horaires dans OpenStreetMap.`:`Rien trouvé à moins de ${rech.R/1000} km${rech.lieu?' '+deV(rech.lieu):''}.`;
   if(nom&&!rech.L.length&&navigator.onLine&&loin!==2){const vide=rech.etat;rech.etat='Je regarde au registre des entreprises…';showRech();const E=await registreNom(nom,rech.ref).catch(e=>{console.warn(e);return[]});if(me!==rN)return;rech.reg=E;rech.etat=E.length?'':vide;if(!E.length&&!loin&&!lieu&&!ville)return chercher({nom,ref:rech.ref,ail,loin:2})}
  }catch(e){console.warn(e);if(me!==rN)return;rech.etat=navigator.onLine?'Le serveur de lieux ne répond pas. Réessayez dans un instant.':'La recherche demande une connexion Internet.';rech.ko=true}
@@ -2947,7 +2949,7 @@ if(vlC&&!VOIT){vlC.onmessage=()=>vlVoit();setInterval(()=>{if(!document.hidden)v
 function vlRecoit(u){if(!vlD)return false;const P=new URL(u,location.href).searchParams,ll=(P.get('point')||'').split(',').map(Number).reverse(),n=(P.get('nom')||'Lieu reçu').slice(0,80);if(ll.length===2&&ll.every(Number.isFinite)&&Math.abs(ll[1])<=90&&Math.abs(ll[0])<=180){vlEnvoie(n,ll);vlLien=n;vlTexte();return true}return false}
 
 /* ---------- « Un souci avec l'appli ? » : un mail prérempli, que la personne relit et envoie elle-même ---------- */
-const VSITE='77',PEPINS=[];
+const VSITE='78',PEPINS=[];
 /* dernières erreurs, sans coordonnées ni adresse : elles restent dans la page tant que la personne n'écrit pas */
 const pepin=m=>{m=String(m||'').replace(/https?:\/\/[^\s'")]+/g,u=>{try{return new URL(u).host}catch{return'…'}}).replace(/-?\d+[.,]\d{3,}/g,'…').slice(0,140);if(m&&PEPINS.at(-1)?.m!==m){PEPINS.push({t:Date.now(),m});if(PEPINS.length>5)PEPINS.shift()}};
 addEventListener('error',e=>pepin(e.message));addEventListener('unhandledrejection',e=>pepin(e.reason?.message||e.reason));
