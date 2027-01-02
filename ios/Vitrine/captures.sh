@@ -19,7 +19,7 @@ P=$(python3 trajet.py $D 47.9120,1.9235)
 for M in light dark; do
   s ui appearance $M; s location set $D; marque
   SIMCTL_CHILD_ESSAI_GUIDE=1 SIMCTL_CHILD_ESSAI_LIEN='lacarte://carte?aller=47.9120,1.9235&nom='$BUT s launch $APP; attend "guidage vers" 60; sleep 6
-  s location start --speed=9 --interval=1 $P; for i in 1 2 3 4 5; do sleep 9; photo guidage-$M-$i; done
+  s location start --speed=8 --interval=1 $P; for i in 1 2 3 4 5; do sleep 9; photo guidage-$M-$i; done
   if [ $M = light ]; then s launch com.apple.springboard; sleep 4; photo accueil; fi
   s terminate $APP; s location clear
 done
