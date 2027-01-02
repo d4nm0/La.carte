@@ -144,7 +144,7 @@ label.r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px 
 <div id="fatal" hidden><h1>La carte n'a pas pu se charger</h1><p>Cette page a besoin d'Internet pour récupérer les données. Si vous la voyez dans un aperçu, téléchargez le fichier et ouvrez-le dans Chrome, Firefox ou Safari, ou mettez-la en ligne.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script>/* langue : français, ou anglais quand le téléphone n'est pas en français. Les moteurs de recherche lisent la page française */
-let LG=(()=>{let o='auto';try{o=JSON.parse(localStorage.getItem('carte.opt')||'{}').langue||'auto'}catch{}return o==='fr'||o==='en'?o:/^fr\b/i.test(navigator.language||'fr')||['bot','crawl','spider','slurp','externalhit','preview'].some(x=>navigator.userAgent.toLowerCase().includes(x))?'fr':'en'})();if(LG==='en')document.write('<script src="en.js?v=79"><\/script>')</script>
+let LG=(()=>{let o='auto';try{o=JSON.parse(localStorage.getItem('carte.opt')||'{}').langue||'auto'}catch{}return o==='fr'||o==='en'?o:/^fr\b/i.test(navigator.language||'fr')||['bot','crawl','spider','slurp','externalhit','preview'].some(x=>navigator.userAgent.toLowerCase().includes(x))?'fr':'en'})();if(LG==='en')document.write('<script src="en.js?v=80"><\/script>')</script>
 <script>
 /* ---------- Langue : le dictionnaire anglais est dans en.js, chargé seulement quand il sert. S'il manque, la page reste en français ---------- */
 if(typeof TREN!=='function')LG='fr';const EN=LG==='en',LOC=EN?'en-GB':'fr-FR',tr=EN?TREN:s=>s;
@@ -734,7 +734,7 @@ style.layers=style.layers.filter(l=>!/^poi_|^building-3d|^highway-shield-us|^roa
 /* ponts et bâtiments viennent après les flèches de sens unique dans ce style : remis avec le fond, sinon ils passent par-dessus la vue aérienne et les trajets */
 {const fond=l=>l.type!=='symbol'&&!/^boundary/.test(l.id);style.layers=[...style.layers.filter(fond),...style.layers.filter(l=>!fond(l))]}
 for(const l of style.layers)if(l.type==='symbol'&&/name/.test(JSON.stringify(l.layout?.['text-field']||'')))l.layout['text-field']=['coalesce',['get','name:'+LG],['get','name']];
-const neuf=!store.get('modes',0);let on=new Set(neuf?['commerce','resto','sante','service','transit']:store.get('on',[]));store.set('modes',1);if(neuf)store.set('vu',0);
+const neuf=!store.get('modes',0);/* fermée pendant son premier chargement, l'appli n'a encore rien retenu : reprendre les catégories de départ */let on=new Set(!neuf&&store.get('on',null)||['commerce','resto','sante','service','transit']);store.set('modes',1);if(neuf)store.set('vu',0);
 const opt={sat:false,velo:false,rando:false,trafic:false,conduite:true,limProb:true,theme:'auto',open:false,sans:false,fuel:'gazole',kw:0,plug:'',...store.get('opt',{}),...(VOIT?{sat:false,velo:false,rando:false,sans:false,open:false,trafic:true,conduite:true}:{})};if(VOIT)on=new Set(['fuel','charge']);
 const NUIT='nuit'in document.documentElement.dataset,HALO=NUIT?'#141925':'#fff',TXT=NUIT?'#dfe6f4':['get','c'];
 /* fond de carte assombri : on inverse la clarté de chaque couleur */
@@ -2949,7 +2949,7 @@ if(vlC&&!VOIT){vlC.onmessage=()=>vlVoit();setInterval(()=>{if(!document.hidden)v
 function vlRecoit(u){if(!vlD)return false;const P=new URL(u,location.href).searchParams,ll=(P.get('point')||'').split(',').map(Number).reverse(),n=(P.get('nom')||'Lieu reçu').slice(0,80);if(ll.length===2&&ll.every(Number.isFinite)&&Math.abs(ll[1])<=90&&Math.abs(ll[0])<=180){vlEnvoie(n,ll);vlLien=n;vlTexte();return true}return false}
 
 /* ---------- « Un souci avec l'appli ? » : un mail prérempli, que la personne relit et envoie elle-même ---------- */
-const VSITE='79',PEPINS=[];
+const VSITE='80',PEPINS=[];
 /* dernières erreurs, sans coordonnées ni adresse : elles restent dans la page tant que la personne n'écrit pas */
 const pepin=m=>{m=String(m||'').replace(/https?:\/\/[^\s'")]+/g,u=>{try{return new URL(u).host}catch{return'…'}}).replace(/-?\d+[.,]\d{3,}/g,'…').slice(0,140);if(m&&PEPINS.at(-1)?.m!==m){PEPINS.push({t:Date.now(),m});if(PEPINS.length>5)PEPINS.shift()}};
 addEventListener('error',e=>pepin(e.message));addEventListener('unhandledrejection',e=>pepin(e.reason?.message||e.reason));
