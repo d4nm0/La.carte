@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 75
     strategy:
       fail-fast: false
-      matrix: { include: [{ tel: iPhone 17 Pro, nom: moyen }, { tel: iPhone 17 Pro Max, nom: grand }] }
+      matrix: { tel: [iPhone 17 Pro Max], nom: [grand], langue: [fr, en] }
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project LaCarte.xcodeproj -scheme LaCarte -destination "platform=iOS Simulator,name=${{ matrix.tel }}" -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO 2>&1 | grep -E "error:|BUILD" | sort -u
-      - run: ./Vitrine/captures.sh "${{ matrix.tel }}" ${{ matrix.nom }} ${{ inputs.sans_guidage && 'oui' || '' }}
+      - env: { LG: '${{ matrix.langue }}' }
+        run: ./Vitrine/captures.sh "${{ matrix.tel }}" ${{ matrix.nom }} ${{ inputs.sans_guidage && 'oui' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'vitrine-${{ matrix.nom }}', path: ios/captures }
+        with: { name: 'vitrine-${{ matrix.langue }}', path: ios/captures }

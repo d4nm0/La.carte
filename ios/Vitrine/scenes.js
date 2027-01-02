@@ -1,25 +1,24 @@
-/* Écrans montrés sur l'App Store. Chaque scène met la vraie appli dans un état, puis pose window.__pret. */
+/* Écrans montrés sur l'App Store, dans la langue du téléphone. Chaque scène met la vraie appli dans un état, puis pose window.__pret. */
 (async () => {
   const scene = '__SCENE__', w = t => new Promise(f => setTimeout(f, t)), $ = s => document.querySelector(s);
   const quand = async (f, t = 120000) => { const fin = Date.now() + t; while (Date.now() < fin) { const r = f(); if (r) return r; await w(250); } throw Error('attente : ' + f); };
-  const bouton = t => [...document.querySelectorAll('button,a,[role=tab]')].find(b => b.offsetParent && b.textContent.trim().startsWith(t));
-  const tape = (s, v) => { const e = $(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+  const bouton = re => [...document.querySelectorAll('#sheet button,#sheet a')].find(b => b.offsetParent && re.test(b.textContent.trim()));
   const vue = (c, z) => __carte.map.jumpTo({ center: c, zoom: z, bearing: 0, pitch: 0 });
-  await quand(() => window.__carte); await w(4000);
+  await quand(() => window.__carte); localStorage.setItem('carte.vu', '1'); await w(4000); $('#bv')?.remove();
   const S = {
     async commerces() { vue([1.9055, 47.9013], 16.8); },
     async fiche() {
       vue([1.9102, 47.9022], 16.3); await w(6000);
-      const p = await quand(() => [...__carte.pois.values()].find(p => /^Musée des Beaux-Arts/i.test(p.n || p.nom || p.t?.name || p.tags?.name || '')));
-      tape('#q', 'musée des beaux-arts');
-      (await quand(() => [...document.querySelectorAll('#sug li button')].find(b => /^Musée des Beaux-Arts ?Musée/i.test(b.textContent.replace(/\s+/g, ' '))))).click(); await w(6000); $('#q').blur(); },
-    async carburant() { vue([1.915, 47.895], 12.4); await w(2500); (await quand(() => bouton('Liste'))).click(); (await quand(() => bouton('Prix du carburant'))).click(); await w(9000); bouton('Lieux').click(); await w(800); bouton('Prix du carburant').click(); },
-    async electrique() {
-      __carte.routeVers([4.8357, 45.764], 'Lyon'); (await quand(() => $('#veO'))).click(); await w(2500);
-      tape('#veQ', 'renault 5'); (await quand(() => [...document.querySelectorAll('#veL button')].find(b => b.textContent.includes('52kWh')))).click(); await w(800);
-      (await quand(() => bouton('Utiliser cette voiture'))).click(); await quand(() => /\d recharge/.test($('.sheet').textContent), 200000); },
-    async transports() { __carte.routeVers([2.3522, 48.8566], 'Paris'); await quand(() => bouton('Démarrer le guidage')); [...document.querySelectorAll('.sheet button')].find(b => b.textContent.trim() === 'Transports').click(); await w(12000); },
+      __carte.showPoi(await quand(() => [...__carte.pois.values()].find(p => /^Musée des Beaux-Arts/i.test(p.n || '')))); await w(6000); },
+    async carburant() {
+      vue([1.915, 47.895], 12.4); await w(2500); CarteAppli.onmessage({ data: JSON.stringify({ k: 'lien', u: location.origin + '/?envie=carburant' }) });
+      await quand(() => /€/.test($('#sheet .rows')?.textContent || '')); await w(4000); },
+    async transports() {
+      /* la voiture du trajet électrique, montré au lancement suivant */
+      localStorage.setItem('carte.ve', JSON.stringify({ on: true, soc: 80, min: 15, vmax: 130, v: { n: 'Renault 5 E-Tech 52kWh 150hp', kwh: 52, c: 14.9, ac: 11, dc: 100, pr: 'c', cu: [[0, 80], [8, 100], [35, 100], [60, 68], [80, 40], [90, 20], [100, 8]] } }));
+      __carte.routeVers([2.3522, 48.8566], 'Paris'); (await quand(() => bouton(/^(Transports|Transit)/))).click(); await quand(() => /→/.test($('#sheet').textContent)); await w(6000); },
+    async electrique() { __carte.routeVers([4.8357, 45.764], 'Lyon'); await quand(() => /\d (recharge|charging stop)/.test($('#sheet').textContent), 200000); await w(3000); },
   };
   if (S[scene]) await S[scene]();
-  await w(9000); window.__pret = scene;
+  $('#q').blur(); await w(9000); window.__pret = scene;
 })().catch(e => { window.__pret = 'ECHEC ' + e.message; });
