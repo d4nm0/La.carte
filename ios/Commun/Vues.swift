@@ -16,18 +16,18 @@ extension View {
 /// Barre de recherche, Maison, Travail et trois envies.
 struct VueRecherche: View {
     var petit = false
-    private struct Rond: Identifiable { let id: String, icone: String, couleur: Color, q: (String, String) }
+    private struct Rond: Identifiable { let id: String, nom: String, icone: String, couleur: Color, q: (String, String) }
     private let ronds = [
-        Rond(id: "Maison", icone: "house.fill", couleur: Color(red: 0.35, green: 0.40, blue: 0.49), q: ("aller", "maison")),
-        Rond(id: "Travail", icone: "briefcase.fill", couleur: Color(red: 0.35, green: 0.40, blue: 0.49), q: ("aller", "travail")),
-        Rond(id: "Carburant", icone: "fuelpump.fill", couleur: Color(red: 0.776, green: 0.184, blue: 0.231), q: ("envie", "carburant")),
-        Rond(id: "Pain", icone: "basket.fill", couleur: Color(red: 0.66, green: 0.42, blue: 0), q: ("envie", "boulangerie")),
-        Rond(id: "Borne", icone: "bolt.fill", couleur: .marque, q: ("envie", "borne"))]
+        Rond(id: "Maison", nom: mot("Maison", "Home"), icone: "house.fill", couleur: Color(red: 0.35, green: 0.40, blue: 0.49), q: ("aller", "maison")),
+        Rond(id: "Travail", nom: mot("Travail", "Work"), icone: "briefcase.fill", couleur: Color(red: 0.35, green: 0.40, blue: 0.49), q: ("aller", "travail")),
+        Rond(id: "Carburant", nom: mot("Carburant", "Fuel"), icone: "fuelpump.fill", couleur: Color(red: 0.776, green: 0.184, blue: 0.231), q: ("envie", "carburant")),
+        Rond(id: "Pain", nom: mot("Pain", "Bakery"), icone: "basket.fill", couleur: Color(red: 0.66, green: 0.42, blue: 0), q: ("envie", "boulangerie")),
+        Rond(id: "Borne", nom: mot("Borne", "Charger"), icone: "bolt.fill", couleur: .marque, q: ("envie", "borne"))]
 
     var body: some View {
         VStack(spacing: 14) {
             Link(destination: Lien.vers([("ouvre", "cherche")])) {
-                HStack { Image(systemName: "magnifyingglass"); Text(petit ? "Chercher" : "Chercher un lieu, une adresse"); Spacer(minLength: 0) }
+                HStack { Image(systemName: "magnifyingglass"); Text(petit ? mot("Chercher", "Search") : mot("Chercher un lieu, une adresse", "Search for a place or address")); Spacer(minLength: 0) }
                     .font(.system(size: 16)).foregroundStyle(Color.secondary).padding(.horizontal, 14).frame(height: 44)
                     .background(Color.douxWidget, in: Capsule())
             }
@@ -37,7 +37,7 @@ struct VueRecherche: View {
                         Link(destination: Lien.vers([r.q])) {
                             VStack(spacing: 5) {
                                 Image(systemName: r.icone).font(.system(size: 18)).foregroundStyle(.white).frame(width: 44, height: 44).background(r.couleur, in: Circle())
-                                Text(r.id).font(.system(size: 12)).foregroundStyle(Color.primary).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(r.nom).font(.system(size: 12)).foregroundStyle(Color.primary).lineLimit(1).minimumScaleFactor(0.8)
                             }.frame(maxWidth: .infinity)
                         }
                     }
@@ -50,7 +50,7 @@ struct VueRecherche: View {
 struct EtatCarburant: TimelineEntry {
     var date: Date
     var maison = true
-    var fuel = "Gazole"
+    var fuel = mot("Gazole", "Diesel")
     var stations: [Station] = []
     var rate = false
 }
@@ -63,13 +63,13 @@ struct VueCarburant: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(e.fuel) près de Maison").font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                Text(mot("\(e.fuel) près de Maison", "\(e.fuel) near Home")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 4)
                 if !e.stations.isEmpty { Text(e.date, style: .time).font(.system(size: 12)).foregroundStyle(Color.secondary) }
             }
             if e.stations.isEmpty {
                 Spacer(minLength: 0)
-                Text(!e.maison ? "Touchez ici pour définir Maison dans La Carte." : e.rate ? "Prix indisponibles pour le moment. Vérifiez la connexion." : "Aucun prix récent à moins de \(Prix.rayon) km de Maison.")
+                Text(!e.maison ? mot("Touchez ici pour définir Maison dans La Carte.", "Tap here to set Home in La Carte.") : e.rate ? mot("Prix indisponibles pour le moment. Vérifiez la connexion.", "Prices unavailable right now. Check your connection.") : mot("Aucun prix récent à moins de \(Prix.rayon) km de Maison.", "No recent price within \(Prix.rayon) km of Home."))
                     .font(.system(size: 14)).foregroundStyle(Color.secondary)
                 Spacer(minLength: 0)
             } else {
@@ -82,7 +82,7 @@ struct VueCarburant: View {
                                 .background(s.prix == e.stations[0].prix ? Color.marque : Color.douxWidget, in: RoundedRectangle(cornerRadius: 7))
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(s.nom).font(.system(size: 14, weight: .medium)).foregroundStyle(Color.primary).lineLimit(1)
-                                Text("\(s.ville), à \(s.distance)").font(.system(size: 12)).foregroundStyle(Color.secondary).lineLimit(1)
+                                Text(mot("\(s.ville), à \(s.distance)", "\(s.ville), \(s.distance) away")).font(.system(size: 12)).foregroundStyle(Color.secondary).lineLimit(1)
                             }
                             Spacer(minLength: 0)
                         }
@@ -103,7 +103,7 @@ struct VueGuidage: View {
             HStack(alignment: .firstTextBaseline) {
                 if !s.distance.isEmpty { Text(s.distance).font(.system(size: 26, weight: .bold)) }
                 Spacer()
-                Text("Vers \(destination)").font(.system(size: 13)).lineLimit(1).opacity(0.8)
+                Text(mot("Vers \(destination)", "To \(destination)")).font(.system(size: 13)).lineLimit(1).opacity(0.8)
             }
             Text(s.consigne).font(.system(size: 17, weight: .medium)).lineLimit(2)
             Text(s.arrivee).font(.system(size: 14)).opacity(0.85).lineLimit(1)

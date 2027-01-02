@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "La Carte";
+"NSLocationWhenInUseUsageDescription" = "Pour vous situer sur la carte, chercher autour de vous et vous guider. Votre position n'est jamais enregistrée ailleurs que sur ce téléphone.";
+"guidage" = "Le guidage a besoin de la position exacte pour annoncer les virages au bon moment.";
+"NSCameraUsageDescription" = "Pour joindre une photo que vous prenez vous-même.";

@@ -23,7 +23,7 @@ struct Trace {
     /// Même demande que la page, depuis la position actuelle.
     func demande(lat: Double, lon: Double) -> URL? {
         let pts = [(lon: lon, lat: lat)] + via + [but]
-        var q: [String: Any] = ["costing": ["foot": "pedestrian", "bike": "bicycle"][mode] ?? "auto", "language": "fr-FR", "units": "kilometers",
+        var q: [String: Any] = ["costing": ["foot": "pedestrian", "bike": "bicycle"][mode] ?? "auto", "language": mot("fr-FR", "en-GB"), "units": "kilometers",
                                 "locations": pts.enumerated().map { i, p in ["lon": p.lon, "lat": p.lat, "type": i > 0 && i < pts.count - 1 ? "break_through" : "break"] as [String: Any] }]
         if let o = options as? [String: Any] { q["costing_options"] = o }
         guard let d = try? JSONSerialization.data(withJSONObject: q), let t = String(data: d, encoding: .utf8) else { return nil }
@@ -105,8 +105,8 @@ final class Secours {
         let ici = at ?? 0, M = trace.man
         trace.via.removeAll { Prix.metres(lat, lon, $0.lat, $0.lon) < 120 }
         if sur && D.last! - ici < (voiture ? 30 : 15) || Prix.metres(lat, lon, trace.but.lat, trace.but.lon) < 20 {
-            fini = true; r.arrive = true; r.voix = ["Vous êtes arrivé."]
-            r.etape = .init(distance: "", consigne: "Vous êtes arrivé : " + trace.nom, arrivee: "")
+            fini = true; r.arrive = true; r.voix = [mot("Vous êtes arrivé.", "You have arrived.")]
+            r.etape = .init(distance: "", consigne: mot("Vous êtes arrivé : ", "You have arrived: ") + trace.nom, arrivee: "")
             return r
         }
         let ni = M.firstIndex { $0.at > ici + (voiture ? 8 : 4) }, m = M[ni ?? M.count - 1], d = max(0, m.at - ici)
@@ -114,7 +114,7 @@ final class Secours {
         var reste = pr.s * min(1, d / max(1, m.at - pr.at))
         if let n = ni { for i in n..<M.count { reste += M[i].s } }
         let h = DateFormatter(); h.locale = Locale(identifier: "fr_FR"); h.dateFormat = "HH:mm"
-        r.etape = .init(distance: Self.court(d), consigne: m.texte, arrivee: "Arrivée \(h.string(from: maintenant.addingTimeInterval(reste))), \(Self.duree(reste)), \(Self.km(D.last! - ici))")
+        r.etape = .init(distance: Self.court(d), consigne: m.texte, arrivee: mot("Arrivée", "Arrival") + " \(h.string(from: maintenant.addingTimeInterval(reste))), \(Self.duree(reste)), \(Self.km(D.last! - ici))")
         if hors >= 3 { r.recalcule = true; return r }
         if sur, let n = ni, n > 0 {
             let v = max(vit, voiture ? 6 : 1.2), loin = voiture ? max(250, min(2000, v * 28)) : trace.mode == "bike" ? 150 : 0
@@ -125,13 +125,13 @@ final class Secours {
         return r
     }
 
-    static func virgule(_ x: Double, _ n: Int) -> String { String(format: "%.\(n)f", x).replacingOccurrences(of: ".", with: ",") }
-    static func court(_ d: Double) -> String { if d < 30 { return "maintenant" }; if d < 975 { let p = d < 200 ? 10.0 : 50.0; return "\(Int((d / p).rounded() * p)) m" }; return virgule(d / 1000, d < 10000 ? 1 : 0) + " km" }
-    static func km(_ d: Double) -> String { d < 1000 ? "\(Int((d / 10).rounded() * 10)) m" : virgule(d / 1000, d < 1e5 ? 1 : 0) + " km" }
+    static func court(_ d: Double) -> String { if d < 30 { return mot("maintenant", "now") }; if d < 975 { let p = d < 200 ? 10.0 : 50.0; return "\(Int((d / p).rounded() * p)) m" }; return nombre(d / 1000, d < 10000 ? 1 : 0) + " km" }
+    static func km(_ d: Double) -> String { d < 1000 ? "\(Int((d / 10).rounded() * 10)) m" : nombre(d / 1000, d < 1e5 ? 1 : 0) + " km" }
     static func duree(_ s: Double) -> String { let m = max(1, Int((s / 60).rounded())); return m < 60 ? "\(m) min" : String(format: "%d h %02d", m / 60, m % 60) }
     static func dans(_ d: Double) -> String {
-        if d < 950 { return "Dans \(Int((d / 50).rounded() * 50)) mètres, " }
+        if d < 950 { let m = Int((d / 50).rounded() * 50); return mot("Dans \(m) mètres, ", "In \(m) metres, ") }
         let k = (d / 500).rounded() / 2
-        return "Dans \(k == k.rounded() ? "\(Int(k))" : virgule(k, 1)) kilomètre\(d >= 1750 ? "s" : ""), "
+        let n = k == k.rounded() ? "\(Int(k))" : nombre(k, 1)
+        return mot("Dans \(n) kilomètre\(d >= 1750 ? "s" : ""), ", "In \(n) kilometre\(k == 1 ? "" : "s"), ")
     }
 }

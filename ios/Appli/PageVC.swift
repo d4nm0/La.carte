@@ -25,7 +25,7 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
         c.allowsInlineMediaPlayback = true
         c.websiteDataStore = .default()
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "9"
-        c.applicationNameForUserAgent = "Version/16.4 Mobile/15E148 Safari/604.1 LaCarte/\(v) iOS"
+        c.applicationNameForUserAgent = "Version/16.4 Mobile/15E148 Safari/604.1 LaCarte/\(v) iOS VoixLangue"
         if let f = Bundle.main.url(forResource: "pont", withExtension: "js"), let js = try? String(contentsOf: f, encoding: .utf8) {
             u.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
@@ -51,7 +51,7 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
         // essai en vrai : le guidage démarre dès que le trajet est affiché
         if ProcessInfo.processInfo.environment["ESSAI_GUIDE"] != nil {
             Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] m in
-                self?.guidage.evalue?("(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Démarrer le guidage'));b?.click();return!!b})()") { if $0 as? Bool == true { m.invalidate() } }
+                self?.guidage.evalue?("(()=>{const b=[...document.querySelectorAll('button')].find(b=>/Démarrer le guidage|^Start$/.test(b.textContent.trim()));b?.click();return!!b})()") { if $0 as? Bool == true { m.invalidate() } }
             }
         }
         // captures pour l'App Store : met la page dans l'état voulu (Vitrine/scenes.js)
@@ -80,7 +80,8 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
               let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let a = o["a"] as? String else { return }
         let s = { (k: String) in o[k] as? String ?? "" }
         switch a {
-        case "parle": if !guidage.relais { guidage.voix.dit(s("t")) }
+        case "parle": if !guidage.relais { guidage.voix.dit(s("t"), langue: s("l")) }
+        case "langue": if Langue.note(s("l")) { WidgetCenter.shared.reloadAllTimelines() }
         case "tais": guidage.voix.tais()
         case "geo": guidage.ecoute(o["on"] as? Bool ?? false)
         case "guide": guidage.commence(s("n"))
@@ -90,7 +91,7 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
         case "widget":
             UserDefaults(suiteName: GROUPE)?.set(t, forKey: "page")
             WidgetCenter.shared.reloadTimelines(ofKind: "carburant")
-        case "poseWidget": dis("Poser un widget", "Restez appuyé sur l'écran d'accueil, touchez Modifier puis Ajouter un widget, et cherchez La Carte.")
+        case "poseWidget": dis(mot("Poser un widget", "Add a widget"), mot("Restez appuyé sur l'écran d'accueil, touchez Modifier puis Ajouter un widget, et cherchez La Carte.", "Press and hold your Home Screen, tap Edit then Add Widget, and search for La Carte."))
         case "partage": partage(s("n"), s("u"))
         case "fichier": enregistre(s("n"), s("t"))
         default: break
@@ -98,7 +99,7 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
     }
 
     private func dis(_ titre: String, _ t: String) {
-        let a = UIAlertController(title: titre, message: t, preferredStyle: .alert); a.addAction(UIAlertAction(title: "D'accord", style: .default)); present(a, animated: true)
+        let a = UIAlertController(title: titre, message: t, preferredStyle: .alert); a.addAction(UIAlertAction(title: mot("D'accord", "OK"), style: .default)); present(a, animated: true)
     }
 
     private func partage(_ n: String, _ u: String) {
@@ -110,7 +111,7 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
 
     private func enregistre(_ n: String, _ t: String) {
         let nom = n.isEmpty ? "ma-carte.geojson" : (n as NSString).lastPathComponent, f = FileManager.default.temporaryDirectory.appendingPathComponent(nom)
-        do { try t.write(to: f, atomically: true, encoding: .utf8) } catch { return dis("Enregistrement impossible", "Vérifiez la place disponible sur le téléphone.") }
+        do { try t.write(to: f, atomically: true, encoding: .utf8) } catch { return dis(mot("Enregistrement impossible", "Could not save the file"), mot("Vérifiez la place disponible sur le téléphone.", "Check the free space on your phone.")) }
         present(UIDocumentPickerViewController(forExporting: [f], asCopy: true), animated: true)
     }
 
@@ -182,16 +183,16 @@ final class PageVC: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScri
 
     // questions posées par la page
     func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage m: String, initiatedByFrame: WKFrameInfo, completionHandler f: @escaping () -> Void) {
-        let a = UIAlertController(title: nil, message: m, preferredStyle: .alert); a.addAction(UIAlertAction(title: "D'accord", style: .default) { _ in f() }); present(a, animated: true)
+        let a = UIAlertController(title: nil, message: m, preferredStyle: .alert); a.addAction(UIAlertAction(title: mot("D'accord", "OK"), style: .default) { _ in f() }); present(a, animated: true)
     }
     func webView(_ w: WKWebView, runJavaScriptConfirmPanelWithMessage m: String, initiatedByFrame: WKFrameInfo, completionHandler f: @escaping (Bool) -> Void) {
         let a = UIAlertController(title: nil, message: m, preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in f(false) }); a.addAction(UIAlertAction(title: "Continuer", style: .default) { _ in f(true) }); present(a, animated: true)
+        a.addAction(UIAlertAction(title: mot("Annuler", "Cancel"), style: .cancel) { _ in f(false) }); a.addAction(UIAlertAction(title: mot("Continuer", "Continue"), style: .default) { _ in f(true) }); present(a, animated: true)
     }
 
     private func ecranPanne() {
-        let t = UILabel(); t.text = "La carte ne se charge pas. Vérifiez la connexion."; t.numberOfLines = 0; t.textAlignment = .center; t.font = .preferredFont(forTextStyle: .title3)
-        var c = UIButton.Configuration.filled(); c.title = "Réessayer"; c.cornerStyle = .capsule; c.baseBackgroundColor = UIColor(red: 0.110, green: 0.408, blue: 0.306, alpha: 1)
+        let t = UILabel(); t.text = mot("La carte ne se charge pas. Vérifiez la connexion.", "The map isn't loading. Check your connection."); t.numberOfLines = 0; t.textAlignment = .center; t.font = .preferredFont(forTextStyle: .title3)
+        var c = UIButton.Configuration.filled(); c.title = mot("Réessayer", "Try again"); c.cornerStyle = .capsule; c.baseBackgroundColor = UIColor(red: 0.110, green: 0.408, blue: 0.306, alpha: 1)
         let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in guard let self else { return }; self.panne.isHidden = true; self.web.load(URLRequest(url: self.depart)) })
         panne.axis = .vertical; panne.alignment = .center; panne.spacing = 20; panne.isHidden = true
         panne.addArrangedSubview(t); panne.addArrangedSubview(b); panne.translatesAutoresizingMaskIntoConstraints = false

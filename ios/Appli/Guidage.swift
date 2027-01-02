@@ -78,7 +78,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
     func commence(_ nom: String) {
         switch gps.authorizationStatus {
         case .notDetermined: enAttente = nom; gps.requestWhenInUseAuthorization(); return
-        case .denied, .restricted: gpsDit("Le guidage a besoin de la position : autorisez-la dans Réglages > La Carte."); return
+        case .denied, .restricted: gpsDit(mot("Le guidage a besoin de la position : autorisez-la dans Réglages > La Carte.", "Navigation needs your location: allow it in Settings > La Carte.")); return
         default: break
         }
         if gps.accuracyAuthorization == .reducedAccuracy { gps.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "guidage") { _ in } }
@@ -169,7 +169,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
                 var n = t
                 guard n.remplace(valhalla: d) else { return }
                 self.secours?.change(n)
-                self.voix.dit("Nouvel itinéraire. " + (n.man.first?.voix ?? ""))
+                self.voix.dit(mot("Nouvel itinéraire. ", "New route. ") + (n.man.first?.voix ?? ""))
             }
         }.resume()
     }
@@ -185,7 +185,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
         derniereEtape = nil
         guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         ferme()
-        let e = GuidageAttributes.ContentState(distance: "", consigne: "Recherche de votre position…", arrivee: "")
+        let e = GuidageAttributes.ContentState(distance: "", consigne: mot("Recherche de votre position…", "Finding your location…"), arrivee: "")
         do { activite = try Activity.request(attributes: GuidageAttributes(destination: nom), content: ActivityContent(state: e, staleDate: nil)); journal("écran verrouillé prêt") } catch { journal("écran verrouillé : \(error)") }
     }
     private func ferme() {
@@ -204,7 +204,7 @@ final class Guidage: NSObject, CLLocationManagerDelegate {
     func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {
         guard (e as? CLError)?.code == .denied else { return }
         if pageEcoute { page?("__geo", #"{"e":1}"#) { _ in } }
-        if actif { gpsDit("Activez la localisation du téléphone.") }
+        if actif { gpsDit(mot("Activez la localisation du téléphone.", "Turn on your phone's location.")) }
     }
     func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         guard gps.authorizationStatus != .notDetermined else { return }

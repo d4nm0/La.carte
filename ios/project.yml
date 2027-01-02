@@ -2,12 +2,12 @@ name: LaCarte
 options:
   bundleIdPrefix: org.tousco
   deploymentTarget: { iOS: "16.4" }
-  developmentLanguage: fr
+  developmentLanguage: en
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "9"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "10"
     TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: "NO"
     CODE_SIGN_STYLE: Automatic
@@ -30,9 +30,10 @@ targets:
         UILaunchScreen: { UIColorName: Fond }
         UIBackgroundModes: [location, audio]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        NSLocationWhenInUseUsageDescription: Pour vous situer sur la carte, chercher autour de vous et vous guider. Votre position n'est jamais enregistrée ailleurs que sur ce téléphone.
-        NSLocationTemporaryUsageDescriptionDictionary: { guidage: Le guidage a besoin de la position exacte pour annoncer les virages au bon moment. }
-        NSCameraUsageDescription: Pour joindre une photo que vous prenez vous-même.
+        # en français dans fr.lproj
+        NSLocationWhenInUseUsageDescription: To show where you are on the map, search around you and guide you. Your location is never stored anywhere but on this phone.
+        NSLocationTemporaryUsageDescriptionDictionary: { guidage: Navigation needs your precise location to announce turns at the right moment. }
+        NSCameraUsageDescription: To attach a photo you take yourself.
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
         # sans cette liste, iOS refuse le mode hors réseau de la page

@@ -28,4 +28,4 @@ s launch booted com.apple.Preferences; sleep 40; s io booted screenshot captures
 date '+%T === revient' >> captures/journal.txt
 s launch booted $APP; sleep 5; s io booted screenshot captures/6-retour.png
 kill $J; sed 's/.*lacarte:carte\] //' captures/journal.txt
-A=$(sed -n "/=== quitte/,/=== revient/p" captures/journal.txt | grep -c "voix :"); echo "BILAN annonces hors de l'application : $A"; [ "$A" -ge 2 ] && grep -q 'arrivé' captures/journal.txt
+A=$(sed -n "/=== quitte/,/=== revient/p" captures/journal.txt | grep -c "voix :"); echo "BILAN annonces hors de l'application : $A"; [ "$A" -ge 2 ] && grep -qE 'arrivé|have arrived' captures/journal.txt

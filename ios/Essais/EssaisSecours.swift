@@ -38,6 +38,22 @@ final class EssaisSecours: XCTestCase {
         XCTAssertEqual(n, 2)
     }
 
+    override func setUp() { _ = Langue.note("fr") }
+    override func tearDown() { _ = Langue.note("fr") }
+
+    /// La Carte réglée en anglais : consignes de secours, voix et widgets suivent.
+    func testAnglais() {
+        XCTAssertTrue(Langue.note("en")); XCTAssertFalse(Langue.note("de"))
+        XCTAssertEqual(Secours.dans(300), "In 300 metres, "); XCTAssertEqual(Secours.dans(1000), "In 1 kilometre, "); XCTAssertEqual(Secours.dans(1500), "In 1.5 kilometres, "); XCTAssertEqual(Secours.court(1240), "1.2 km"); XCTAssertEqual(Secours.court(10), "now")
+        let s = Secours(trajet()), r = s.avance(lat: 48.001, lon: 2.73, precision: 6, vitesse: 14); XCTAssertTrue(r.etape?.arrivee.hasPrefix("Arrival ") == true, r.etape?.arrivee ?? "")
+        XCTAssertTrue(s.trace.demande(lat: 48, lon: 2.73)!.absoluteString.contains("en-GB"))
+        let v = Station(id: "1", prix: 1.659, nom: "Super U", ville: "Amilly", lat: 48, lon: 2.7, metres: 1270); XCTAssertEqual(v.prixTexte, "€1.659"); XCTAssertEqual(v.distance, "1.3 km")
+        XCTAssertEqual(Voix.voix("en")?.language.prefix(2), "en"); XCTAssertEqual(Voix.voix("fr")?.language.prefix(2), "fr"); print("BANC voix", Voix.voix("en")?.name ?? "aucune", Voix.voix("fr")?.name ?? "aucune")
+        XCTAssertEqual(Set(Bundle.main.localizations), ["en", "fr"])
+        let t = { (l: String) in Bundle(path: Bundle.main.path(forResource: l, ofType: "lproj")!)!.localizedString(forKey: "NSLocationWhenInUseUsageDescription", value: nil, table: "InfoPlist") }
+        XCTAssertTrue(t("en").hasPrefix("To show")); XCTAssertTrue(t("fr").hasPrefix("Pour vous situer"))
+    }
+
     func testTextes() {
         XCTAssertEqual(Voix.lisible("Prenez D 94 puis N7"), "Prenez départementale 94 puis nationale 7")
         XCTAssertEqual(Secours.dans(2000), "Dans 2 kilomètres, "); XCTAssertEqual(Secours.dans(1500), "Dans 1,5 kilomètre, ")

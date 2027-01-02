@@ -8,14 +8,16 @@ final class Voix: NSObject, AVSpeechSynthesizerDelegate {
 
     override init() { super.init(); moteur.delegate = self }
 
-    func dit(_ texte: String) {
-        dites.append(texte); journal("voix : \(texte)")
+    /// La langue est celle du texte, donnée par la page : « fr » ou « en ».
+    func dit(_ texte: String, langue: String = "") {
+        let l = langue.isEmpty ? Langue.code : langue
+        dites.append(texte); journal("voix : \(texte) (\(l))")
         let son = AVAudioSession.sharedInstance()
         try? son.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
         try? son.setActive(true)
         if moteur.isSpeaking { moteur.stopSpeaking(at: .immediate) }
-        let u = AVSpeechUtterance(string: Self.lisible(texte))
-        u.voice = Self.voix
+        let u = AVSpeechUtterance(string: l == "fr" ? Self.lisible(texte) : texte)
+        u.voice = Self.voix(l)
         moteur.speak(u)
     }
 
@@ -34,9 +36,12 @@ final class Voix: NSObject, AVSpeechSynthesizerDelegate {
             .replacingOccurrences(of: #"\bN ?(\d)"#, with: "nationale $1", options: .regularExpression)
     }
 
-    /// La meilleure voix française installée.
-    private static var voix: AVSpeechSynthesisVoice? {
-        AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "fr-FR" }.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "fr-FR")
+    /// La meilleure voix téléchargée pour cette langue, sinon celle du téléphone ; avec l'accent du téléphone s'il parle déjà cette langue.
+    static func voix(_ l: String) -> AVSpeechSynthesisVoice? {
+        for r in [Langue.voix(l), l == "fr" ? "fr-FR" : "en-GB", l == "fr" ? "fr-CA" : "en-US"] {
+            if let v = AVSpeechSynthesisVoice.speechVoices().filter({ $0.language == r && $0.quality != .default }).max(by: { $0.quality.rawValue < $1.quality.rawValue }) ?? AVSpeechSynthesisVoice(language: r) { return v }
+        }
+        return nil
     }
 
     private func fini() {

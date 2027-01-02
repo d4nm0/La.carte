@@ -20,7 +20,7 @@ struct WidgetRecherche: Widget {
     }
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "recherche", provider: SourceFixe()) { _ in Vue() }
-            .configurationDisplayName("Recherche et raccourcis").description("Chercher, rentrer à la maison, trouver du carburant, du pain ou une borne.")
+            .configurationDisplayName(mot("Recherche et raccourcis", "Search and shortcuts")).description(mot("Chercher, rentrer à la maison, trouver du carburant, du pain ou une borne.", "Search, get home, find fuel, a bakery or a charger."))
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -46,7 +46,7 @@ struct WidgetCarburant: Widget {
     }
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "carburant", provider: SourceCarburant()) { Vue(e: $0) }
-            .configurationDisplayName("Prix du carburant").description("Les stations les moins chères autour de Maison.")
+            .configurationDisplayName(mot("Prix du carburant", "Fuel prices")).description(mot("Les stations les moins chères autour de Maison.", "The cheapest stations around Home."))
             .supportedFamilies([.systemMedium, .systemLarge])
     }
 }

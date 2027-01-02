@@ -15,8 +15,8 @@ struct GuidageAttributes: ActivityAttributes {
 
 struct Station: Identifiable {
     let id: String, prix: Double, nom: String, ville: String, lat: Double, lon: Double, metres: Double
-    var distance: String { metres < 950 ? "\(Int(metres / 50) * 50) m" : String(format: "%.1f km", metres / 1000).replacingOccurrences(of: ".", with: ",") }
-    var prixTexte: String { String(format: "%.3f €", prix).replacingOccurrences(of: ".", with: ",") }
+    var distance: String { metres < 950 ? "\(Int(metres / 50) * 50) m" : nombre(metres / 1000, 1) + " km" }
+    var prixTexte: String { Langue.anglais ? "€" + nombre(prix, 3) : nombre(prix, 3) + " €" }
     var lien: URL { Lien.vers([("aller", "\(lat),\(lon)"), ("nom", nom)]) }
 }
 
@@ -32,7 +32,7 @@ enum Lien {
 struct Reglages {
     static let carburants = ["gazole", "e10", "sp95", "sp98", "e85", "gplc"]
     var maison: (lat: Double, lon: Double)?
-    var fuel = "gazole", fuelNom = "Gazole"
+    var fuel = "gazole", fuelNom = mot("Gazole", "Diesel")
     var noms: [[Any]] = []
 
     init(_ t: String?) {

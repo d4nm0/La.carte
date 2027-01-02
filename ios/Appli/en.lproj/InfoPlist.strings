@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "La Carte";
+"NSLocationWhenInUseUsageDescription" = "To show where you are on the map, search around you and guide you. Your location is never stored anywhere but on this phone.";
+"guidage" = "Navigation needs your precise location to announce turns at the right moment.";
+"NSCameraUsageDescription" = "To attach a photo you take yourself.";
