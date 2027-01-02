@@ -7,7 +7,7 @@
                 <TextView android:id="@+id/w_heure" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="@color/w_discret" android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
-        <ImageView android:id="@+id/w_relire" android:layout_width="48dp" android:layout_height="48dp" android:padding="13dp" android:src="@drawable/v_relire" android:tint="@color/w_discret" android:contentDescription="Mettre à jour les prix" />
+        <ImageView android:id="@+id/w_relire" android:layout_width="48dp" android:layout_height="48dp" android:padding="13dp" android:src="@drawable/v_relire" android:tint="@color/w_discret" android:contentDescription="@string/w_relire" />
     </LinearLayout>
     <TextView android:id="@+id/w_message" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="16dp" android:text="@string/w_essence_d" android:textColor="@color/w_encre" android:textSize="14sp" />
     <LinearLayout android:id="@+id/w_lignes" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical" android:visibility="gone" />

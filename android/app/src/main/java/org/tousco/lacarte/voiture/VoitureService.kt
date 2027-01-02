@@ -25,6 +25,8 @@ import org.json.JSONObject
 import org.tousco.lacarte.Appli
 import org.tousco.lacarte.BuildConfig
 import org.tousco.lacarte.MainActivity
+import org.tousco.lacarte.R
+import org.tousco.lacarte.dit
 
 /** Point d'entrée d'Android Auto. */
 class VoitureService : CarAppService() {
@@ -92,7 +94,7 @@ class VoitureSession : Session(), DefaultLifecycleObserver, SurfaceCallback {
         if (i.action != CarContext.ACTION_NAVIGATE) return
         val u = android.net.Uri.parse(MainActivity.lienGeo(i.data?.schemeSpecificPart ?: return) ?: return)
         val point = u.getQueryParameter("point")?.split(',')?.mapNotNull { it.toDoubleOrNull() }
-        if (point?.size == 2) { va(point[0], point[1], u.getQueryParameter("nom") ?: "Destination"); return }
+        if (point?.size == 2) { va(point[0], point[1], u.getQueryParameter("nom") ?: carContext.dit(R.string.v_destination)); return }
         val t = u.getQueryParameter("cherche") ?: return
         carContext.getCarService(ScreenManager::class.java).push(ResultatsScreen(carContext, this, t, t))
     }
@@ -132,11 +134,12 @@ class VoitureSession : Session(), DefaultLifecycleObserver, SurfaceCallback {
             "vpanne" -> panne = true
             "vlieux" -> lieux = Lieu.liste(m)
             "vres" -> { if (m.optInt("id") == numero) { recherche?.invoke(Lieu.liste(m), m.optString("m")); recherche = null }; return }
-            "vtraj" -> trajet = trajet.suite(m)
+            "vtraj" -> trajet = trajet.suite(m, carContext.dit(R.string.v_pas_trajet))
             "vetape" -> { etapeRecue(m); }
             "arrive" -> { runCatching { navigation.navigationEnded() }; enCours = false }
             "vfin" -> finNavigation()
-            "parle" -> { val t = m.optString("t"); if (ALERTE.containsMatchIn(t)) previent(t); return }
+            "parle" -> { val t = m.optString("t"); if (m.optInt("al") == 1) previent(t); return }
+            "langue" -> {}
             else -> return
         }
         rafraichit()
@@ -150,7 +153,7 @@ class VoitureSession : Session(), DefaultLifecycleObserver, SurfaceCallback {
         m.optString("i").takeIf { it.isNotEmpty() && it != "null" }?.let { b ->
             flecheEnCours = image(b)
         }
-        val e = Etape.de(m, flecheEnCours); etape = e
+        val e = Etape.de(m, flecheEnCours, carContext.dit(R.string.v_continuez)); etape = e
         if (e.fin) return
         if (!enCours) runCatching { navigation.navigationStarted(); enCours = true }.onFailure { Log.w("Carte", "navigation", it) }
         if (enCours) runCatching { navigation.updateTrip(e.resume()) }.onFailure { Log.w("Carte", "manœuvre", it) }
@@ -172,6 +175,4 @@ class VoitureSession : Session(), DefaultLifecycleObserver, SurfaceCallback {
     }
 
     private fun rafraichit() { runCatching { (carContext.getCarService(ScreenManager::class.java).top as? EcranCarte)?.change() }.onFailure { Log.w("Carte", "écran", it) } }
-
-    companion object { private val ALERTE = Regex("^(Attention|Vous entrez dans une zone|Passage à niveau|Danger|Virage)") }
 }

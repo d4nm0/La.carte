@@ -1,8 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Anglais : sert à tous les téléphones qui ne sont pas en français (voir values-fr). -->
 <resources>
-    <string name="nom">La Carte</string>
-    <string name="w_recherche">Recherche et raccourcis</string>
-    <string name="w_recherche_d">Chercher une adresse, aller à Maison ou au Travail, trouver une station, une boulangerie ou une borne.</string>
-    <string name="w_essence">Prix du carburant</string>
-    <string name="w_essence_d">Les stations les moins chères autour de Maison.</string>
-    <string name="w_ou">Où allez-vous ?</string>
+    <string name="nom" translatable="false">La Carte</string>
+    <string name="w_recherche">Search and shortcuts</string>
+    <string name="w_recherche_d">Search for an address, go Home or to Work, find fuel, a bakery or a charger.</string>
+    <string name="w_essence">Fuel prices</string>
+    <string name="w_essence_d">The cheapest stations around Home.</string>
+    <string name="w_ou">Where to?</string>
+    <string name="w_pres">%1$s near Home</string>
+    <string name="w_maj">Updating…</string>
+    <string name="w_releve">Checked %1$s</string>
+    <string name="w_sans_reseau">, no network</string>
+    <string name="w_rayon">Within %1$d km</string>
+    <string name="w_definir">Tap here to set Home in La Carte.</string>
+    <string name="w_aucun">No recent price within %1$d km of Home.</string>
+    <string name="w_indisponible">Prices unavailable right now. Check your connection.</string>
+    <string name="w_lecture">Loading prices…</string>
+    <string name="w_station">%1$s, %2$s away</string>
+    <string name="w_heure_auj">at %1$s</string>
+    <string name="w_heure_jour">on %1$s at %2$s</string>
+    <string name="w_relire">Update prices</string>
+    <string name="maison">Home</string>
+    <string name="travail">Work</string>
+    <string name="carburant">Fuel</string>
+    <string name="gazole">Diesel</string>
+    <string name="boulangerie">Bakery</string>
+    <string name="borne">Charger</string>
+
+    <string name="voix_absente">English voice missing: install it in your phone\'s “Text-to-speech” settings.</string>
+    <string name="g_canal">Navigation in progress</string>
+    <string name="g_vers">To %1$s</string>
+    <string name="g_etape">%1$s: %2$s</string>
+    <string name="g_cherche">Finding your location…</string>
+    <string name="g_refusee">Location denied: allow it in Settings.</string>
+    <string name="g_activez">Turn on your phone\'s location.</string>
+    <string name="g_exacte">Navigation needs your precise location: allow it in your phone\'s settings.</string>
+    <string name="arreter">Stop</string>
+
+    <string name="m_titre">Update needed</string>
+    <string name="m_texte">The map needs a newer version of “Android System WebView” (yours is %1$d, it needs %2$d or later).</string>
+    <string name="m_oui">Update</string>
+    <string name="m_non">Later</string>
+    <string name="poser">Press and hold your home screen, then choose Widgets and La Carte.</string>
+    <string name="aucune_appli">No app can open this link.</string>
+    <string name="enregistre">File saved</string>
+    <string name="pas_enregistre">Could not save the file</string>
+    <string name="panne">The map isn\'t loading. Check your connection.</string>
+    <string name="reessayer">Try again</string>
+
+    <string name="v_arrive">You have arrived</string>
+    <string name="v_destination">Destination</string>
+    <string name="v_continuez">Continue</string>
+    <string name="v_lieu">Place</string>
+    <string name="v_rechercher">Search</string>
+    <string name="v_bornes">Charging stations</string>
+    <string name="v_panne">No connection. The map will try again.</string>
+    <string name="v_vide">Tap Search, or add Home and Work on your phone.</string>
+    <string name="v_ou">Where to?</string>
+    <string name="v_ajoutez">Add your favourites, Home and Work in La Carte, on your phone.</string>
+    <string name="v_adresses">My addresses</string>
+    <string name="v_recents">Recent</string>
+    <string name="v_favoris">Favourites</string>
+    <string name="v_indice">Address, shop, station…</string>
+    <string name="v_dictez">Type or say an address</string>
+    <string name="v_aucun">No results</string>
+    <string name="v_rien">Nothing found nearby</string>
+    <string name="v_itineraire">Route</string>
+    <string name="v_pas_trajet">No route found.</string>
+    <string name="v_batterie">Battery too low</string>
+    <string name="v_aller">Go</string>
+    <string name="v_position">La Carte needs your location to guide you. While parked, allow it on your phone.</string>
+    <string name="v_autoriser">Allow</string>
 </resources>

@@ -64,4 +64,18 @@ class WidgetsTest {
 
     @Test fun jour() = tout("jour")
     @Test @Config(qualifiers = "+night") fun nuit() = tout("nuit")
+
+    /** Téléphone en français, La Carte réglée en anglais : les widgets suivent La Carte. */
+    @Test fun anglais() {
+        Langue.note(c, "en"); Widgets.recoit(c, maison().put("fuelN", "Diesel"))
+        assertEquals("No recent price within 15 km of Home.", run { c.getSharedPreferences("widgets", 0).edit().putString("prix", JSONObject().put("cle", Widgets.cle(c)).put("f", "gazole").put("t", System.currentTimeMillis()).put("L", JSONArray()).toString()).commit()
+            image(WidgetCarburant.vue(c, 3, false, false), 340, 190, "en-vide").findViewById<TextView>(R.id.w_message).text.toString() })
+        pret(); Widgets.recoit(c, maison().put("fuelN", "Diesel"))
+        val r = image(WidgetRecherche.vue(c, 2), 340, 150, "en-recherche"); image(WidgetRecherche.vue(c, 0), 340, 60, "en-petit")
+        assertEquals("Where to?", r.findViewById<TextView>(R.id.w_ou).text.toString()); assertEquals("Bakery", r.findViewById<TextView>(R.id.w_pain_n).text.toString()); assertEquals("Charger", r.findViewById<View>(R.id.w_borne).contentDescription)
+        val v = image(WidgetCarburant.vue(c, 3, false, false), 340, 194, "en-carburant")
+        assertEquals("Diesel near Home", v.findViewById<TextView>(R.id.w_titre).text.toString()); assertEquals("€1.835", v.findViewById<TextView>(R.id.w_prix).text.toString())
+        assertTrue(v.findViewById<TextView>(R.id.w_heure).text.toString(), v.findViewById<TextView>(R.id.w_heure).text.matches(Regex("Checked (on \\d{1,2} \\w+ )?at \\d{1,2}:\\d{2}( [AP]M)?")))
+        assertTrue(v.findViewById<TextView>(R.id.w_detail).text.toString(), v.findViewById<TextView>(R.id.w_detail).text.matches(Regex("Amilly, \\d\\.\\d km away")))
+    }
 }

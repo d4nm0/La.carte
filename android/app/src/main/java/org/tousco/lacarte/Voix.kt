@@ -10,7 +10,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import android.widget.Toast
-import java.util.Locale
 
 /** Synthèse vocale du téléphone. Baisse la musique le temps de l'annonce. */
 class Voix(private val ctx: Context) {
@@ -24,17 +23,18 @@ class Voix(private val ctx: Context) {
 
     private var prete = false
     private var absente = false
-    private var attente: String? = null
+    private var langue = ""
+    private val manquantes = mutableSetOf<String>()
+    private var attente: Pair<String, String>? = null
     private var numero = 0
     private var apres: (() -> Unit)? = null
     private val moteur: TextToSpeech = TextToSpeech(ctx) { etat -> fil.post { ouverte(etat) } }
 
     private fun ouverte(etat: Int) {
-        val langue = if (etat == TextToSpeech.SUCCESS) moteur.setLanguage(Locale.FRANCE) else TextToSpeech.ERROR
-        if (langue < TextToSpeech.LANG_AVAILABLE) {
+        if (etat != TextToSpeech.SUCCESS) {
             absente = true
-            Log.w("Carte", "voix française absente ($etat, $langue)")
-            Toast.makeText(ctx, "Voix française absente : installez-la dans les réglages « Synthèse vocale » du téléphone.", Toast.LENGTH_LONG).show()
+            Log.w("Carte", "aucune synthèse vocale ($etat)")
+            previent()
             fini()
             return
         }
@@ -47,13 +47,29 @@ class Voix(private val ctx: Context) {
             override fun onError(id: String?, code: Int) { onDone(id) }
         })
         prete = true
-        attente?.let { attente = null; dit(it) }
+        attente?.let { attente = null; dit(it.first, it.second) }
     }
 
-    fun dit(texte: String) {
-        if (BuildConfig.ESSAI) Log.i("Carte", "voix : $texte")
+    private fun previent() = Toast.makeText(ctx, ctx.dit(R.string.voix_absente), Toast.LENGTH_LONG).show()
+
+    /** Règle le moteur sur la langue du texte ; faux si le téléphone n'a pas cette voix. */
+    private fun regle(l: String): Boolean {
+        if (l != langue) {
+            langue = l
+            val r = moteur.setLanguage(Langue.lieu(l))
+            if (r >= TextToSpeech.LANG_AVAILABLE) manquantes -= l
+            else { Log.w("Carte", "voix absente : $l ($r)"); if (manquantes.add(l)) previent() }
+        }
+        return l !in manquantes
+    }
+
+    /** [l] est la langue du texte, donnée par la page : « fr » ou « en ». */
+    fun dit(texte: String, l: String = "") {
+        val parlee = l.ifEmpty { Langue.code(ctx) }
+        if (BuildConfig.ESSAI) Log.i("Carte", "voix : $texte ($parlee)")
         if (absente) return
-        if (!prete) { attente = texte; return }
+        if (!prete) { attente = texte to parlee; return }
+        if (!regle(parlee)) { fini(); return }
         son.requestAudioFocus(focus)
         numero++
         if (moteur.speak(texte, TextToSpeech.QUEUE_FLUSH, null, "$numero") != TextToSpeech.SUCCESS) fini()

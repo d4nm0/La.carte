@@ -13,6 +13,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.util.Log
 import android.util.SizeF
@@ -22,6 +23,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.concurrent.thread
 import kotlin.math.cos
@@ -43,6 +46,9 @@ object Widgets {
 
     /** Le relevé gardé vaut-il encore pour la maison et le carburant actuels ? */
     fun cle(c: Context): String = maison(c)?.let { "${carburant(c)} ${it.optDouble("lat")} ${it.optDouble("lon")}" } ?: ""
+
+    /** La langue a changé : les widgets posés sont redessinés. */
+    fun change(c: Context) { WidgetRecherche.redessine(c); WidgetCarburant.redessine(c) }
 
     fun recoit(c: Context, m: JSONObject) {
         val avant = cle(c)
@@ -128,7 +134,9 @@ class WidgetRecherche : AppWidgetProvider() {
     override fun onAppWidgetOptionsChanged(c: Context, g: AppWidgetManager, id: Int, o: Bundle) = dessine(c, g, id)
 
     companion object {
-        private val NOMS = intArrayOf(R.id.w_maison_n, R.id.w_travail_n, R.id.w_carburant_n, R.id.w_pain_n, R.id.w_borne_n)
+        // textes posés ici et non dans la mise en page : l'écran d'accueil, lui, suit la langue du téléphone
+        private val NOMS = listOf(Triple(R.id.w_maison, R.id.w_maison_n, R.string.maison), Triple(R.id.w_travail, R.id.w_travail_n, R.string.travail), Triple(R.id.w_carburant, R.id.w_carburant_n, R.string.carburant),
+            Triple(R.id.w_pain, R.id.w_pain_n, R.string.boulangerie), Triple(R.id.w_borne, R.id.w_borne_n, R.string.borne))
         fun redessine(c: Context) { val g = AppWidgetManager.getInstance(c); g.getAppWidgetIds(ComponentName(c, WidgetRecherche::class.java)).forEach { dessine(c, g, it) } }
 
         private fun dessine(c: Context, g: AppWidgetManager, id: Int) = g.updateAppWidget(id,
@@ -139,8 +147,13 @@ class WidgetRecherche : AppWidgetProvider() {
         fun vue(c: Context, taille: Int) = RemoteViews(c.packageName, if (taille > 0) R.layout.w_recherche else R.layout.w_recherche_petit).apply {
             setOnClickPendingIntent(R.id.w_cherche, Widgets.ouvre(c, "?ouvre=cherche", 1))
             setOnClickPendingIntent(R.id.w_maison, Widgets.ouvre(c, "?aller=maison", 2))
+            val d = Langue.habille(c)
+            setTextViewText(R.id.w_ou, d.getString(R.string.w_ou)); setContentDescription(R.id.w_maison, d.getString(R.string.maison))
             if (taille > 0) {
-                for (n in NOMS) setViewVisibility(n, if (taille > 1) View.VISIBLE else View.GONE)
+                for ((rond, nom, t) in NOMS) {
+                    setViewVisibility(nom, if (taille > 1) View.VISIBLE else View.GONE)
+                    setTextViewText(nom, d.getString(t)); setContentDescription(rond, d.getString(t))
+                }
                 setOnClickPendingIntent(R.id.w_travail, Widgets.ouvre(c, "?aller=travail", 3))
                 setOnClickPendingIntent(R.id.w_carburant, Widgets.ouvre(c, "?envie=carburant", 4))
                 setOnClickPendingIntent(R.id.w_pain, Widgets.ouvre(c, "?envie=boulangerie", 5))
@@ -176,14 +189,16 @@ class WidgetCarburant : AppWidgetProvider() {
         }
 
         fun vue(c: Context, n: Int, enCours: Boolean, rate: Boolean) = RemoteViews(c.packageName, R.layout.w_carburant).apply {
+            val d = Langue.habille(c); val en = Langue.code(c) == "en"
             val m = Widgets.maison(c); val r = Widgets.releve(c)?.takeIf { it.optString("cle") == Widgets.cle(c) }
             val L = if (m != null && r != null) Widgets.stations(r, m, Widgets.reglages(c).optJSONArray("noms")) else emptyList()
-            setTextViewText(R.id.w_titre, "${Widgets.reglages(c).optString("fuelN").ifEmpty { "Gazole" }} près de Maison")
+            setTextViewText(R.id.w_titre, d.getString(R.string.w_pres, Widgets.reglages(c).optString("fuelN").ifEmpty { d.getString(R.string.gazole) }))
             setTextViewText(R.id.w_heure, when {
-                enCours -> "Mise à jour…"
-                r != null -> "Relevé ${quand(c, r.optLong("t"))}${if (rate) ", pas de réseau" else ""}"
-                else -> "Dans un rayon de ${Widgets.RAYON} km"
+                enCours -> d.getString(R.string.w_maj)
+                r != null -> d.getString(R.string.w_releve, quand(d, r.optLong("t"))) + if (rate) d.getString(R.string.w_sans_reseau) else ""
+                else -> d.getString(R.string.w_rayon, Widgets.RAYON)
             })
+            setContentDescription(R.id.w_relire, d.getString(R.string.w_relire))
             setOnClickPendingIntent(R.id.w_tete, Widgets.ouvre(c, "?envie=carburant", 4))
             setOnClickPendingIntent(R.id.w_relire, PendingIntent.getBroadcast(c, 7, Intent(c, WidgetCarburant::class.java).setAction(RELIRE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             removeAllViews(R.id.w_lignes)
@@ -192,26 +207,31 @@ class WidgetCarburant : AppWidgetProvider() {
             setViewVisibility(R.id.w_relire, if (m == null) View.GONE else View.VISIBLE)
             if (L.isEmpty()) {
                 setTextViewText(R.id.w_message, when {
-                    m == null -> "Touchez ici pour définir Maison dans La Carte."
-                    r != null -> "Aucun prix récent à moins de ${Widgets.RAYON} km de Maison."
-                    rate -> "Prix indisponibles pour le moment. Vérifiez la connexion."
-                    else -> "Lecture des prix…"
+                    m == null -> d.getString(R.string.w_definir)
+                    r != null -> d.getString(R.string.w_aucun, Widgets.RAYON)
+                    rate -> d.getString(R.string.w_indisponible)
+                    else -> d.getString(R.string.w_lecture)
                 })
                 setOnClickPendingIntent(R.id.w_message, Widgets.ouvre(c, if (m == null) "?aller=maison" else "?envie=carburant", if (m == null) 2 else 4))
             }
             L.take(n).forEachIndexed { i, s ->
                 addView(R.id.w_lignes, RemoteViews(c.packageName, R.layout.w_ligne).apply {
-                    setTextViewText(R.id.w_prix, String.format(Locale.FRANCE, "%.3f €", s.prix))
+                    setTextViewText(R.id.w_prix, if (en) String.format(Locale.UK, "€%.3f", s.prix) else String.format(Locale.FRANCE, "%.3f €", s.prix))
                     setInt(R.id.w_prix, "setBackgroundResource", if (s.prix == L[0].prix) R.drawable.w_prix_bas else R.drawable.w_prix_haut)
                     setTextViewText(R.id.w_nom, s.nom)
-                    setTextViewText(R.id.w_detail, "${s.ville}, à ${if (s.m < 950) "${(s.m / 50).toInt() * 50} m" else String.format(Locale.FRANCE, "%.1f km", s.m / 1000)}")
+                    setTextViewText(R.id.w_detail, d.getString(R.string.w_station, s.ville, if (s.m < 950) "${(s.m / 50).toInt() * 50} m" else String.format(if (en) Locale.UK else Locale.FRANCE, "%.1f km", s.m / 1000)))
                     setOnClickPendingIntent(R.id.w_ligne, Widgets.ouvre(c, "?aller=${s.lat},${s.lon}&nom=${Uri.encode(s.nom)}", 20 + i))
                 })
             }
         }
 
-        private fun quand(c: Context, t: Long) = if (DateUtils.isToday(t)) "à ${DateUtils.formatDateTime(c, t, DateUtils.FORMAT_SHOW_TIME)}"
-            else "le ${DateUtils.formatDateTime(c, t, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NUMERIC_DATE or DateUtils.FORMAT_NO_YEAR)} à ${DateUtils.formatDateTime(c, t, DateUtils.FORMAT_SHOW_TIME)}"
+        /** [d] est le contexte dans la langue de La Carte. */
+        private fun quand(d: Context, t: Long): String {
+            val h = DateFormat.getTimeFormat(d).format(Date(t))
+            if (DateUtils.isToday(t)) return d.getString(R.string.w_heure_auj, h)
+            val l = d.resources.configuration.locales[0]
+            return d.getString(R.string.w_heure_jour, SimpleDateFormat(DateFormat.getBestDateTimePattern(l, if (l.language == "fr") "ddMM" else "dMMM"), l).format(Date(t)), h)
+        }
     }
 }
 

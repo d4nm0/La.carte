@@ -17,11 +17,14 @@ android {
         applicationId = "org.tousco.lacarte"
         minSdk = 26
         targetSdk = 36
-        versionCode = (findProperty("vc") as String?)?.toInt() ?: 9
-        versionName = "0.9"
+        versionCode = (findProperty("vc") as String?)?.toInt() ?: 10
+        versionName = "1.1"
         buildConfigField("boolean", "ESSAI", "false")
     }
     buildFeatures { buildConfig = true }
+    // le français et l'anglais toujours installés ensemble : la langue se choisit aussi dans La Carte
+    androidResources { localeFilters += listOf("en", "fr") }
+    bundle { language { enableSplit = false } }
     if (cle.isNotEmpty()) signingConfigs.create("diffusion") {
         storeFile = rootProject.file("cle/" + cle.getProperty("fichier"))
         storePassword = cle.getProperty("motdepasse")

@@ -59,7 +59,7 @@ def main():
     time.sleep(75)
     # 0. données gardées à l'ancienne adresse par la version 0.1, puis mise à jour par-dessus
     adb('install', '-r', '-g', sys.argv[2]); lance(); time.sleep(20); a = Page('danmonceau.fr')
-    a("localStorage.setItem('carte.fav',JSON.stringify([{k:'2.60000,48.10000',ll:[2.6,48.1],n:'Coin </script> « secret »',sub:'',note:'à l\\'ancienne \\\\ adresse',t:''}]));localStorage.setItem('carte.opt',JSON.stringify({theme:'auto'}))")
+    a("localStorage.setItem('carte.fav',JSON.stringify([{k:'2.60000,48.10000',ll:[2.6,48.1],n:'Coin </script> « secret »',sub:'',note:'à l\\'ancienne \\\\ adresse',t:''}]));localStorage.setItem('carte.opt',JSON.stringify({theme:'auto',langue:'fr'}))")
     note('ancienne version', '0.1' in sh(f'dumpsys package {PAQ} | grep versionName'), a('location.href')); time.sleep(8); sh('input keyevent KEYCODE_HOME'); time.sleep(5); sh(f'am force-stop {PAQ}')
     adb('install', '-r', '-g', sys.argv[1]); adb('logcat', '-c')
     note('mise à jour installée', re.search(r'versionName = "([^"]+)"', open('android/app/build.gradle.kts').read())[1] in sh(f'dumpsys package {PAQ} | grep versionName'))
@@ -68,7 +68,7 @@ def main():
     sh(f'am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{PAQ}'); time.sleep(6); capture('0-icone'); sh('input keyevent KEYCODE_HOME')
     # 1. sans réseau dès la première ouverture : message clair
     sh('cmd connectivity airplane-mode enable'); time.sleep(4); lance(); time.sleep(12); capture('1-sans-reseau')
-    sh('uiautomator dump /sdcard/u.xml'); note('message sans réseau', 'Vérifiez la connexion' in sh('cat /sdcard/u.xml'))
+    sh('uiautomator dump /sdcard/u.xml'); note('message sans réseau', re.search('Vérifiez la connexion|Check your connection', sh('cat /sdcard/u.xml')))
     sh('cmd connectivity airplane-mode disable'); time.sleep(12); sh(f'am force-stop {PAQ}'); place((2.7327, 47.9977)); lance()
 
     p = Page(); note('carte chargée', p.attend('!!window.__carte', 120)); note('relais présent', p('!!window.CarteAppli'))

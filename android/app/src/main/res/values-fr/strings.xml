@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_recherche">Recherche et raccourcis</string>
+    <string name="w_recherche_d">Chercher une adresse, aller à Maison ou au Travail, trouver une station, une boulangerie ou une borne.</string>
+    <string name="w_essence">Prix du carburant</string>
+    <string name="w_essence_d">Les stations les moins chères autour de Maison.</string>
+    <string name="w_ou">Où allez-vous ?</string>
+    <string name="w_pres">%1$s près de Maison</string>
+    <string name="w_maj">Mise à jour…</string>
+    <string name="w_releve">Relevé %1$s</string>
+    <string name="w_sans_reseau">, pas de réseau</string>
+    <string name="w_rayon">Dans un rayon de %1$d km</string>
+    <string name="w_definir">Touchez ici pour définir Maison dans La Carte.</string>
+    <string name="w_aucun">Aucun prix récent à moins de %1$d km de Maison.</string>
+    <string name="w_indisponible">Prix indisponibles pour le moment. Vérifiez la connexion.</string>
+    <string name="w_lecture">Lecture des prix…</string>
+    <string name="w_station">%1$s, à %2$s</string>
+    <string name="w_heure_auj">à %1$s</string>
+    <string name="w_heure_jour">le %1$s à %2$s</string>
+    <string name="w_relire">Mettre à jour les prix</string>
+    <string name="maison">Maison</string>
+    <string name="travail">Travail</string>
+    <string name="carburant">Carburant</string>
+    <string name="gazole">Gazole</string>
+    <string name="boulangerie">Boulangerie</string>
+    <string name="borne">Borne</string>
+
+    <string name="voix_absente">Voix française absente : installez-la dans les réglages « Synthèse vocale » du téléphone.</string>
+    <string name="g_canal">Guidage en cours</string>
+    <string name="g_vers">Vers %1$s</string>
+    <string name="g_etape">%1$s : %2$s</string>
+    <string name="g_cherche">Recherche de votre position…</string>
+    <string name="g_refusee">Position refusée : autorisez-la dans les réglages.</string>
+    <string name="g_activez">Activez la localisation du téléphone.</string>
+    <string name="g_exacte">Le guidage a besoin de la position exacte : autorisez-la dans les réglages du téléphone.</string>
+    <string name="arreter">Arrêter</string>
+
+    <string name="m_titre">Mise à jour nécessaire</string>
+    <string name="m_texte">La carte a besoin d\'une version plus récente de « Android System WebView » (ici %1$d, il faut %2$d ou plus).</string>
+    <string name="m_oui">Mettre à jour</string>
+    <string name="m_non">Plus tard</string>
+    <string name="poser">Restez appuyé sur l\'écran d\'accueil, puis choisissez Widgets et La Carte.</string>
+    <string name="aucune_appli">Aucune application pour ouvrir ce lien.</string>
+    <string name="enregistre">Fichier enregistré</string>
+    <string name="pas_enregistre">Enregistrement impossible</string>
+    <string name="panne">La carte ne se charge pas. Vérifiez la connexion.</string>
+    <string name="reessayer">Réessayer</string>
+
+    <string name="v_arrive">Vous êtes arrivé</string>
+    <string name="v_destination">Destination</string>
+    <string name="v_continuez">Continuez</string>
+    <string name="v_lieu">Lieu</string>
+    <string name="v_rechercher">Rechercher</string>
+    <string name="v_bornes">Bornes de recharge</string>
+    <string name="v_panne">Pas de connexion. La carte va réessayer.</string>
+    <string name="v_vide">Touchez Rechercher, ou ajoutez la maison et le travail sur votre téléphone.</string>
+    <string name="v_ou">Où aller ?</string>
+    <string name="v_ajoutez">Ajoutez vos favoris, la maison et le travail dans La Carte, sur votre téléphone.</string>
+    <string name="v_adresses">Mes adresses</string>
+    <string name="v_recents">Récents</string>
+    <string name="v_favoris">Favoris</string>
+    <string name="v_indice">Adresse, commerce, station…</string>
+    <string name="v_dictez">Écrivez ou dictez une adresse</string>
+    <string name="v_aucun">Aucun résultat</string>
+    <string name="v_rien">Rien trouvé dans le secteur</string>
+    <string name="v_itineraire">Itinéraire</string>
+    <string name="v_pas_trajet">Aucun itinéraire trouvé.</string>
+    <string name="v_batterie">Batterie insuffisante</string>
+    <string name="v_aller">Y aller</string>
+    <string name="v_position">La Carte a besoin de votre position pour vous guider. À l\'arrêt, autorisez-la sur votre téléphone.</string>
+    <string name="v_autoriser">Autoriser</string>
+</resources>

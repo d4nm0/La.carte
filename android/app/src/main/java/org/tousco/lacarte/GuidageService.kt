@@ -57,14 +57,14 @@ class GuidageService : Service(), LocationListener {
 
     @SuppressLint("MissingPermission", "WakelockTimeout")
     private fun commence(n: String) {
-        dest = n; ligne1 = "Vers $n"; ligne2 = "Recherche de votre position…"; arrive = false
+        dest = n; ligne1 = dit(R.string.g_vers, n); ligne2 = dit(R.string.g_cherche); arrive = false
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CANAL, "Guidage en cours", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            NotificationChannel(CANAL, dit(R.string.g_canal), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         try {
             ServiceCompat.startForeground(this, 1, notif(),
                 if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0)
         } catch (e: Exception) { // position refusée entre-temps, ou démarrage interdit par le système
-            Log.w("Carte", "guidage impossible", e); gps("Position refusée : autorisez-la dans les réglages."); stopSelf(); return
+            Log.w("Carte", "guidage impossible", e); gps(dit(R.string.g_refusee)); stopSelf(); return
         }
         ouvert = true
         if (eveil == null) eveil = getSystemService(PowerManager::class.java)
@@ -73,7 +73,7 @@ class GuidageService : Service(), LocationListener {
         val sources = gps.allProviders.filter { it in SOURCES }
         for (s in sources) try { gps.requestLocationUpdates(s, 1000L, 0f, this, Looper.getMainLooper()) }
             catch (e: Exception) { Log.w("Carte", "source $s", e) }
-        if (sources.none { gps.isProviderEnabled(it) }) gps("Activez la localisation du téléphone.")
+        if (sources.none { gps.isProviderEnabled(it) }) gps(dit(R.string.g_activez))
     }
 
     override fun onLocationChanged(l: Location) {
@@ -88,15 +88,15 @@ class GuidageService : Service(), LocationListener {
         })
     }
 
-    override fun onProviderDisabled(p: String) { if (p == LocationManager.GPS_PROVIDER) gps("Activez la localisation du téléphone.") }
-    override fun onProviderEnabled(p: String) { if (p == LocationManager.GPS_PROVIDER) gps("Recherche de votre position…") }
+    override fun onProviderDisabled(p: String) { if (p == LocationManager.GPS_PROVIDER) gps(dit(R.string.g_activez)) }
+    override fun onProviderEnabled(p: String) { if (p == LocationManager.GPS_PROVIDER) gps(dit(R.string.g_cherche)) }
     @Deprecated("Appelée par les anciennes versions d'Android")
     override fun onStatusChanged(p: String?, s: Int, b: Bundle?) {}
 
     private fun gps(e: String) { (application as Appli).versGuide(JSONObject().put("k", "gps").put("e", e)) }
 
     private fun etape(d: String, t: String, r: String) {
-        val a = if (d.isEmpty()) t else "$d : $t"
+        val a = if (d.isEmpty()) t else dit(R.string.g_etape, d, t)
         if (a == ligne1 && r == ligne2) return
         ligne1 = a; ligne2 = r
         getSystemService(NotificationManager::class.java).notify(1, notif())
@@ -110,7 +110,7 @@ class GuidageService : Service(), LocationListener {
             .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, "Arrêter", stop)
+            .addAction(0, dit(R.string.arreter), stop)
             .extend(CarAppExtender.Builder().setImportance(NotificationManager.IMPORTANCE_LOW).build()).build()
     }
 

@@ -1,0 +1,24 @@
+name: Nouvelle version App Store
+# Lancé à la main, après « Envoi TestFlight ». « prepare » remplit le brouillon ; « envoie » le soumet aussi à Apple.
+on:
+  workflow_dispatch:
+    inputs:
+      but: { description: Que faire, type: choice, options: [prepare, envoie], default: prepare }
+      version: { description: Numéro de version, required: true }
+      notes: { description: Nouveautés de cette version, default: Améliorations et corrections. }
+permissions:
+  contents: read
+concurrency: { group: version }
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests
+      - env: { CLE: '${{ secrets.APPLE_CLE }}', CLE_ID: '${{ secrets.APPLE_CLE_ID }}', EMETTEUR: '${{ secrets.APPLE_EMETTEUR }}' }
+        run: python3 ios/cle.py
+      - env: { BUT: '${{ inputs.but }}', VERSION: '${{ inputs.version }}', NOTES: '${{ inputs.notes }}' }
+        run: python3 ios/Vitrine/version.py "$BUT" "$VERSION" "$NOTES"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/cle.p8"

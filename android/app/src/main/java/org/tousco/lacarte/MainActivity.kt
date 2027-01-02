@@ -92,7 +92,7 @@ class MainActivity : Activity() {
         page.settings.apply {
             javaScriptEnabled = true
             // la page sait ainsi proposer une version plus récente
-            userAgentString = "${userAgentString} LaCarte/${packageManager.getPackageInfo(packageName, 0).let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) }}${if (duPlay()) " Play" else ""}"
+            userAgentString = "${userAgentString} LaCarte/${packageManager.getPackageInfo(packageName, 0).let { androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it) }}${if (duPlay()) " Play" else ""} $PARLE"
             domStorageEnabled = true
             setGeolocationEnabled(true)
             allowFileAccess = false
@@ -135,17 +135,18 @@ class MainActivity : Activity() {
         val p = WebViewCompat.getCurrentWebViewPackage(this) ?: return
         val v = p.versionName?.substringBefore('.')?.toIntOrNull() ?: return
         if (v >= MOTEUR && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
-        AlertDialog.Builder(this).setTitle("Mise à jour nécessaire")
-            .setMessage("La carte a besoin d'une version plus récente de « Android System WebView » (ici $v, il faut $MOTEUR ou plus).")
-            .setPositiveButton("Mettre à jour") { _, _ -> lance(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${p.packageName}"))) }
-            .setNegativeButton("Plus tard", null).show()
+        AlertDialog.Builder(this).setTitle(dit(R.string.m_titre))
+            .setMessage(dit(R.string.m_texte, v, MOTEUR))
+            .setPositiveButton(dit(R.string.m_oui)) { _, _ -> lance(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${p.packageName}"))) }
+            .setNegativeButton(dit(R.string.m_non), null).show()
     }
 
     /* ---------- Messages de la page ---------- */
 
     private fun recu(m: JSONObject) {
         when (m.optString("a")) {
-            "parle" -> appli.voix.dit(m.getString("t"))
+            "parle" -> appli.voix.dit(m.getString("t"), m.optString("l"))
+            "langue" -> if (Langue.note(this, m.optString("l"))) Widgets.change(applicationContext)
             "tais" -> appli.voix.tais()
             "guide" -> guide(m)
             "etape" -> if (GuidageService.ouvert) startService(GuidageService.intention(this, GuidageService.ETAPE)
@@ -153,7 +154,7 @@ class MainActivity : Activity() {
             "arrive" -> { veille(false); if (GuidageService.ouvert) startService(GuidageService.intention(this, GuidageService.ARRIVE)) }
             "fin" -> finGuidage()
             "widget" -> Widgets.recoit(applicationContext, m)
-            "poseWidget" -> if (!Widgets.pose(this, m.optString("w"))) Toast.makeText(this, "Restez appuyé sur l'écran d'accueil, puis choisissez Widgets et La Carte.", Toast.LENGTH_LONG).show()
+            "poseWidget" -> if (!Widgets.pose(this, m.optString("w"))) Toast.makeText(this, dit(R.string.poser), Toast.LENGTH_LONG).show()
             "clavier" -> clavier(6)
             "partage" -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, m.optString("n")).putExtra(Intent.EXTRA_TEXT, m.getString("u")), null))
@@ -183,7 +184,7 @@ class MainActivity : Activity() {
         if (manque.isNotEmpty() && aGuider == null) { aGuider = m; requestPermissions(manque.toTypedArray(), R_GUIDE); return }
         aGuider = null
         if (!permis(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            versMoi(JSONObject().put("k", "gps").put("e", "Le guidage a besoin de la position exacte : autorisez-la dans les réglages du téléphone."))
+            versMoi(JSONObject().put("k", "gps").put("e", dit(R.string.g_exacte)))
             return
         }
         veille(true)
@@ -264,7 +265,7 @@ class MainActivity : Activity() {
     private fun lance(i: Intent, code: Int = -1): Boolean = try {
         if (code < 0) startActivity(i) else startActivityForResult(i, code); true
     } catch (e: Exception) {
-        Toast.makeText(this, "Aucune application pour ouvrir ce lien.", Toast.LENGTH_SHORT).show(); false
+        Toast.makeText(this, dit(R.string.aucune_appli), Toast.LENGTH_SHORT).show(); false
     }
 
     @Deprecated("Suffisant ici, sans dépendance de plus")
@@ -274,8 +275,8 @@ class MainActivity : Activity() {
             R_LIRE -> { choixFichier?.onReceiveValue(u?.let { arrayOf(it) }); choixFichier = null }
             R_ECRIRE -> {
                 if (u != null) Toast.makeText(this, try {
-                    contentResolver.openOutputStream(u, "wt")!!.use { it.write(aEcrire.toByteArray()) }; "Fichier enregistré"
-                } catch (e: Exception) { Log.w("Carte", "écriture", e); "Enregistrement impossible" }, Toast.LENGTH_SHORT).show()
+                    contentResolver.openOutputStream(u, "wt")!!.use { it.write(aEcrire.toByteArray()) }; dit(R.string.enregistre)
+                } catch (e: Exception) { Log.w("Carte", "écriture", e); dit(R.string.pas_enregistre) }, Toast.LENGTH_SHORT).show()
                 aEcrire = ""
             }
         }
@@ -319,8 +320,8 @@ class MainActivity : Activity() {
         orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; visibility = View.GONE
         setBackgroundColor(getColor(R.color.fond)); isClickable = true
         val m = (24 * resources.displayMetrics.density).toInt(); setPadding(m, m, m, m)
-        addView(TextView(context).apply { text = "La carte ne se charge pas. Vérifiez la connexion."; textSize = 18f; gravity = Gravity.CENTER; setPadding(0, 0, 0, m) })
-        addView(Button(context).apply { text = "Réessayer"; setOnClickListener { rate = false; page.loadUrl(SITE) } }, LinearLayout.LayoutParams(-2, -2))
+        addView(TextView(context).apply { text = context.dit(R.string.panne); textSize = 18f; gravity = Gravity.CENTER; setPadding(0, 0, 0, m) })
+        addView(Button(context).apply { text = context.dit(R.string.reessayer); setOnClickListener { rate = false; page.loadUrl(SITE) } }, LinearLayout.LayoutParams(-2, -2))
     }
 
     override fun onDestroy() {
@@ -337,6 +338,8 @@ class MainActivity : Activity() {
         private const val LECTURE = "$ANCIENNE/demenage-appli"
         private const val ECRITURE = "${SITE}demenage-appli"
         private const val MOTEUR = 100
+        /** Dit à la page que la voix suit la langue du texte ; sans ce mot, elle se tait en anglais. */
+        const val PARLE = "VoixLangue"
         private const val R_GUIDE = 1; private const val R_POSITION = 2; private const val R_LIRE = 3; private const val R_ECRIRE = 4
 
         /** geo:47.99,2.73?z=16, geo:0,0?q=47.99,2.73(Nom) ou geo:0,0?q=adresse */

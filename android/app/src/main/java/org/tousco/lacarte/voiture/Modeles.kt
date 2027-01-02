@@ -26,7 +26,7 @@ data class Lieu(val nom: String, val detail: String, val lat: Double, val lon: D
     companion object {
         fun liste(m: JSONObject): List<Lieu> = m.optJSONArray("L")?.let { a -> (0 until a.length()).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null; val p = o.optJSONArray("ll") ?: return@mapNotNull null
-            Lieu(o.optString("n", "Lieu"), o.optString("s"), p.optDouble(1), p.optDouble(0), o.optString("c"), o.optInt("d"), o.optString("g"))
+            Lieu(o.optString("n"), o.optString("s"), p.optDouble(1), p.optDouble(0), o.optString("c"), o.optInt("d"), o.optString("g"))
         } } ?: emptyList()
     }
 }
@@ -34,10 +34,10 @@ data class Lieu(val nom: String, val detail: String, val lat: Double, val lon: D
 data class Variante(val secondes: Long, val metres: Int, val texte: String, val impossible: Boolean)
 
 data class Trajet(val nom: String = "", val calcul: Boolean = false, val erreur: String = "", val choix: Int = 0, val variantes: List<Variante> = emptyList()) {
-    fun suite(m: JSONObject): Trajet = when (m.optString("etat")) {
+    fun suite(m: JSONObject, sansReponse: String): Trajet = when (m.optString("etat")) {
         "ok" -> { val a = m.getJSONArray("R")
             Trajet(m.optString("n", nom), choix = m.optInt("i"), variantes = (0 until a.length()).map { i -> a.getJSONObject(i).let { Variante(it.optLong("s"), it.optInt("m"), it.optString("t"), it.optBoolean("ko")) } }) }
-        "erreur" -> copy(calcul = false, erreur = m.optString("m").ifEmpty { "Aucun itinéraire trouvé." }, variantes = emptyList())
+        "erreur" -> copy(calcul = false, erreur = m.optString("m").ifEmpty { sansReponse }, variantes = emptyList())
         else -> copy(calcul = true, erreur = "", variantes = emptyList())
     }
 }
@@ -50,7 +50,7 @@ data class Etape(val metres: Int, val texte: String, val rue: String, val type: 
         if (t == Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CCW) b.setRoundaboutExitNumber(sortie)
         fleche?.let { b.setIcon(CarIcon.Builder(IconCompat.createWithBitmap(it)).setTint(CarColor.DEFAULT).build()) }
         // la voiture prend la version la plus longue qui tient dans son bandeau
-        val cue = CarText.Builder(texte.ifEmpty { "Continuez" }).apply { if (court.isNotEmpty()) addVariant(court) }.build()
+        val cue = CarText.Builder(texte).apply { if (court.isNotEmpty()) addVariant(court) }.build()
         return Step.Builder(cue).setManeuver(b.build()).apply { if (rue.isNotEmpty()) setRoad(rue) }.build()
     }
     fun distance() = distance(metres)
@@ -59,7 +59,7 @@ data class Etape(val metres: Int, val texte: String, val rue: String, val type: 
         .addDestination(Destination.Builder().setName(nom.ifEmpty { "Destination" }).build(), estimation()).setLoading(false).build()
 
     companion object {
-        fun de(m: JSONObject, f: Bitmap?) = Etape(m.optInt("m"), m.optString("t"), m.optString("rue"), m.optInt("ty"), m.optInt("ex"), m.optLong("rs"), m.optInt("rd"), m.optString("n"), m.optBoolean("fin"), f, m.optString("ct"))
+        fun de(m: JSONObject, f: Bitmap?, sansTexte: String) = Etape(m.optInt("m"), m.optString("t").ifEmpty { sansTexte }, m.optString("rue"), m.optInt("ty"), m.optInt("ex"), m.optLong("rs"), m.optInt("rd"), m.optString("n"), m.optBoolean("fin"), f, m.optString("ct"))
 
         fun heure(s: Long): DateTimeWithZone = DateTimeWithZone.create(System.currentTimeMillis() + s.coerceAtLeast(0) * 1000, TimeZone.getDefault())
 

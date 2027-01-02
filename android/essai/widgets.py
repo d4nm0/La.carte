@@ -22,6 +22,8 @@ def tout():
     sh(f'pm clear {P}')
     for x in ('ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS'): sh(f'pm grant {P} android.permission.{x}')
     place((2.7327, 47.9977)); adb('logcat', '-c'); lance(); p = Page(); note('carte chargée', p.attend('!!window.__carte', 120)); time.sleep(6)
+    # le téléphone simulé est en anglais : La Carte réglée en français, widgets compris
+    p("localStorage['carte.opt']=JSON.stringify({langue:'fr'});location.reload()"); time.sleep(4); p = Page(); p.attend('!!window.__carte', 60); time.sleep(4)
     clic = lambda t: p(f"[...document.querySelectorAll('button')].find(b=>b.textContent==={json.dumps(t)}).click()")
     for n, t in (('recherche', 'Recherche et raccourcis'), ('carburant', 'Prix du carburant')):
         clic('Réglages'); time.sleep(1); clic(t); time.sleep(4); capture(f'w-pose-{n}'); note(f'pose du widget {n}', touche(r'(?i)^(add to home screen|add automatically|ajouter.*|add)$')); time.sleep(3)

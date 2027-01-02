@@ -29,7 +29,9 @@ import org.json.JSONObject
 import org.tousco.lacarte.Appli
 import org.tousco.lacarte.BuildConfig
 import org.tousco.lacarte.GuidageService
+import org.tousco.lacarte.Langue
 import org.tousco.lacarte.MainActivity
+import org.tousco.lacarte.Widgets
 
 /**
  * La Carte dessinée sur l'écran de la voiture : une page web sans bouton, posée sur la surface fournie par la voiture.
@@ -151,6 +153,7 @@ class PageVoiture(private val ctx: Context, private val ecoute: (JSONObject) -> 
         w.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true; setGeolocationEnabled(true)
             allowFileAccess = false; allowContentAccess = false
+            userAgentString = "$userAgentString ${MainActivity.PARLE}"
         }
         w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         w.webViewClient = object : WebViewClient() {
@@ -205,7 +208,8 @@ class PageVoiture(private val ctx: Context, private val ecoute: (JSONObject) -> 
                 while (attente.isNotEmpty()) envoie(attente.removeFirst())
                 ecoute(m)
             }
-            "parle" -> { appli.voix.dit(m.getString("t")); ecoute(m) }
+            "parle" -> { appli.voix.dit(m.getString("t"), m.optString("l")); ecoute(m) }
+            "langue" -> { if (Langue.note(ctx, m.optString("l"))) Widgets.change(ctx.applicationContext); ecoute(m) }
             "tais" -> appli.voix.tais()
             "guide" -> {
                 guide = true; appli.prendGuide(versMoi)

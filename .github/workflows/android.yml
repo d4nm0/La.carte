@@ -50,6 +50,7 @@ jobs:
             python3 android/essai/widgets.py
             python3 android/essai/voiture.py
             python3 android/essai/densite.py
+            python3 android/essai/anglais.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-${{ matrix.api }}', path: captures, if-no-files-found: ignore }

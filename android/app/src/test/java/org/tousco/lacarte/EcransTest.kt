@@ -119,4 +119,18 @@ class EcransTest {
     }
 
     @Test fun permission() = assertNotNull(modele(PermissionScreen(ctx, s)))
+
+    /** La langue de la page l'emporte sur celle du téléphone, sur tous les écrans. */
+    @Test fun langues() {
+        fun titres() = listOf((modele(AccueilScreen(ctx, s)) as PlaceListNavigationTemplate).actionStrip!!.actions[0].title.toString(), (modele(LieuxScreen(ctx, s)) as ListTemplate).title.toString(),
+            (modele(RechercheScreen(ctx, s)) as SearchTemplate).searchHint.toString(), (modele(PermissionScreen(ctx, s)) as MessageTemplate).actions[0].title.toString(), (modele(GuidageScreen(ctx, s)) as NavigationTemplate).actionStrip!!.actions[1].title.toString())
+        val fr = listOf("Rechercher", "Où aller ?", "Adresse, commerce, station…", "Autoriser", "Arrêter"); val en = listOf("Search", "Where to?", "Address, shop, station…", "Allow", "Stop")
+        assertEquals("téléphone en anglais", en, titres())
+        assertTrue(Langue.note(ctx, "fr")); assertEquals(fr, titres()); assertFalse(Langue.note(ctx, "fr")); assertFalse("langue inconnue", Langue.note(ctx, "de"))
+        assertTrue(Langue.note(ctx, "en")); assertEquals(en, titres())
+        etape(8, t = ""); assertEquals("Continue", s.etape!!.texte)
+    }
+
+    @Test @Config(qualifiers = "de-rDE") fun langueAllemande() = assertEquals("Search", (modele(AccueilScreen(ctx, s)) as PlaceListNavigationTemplate).actionStrip!!.actions[0].title.toString())
+    @Test @Config(qualifiers = "fr-rFR") fun langueFrancaise() = assertEquals("Rechercher", (modele(AccueilScreen(ctx, s)) as PlaceListNavigationTemplate).actionStrip!!.actions[0].title.toString())
 }

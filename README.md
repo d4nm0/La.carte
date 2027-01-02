@@ -54,6 +54,8 @@ Le calcul se fait dans le téléphone : consommation selon la vitesse, le relief
 
 - `voitures.json` : fiches issues d'[Open EV Data](https://github.com/KilowattApp/open-ev-data) (MIT avec mention), triées et complétées par `outils/voitures.py`.
 - Anglais : `en.js` (dictionnaire et règles), chargé seulement quand le téléphone n'est pas en français ou quand « English » est choisi dans les Réglages. Noms anglais des types de lieux : [id-tagging-schema](https://github.com/openstreetmap/id-tagging-schema) (licence ISC). Pages : `help.html`, `privacy.html`, `app.html`.
+- Applis : la page leur dit sa langue (`{a:'langue'}`) ; voix, notification, widgets, écran verrouillé et écran de la voiture suivent. Textes : `android/app/src/main/res/values` (anglais) et `values-fr`, `ios/Commun/Langue.swift` et les dossiers `.lproj`.
+- Envois : `play.yml` (Play Store, pistes de test), `testflight.yml` puis `version.yml` (App Store : brouillon ou envoi en validation).
 - Frontières : la copie des lieux s'arrête à la France (et au Canada). `outils/frontieres.py` calcule, carré par carré, ce qui est à cheval ou chez le voisin ; ces carrés sont lus en direct dans OpenStreetMap. Tracés : IGN Admin Express (Licence Ouverte, via [france-geojson](https://github.com/gregoiredavid/france-geojson)) et [Natural Earth](https://www.naturalearthdata.com/) (domaine public).
 - Branche `bornes` : base nationale IRVE de transport.data.gouv.fr (Licence Ouverte 2.0), refaite par `outils/bornes.py` (`.github/workflows/bornes.yml`, une fois par jour).
 - État des prises (libre, occupée, en panne) : lu en direct dans la base nationale dynamique.
