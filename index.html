@@ -144,7 +144,7 @@ label.r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px 
 <div id="fatal" hidden><h1>La carte n'a pas pu se charger</h1><p>Cette page a besoin d'Internet pour récupérer les données. Si vous la voyez dans un aperçu, téléchargez le fichier et ouvrez-le dans Chrome, Firefox ou Safari, ou mettez-la en ligne.</p></div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script>/* langue : français, ou anglais quand le téléphone n'est pas en français. Les moteurs de recherche lisent la page française */
-let LG=(()=>{let o='auto';try{o=JSON.parse(localStorage.getItem('carte.opt')||'{}').langue||'auto'}catch{}return o==='fr'||o==='en'?o:/^fr\b/i.test(navigator.language||'fr')||['bot','crawl','spider','slurp','externalhit','preview'].some(x=>navigator.userAgent.toLowerCase().includes(x))?'fr':'en'})();if(LG==='en')document.write('<script src="en.js?v=75"><\/script>')</script>
+let LG=(()=>{let o='auto';try{o=JSON.parse(localStorage.getItem('carte.opt')||'{}').langue||'auto'}catch{}return o==='fr'||o==='en'?o:/^fr\b/i.test(navigator.language||'fr')||['bot','crawl','spider','slurp','externalhit','preview'].some(x=>navigator.userAgent.toLowerCase().includes(x))?'fr':'en'})();if(LG==='en')document.write('<script src="en.js?v=76"><\/script>')</script>
 <script>
 /* ---------- Langue : le dictionnaire anglais est dans en.js, chargé seulement quand il sert. S'il manque, la page reste en français ---------- */
 if(typeof TREN!=='function')LG='fr';const EN=LG==='en',LOC=EN?'en-GB':'fr-FR',tr=EN?TREN:s=>s;
@@ -1037,6 +1037,7 @@ async function streetNear(ll,btn){
 
 /* ---------- Application Android : voix, position, partage et fichiers passent par elle ---------- */
 const APPLI=window.CarteAppli||null,IOS=!!APPLI&&/LaCarte\/\d+ iOS/.test(navigator.userAgent),dire=(a,o)=>{try{APPLI?.postMessage(JSON.stringify({a,...(EN?trApp(a,o):o)}))}catch(e){console.warn(e)}};
+if(APPLI)setTimeout(()=>dire('langue',{l:LG}));
 if(APPLI)APPLI.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
  if(m.k==='v')voitRecu(m);
  else if(m.k==='pos'){if(!VOIT)vlVit([m.lon,m.lat],m.vit??null);if(!vSim)position({timestamp:m.t,coords:{latitude:m.lat,longitude:m.lon,accuracy:m.pr,speed:m.vit??null,heading:m.cap??null}})}
@@ -1047,7 +1048,7 @@ if(APPLI)APPLI.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
  else if(m.k==='lien'){if(vlRecoit(m.u))return;const u=new URL(m.u,location.href),h=u.hash,sp=/^#(transfert=|vie-privee)/.test(h);history.replaceState(null,'',u.pathname+u.search+(sp?'':h));osmRetour(u.search)||surHash(h)||ouvrirLien()}};
 /* iPhone : le système endort parfois la page écran éteint, l'application garde donc le trajet et prend le relais */
 if(IOS){let n=0;const num=()=>nav.r.__id??=++n;window.__etatNav=()=>{if(!nav||nav.fini)return null;const K=Object.keys(nav.dit),i=+K.at(-1)||0;return{id:num(),i,k:nav.dit[i]||0}};
- window.__trace=()=>nav&&!nav.fini?JSON.stringify({id:num(),n:nav.n,mode:nav.mode,but:nav.but.map(Number),via:nav.via.map(v=>v.ll),opt:nav.r.opt||null,co:nav.r.co,M:nav.M.map(m=>({at:m.at,s:(m.s||0)+(m.p||0),t:m.t,v:m.v,al:m.al}))}):null}
+ window.__trace=()=>nav&&!nav.fini?JSON.stringify({id:num(),n:/^(Maison|Travail|Ma voiture)$/.test(nav.n)?tr(nav.n):nav.n,mode:nav.mode,but:nav.but.map(Number),via:nav.via.map(v=>v.ll),opt:nav.r.opt||null,co:nav.r.co,M:nav.M.map(m=>({at:m.at,s:(m.s||0)+(m.p||0),t:tr(m.t),v:tr(m.v),al:tr(m.al)}))}):null}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!VOIT&&(opt.theme||'auto')==='auto'&&!nav&&sheet.hidden&&street.hidden)location.reload()});
 /* bouton retour : vrai si quelque chose a été fermé */
 window.__retour=()=>{if(vlD)return false;const D=$('qrD');if(D){D.close();return true}if($('bv')){bvFin();return true}if(!street.hidden){$('sX').click();return true}if(nav)return false;if(!sug.hidden){sug.hidden=true;q.blur();return true}if(!sheet.hidden){close();return true}return false};
@@ -2451,7 +2452,7 @@ function fleche(m){const s=document.createElementNS('http://www.w3.org/2000/svg'
  else if(m.ty>=4&&m.ty<=6)P('M24 4a13 13 0 0 0-13 13c0 10 13 27 13 27s13-17 13-27A13 13 0 0 0 24 4m0 8a5 5 0 1 1 0 10 5 5 0 0 1 0-10',0,1);
  else{const a=ANG[m.ty]||0;if(Math.abs(a)===180)P('M33 42V19a9 9 0 0 0-18 0v15M7 27l8 9 8-9');else{if(a)P('M24 45V24');P(a?'M24 24V13':'M24 45V13',a);P('M24 2 35 17H13Z',a,1)}}return s}
 let voix=store.get('voix',true);const muet=EN&&!!APPLI&&!/VoixLangue/.test(navigator.userAgent);
-function parle(t){if(!voix||muet)return;t=tr(t);const x=EN?t:t.replace(/\bD ?(\d)/g,'départementale $1').replace(/\bN ?(\d)/g,'nationale $1');if(APPLI){dire('parle',{t:x});(window.__dit??=[]).push(t);return}if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=LOC;const W=EN?/^en/i:/^fr/i,v=speechSynthesis.getVoices().find(v=>W.test(v.lang)&&v.localService)||speechSynthesis.getVoices().find(v=>W.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);(window.__dit??=[]).push(t)}
+function parle(t){if(!voix||muet)return;const al=/^(Attention|Vous entrez dans une zone|Passage à niveau|Danger|Virage)/.test(t)?1:0;t=tr(t);const x=EN?t:t.replace(/\bD ?(\d)/g,'départementale $1').replace(/\bN ?(\d)/g,'nationale $1');if(APPLI){dire('parle',{t:x,l:LG,al});(window.__dit??=[]).push(t);return}if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=LOC;const W=EN?/^en/i:/^fr/i,v=speechSynthesis.getVoices().find(v=>W.test(v.lang)&&v.localService)||speechSynthesis.getVoices().find(v=>W.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);(window.__dit??=[]).push(t)}
 const dGuide=d=>d<30?'maintenant':d<1000?Math.round(d/(d<200?10:50))*(d<200?10:50)+' m':(d/1000).toFixed(d<10000?1:0).replace('.',',')+' km',dVoix=d=>d<950?`Dans ${Math.round(d/50)*50} mètres, `:`Dans ${(Math.round(d/500)/2).toString().replace('.',',')} kilomètre${d>=1750?'s':''}, `;
 const minus=t=>t.charAt(0).toLowerCase()+t.slice(1);
 async function veille(){try{if(nav&&'wakeLock'in navigator&&document.visibilityState==='visible')nav.wl=await navigator.wakeLock.request('screen')}catch{}}document.addEventListener('visibilitychange',veille);
@@ -2519,7 +2520,7 @@ function suivre(){if(!nav?.suit||!G)return;G.neuf=true;const c=map.getCenter();G
  addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>8)lache()},true);const f=e=>{P.delete(e.pointerId);if(nav&&!P.size){nav.doigt=false;if(G)G.neuf=true}};addEventListener('pointerup',f,true);addEventListener('pointercancel',f,true);M.addEventListener('wheel',()=>{if(nav)lache()},{capture:true,passive:true})}
 map.on('dragstart',()=>{if(nav){nav.suit=false;$('gR').hidden=false}});
 function dessineGuide(x,etat){vEtape(x,etat);$('gF').replaceChildren(fleche(x.m));$('gD').textContent=x.d?dGuide(x.d):'';$('gT').textContent=x.m.t;$('gE').textContent=etat;$('gA').textContent=x.reste?hmn(Date.now()+x.reste*1e3):'';$('gM').textContent=x.reste?`${duree(x.reste)}, ${km(x.rd)}`:'Bonne visite !';$('gS').textContent=nav&&nav.vit>.8?Math.round(nav.vit*3.6)+' km/h':'';if(APPLI&&x.reste)dire('etape',{d:$('gD').textContent,t:x.m.t,r:`Arrivée ${$('gA').textContent}, ${$('gM').textContent}`})}
-$('gX').onclick=arreter;$('gR').onclick=()=>{nav.suit=true;$('gR').hidden=true;suivre()};const gv=()=>{const v=voix&&!muet;$('gV').textContent=v?'Voix active':'Voix coupée';$('gV').setAttribute('aria-pressed',v)};gv();$('gV').onclick=()=>{if(muet)return say('La voix anglaise arrivera avec une prochaine version de l\'application',5000);voix=!voix;store.set('voix',voix);gv();if(!voix){window.speechSynthesis?.cancel();dire('tais',{})}else parle('Voix activée')};
+$('gX').onclick=arreter;$('gR').onclick=()=>{nav.suit=true;$('gR').hidden=true;suivre()};const gv=()=>{const v=voix&&!muet;$('gV').textContent=v?'Voix active':'Voix coupée';$('gV').setAttribute('aria-pressed',v)};gv();$('gV').onclick=()=>{if(muet)return say('La voix anglaise demande une version plus récente de l\'application',5000);voix=!voix;store.set('voix',voix);gv();if(!voix){window.speechSynthesis?.cancel();dire('tais',{})}else parle('Voix activée')};
 
 /* ---------- Maison, travail et recherches récentes ---------- */
 const FIXE={maison:'Maison',travail:'Travail'};let fixe=store.get('fixe',{});const chF={};
@@ -2946,7 +2947,7 @@ if(vlC&&!VOIT){vlC.onmessage=()=>vlVoit();setInterval(()=>{if(!document.hidden)v
 function vlRecoit(u){if(!vlD)return false;const P=new URL(u,location.href).searchParams,ll=(P.get('point')||'').split(',').map(Number).reverse(),n=(P.get('nom')||'Lieu reçu').slice(0,80);if(ll.length===2&&ll.every(Number.isFinite)&&Math.abs(ll[1])<=90&&Math.abs(ll[0])<=180){vlEnvoie(n,ll);vlLien=n;vlTexte();return true}return false}
 
 /* ---------- « Un souci avec l'appli ? » : un mail prérempli, que la personne relit et envoie elle-même ---------- */
-const VSITE='75',PEPINS=[];
+const VSITE='76',PEPINS=[];
 /* dernières erreurs, sans coordonnées ni adresse : elles restent dans la page tant que la personne n'écrit pas */
 const pepin=m=>{m=String(m||'').replace(/https?:\/\/[^\s'")]+/g,u=>{try{return new URL(u).host}catch{return'…'}}).replace(/-?\d+[.,]\d{3,}/g,'…').slice(0,140);if(m&&PEPINS.at(-1)?.m!==m){PEPINS.push({t:Date.now(),m});if(PEPINS.length>5)PEPINS.shift()}};
 addEventListener('error',e=>pepin(e.message));addEventListener('unhandledrejection',e=>pepin(e.reason?.message||e.reason));
